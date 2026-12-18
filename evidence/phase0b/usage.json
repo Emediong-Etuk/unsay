@@ -1,16 +1,18 @@
 {
   "by_tool": {
-    "datapack_list": 1,
-    "datapack_create": 1,
-    "datapack_update": 1,
-    "conversation_create": 21,
-    "conversation_add_message": 45,
-    "memory_get_all": 75,
+    "datapack_list": 2,
+    "datapack_create": 3,
+    "datapack_update": 2,
+    "conversation_create": 32,
+    "conversation_add_message": 61,
+    "memory_get_all": 77,
     "memory_delete_by_id": 20,
-    "conversation_list": 6,
+    "conversation_list": 7,
     "conversation_get": 57,
-    "context_search": 38,
-    "memory_search": 38
+    "context_search": 39,
+    "memory_search": 38,
+    "datapack_delete": 1,
+    "datapack_describe": 3
   },
   "log": [
     {
@@ -1527,6 +1529,201 @@
       "at": "2026-12-18T15:16:11.505Z",
       "tool": "memory_search",
       "label": "check fact 20 memory_search"
+    },
+    {
+      "at": "2026-12-18T15:16:44.513Z",
+      "tool": "datapack_list",
+      "label": "delete: list"
+    },
+    {
+      "at": "2026-12-18T15:16:45.084Z",
+      "tool": "datapack_delete",
+      "label": "delete unsay-phase0-clean-home"
+    },
+    {
+      "at": "2026-12-18T15:16:45.626Z",
+      "tool": "conversation_list",
+      "label": "delete: confirm refused"
+    },
+    {
+      "at": "2026-12-18T15:17:03.115Z",
+      "tool": "datapack_create",
+      "label": "b2 create old"
+    },
+    {
+      "at": "2026-12-18T15:17:03.780Z",
+      "tool": "conversation_create",
+      "label": "b2 fact 1 conversation"
+    },
+    {
+      "at": "2026-12-18T15:17:04.542Z",
+      "tool": "conversation_add_message",
+      "label": "b2 fact 1 save"
+    },
+    {
+      "at": "2026-12-18T15:17:04.907Z",
+      "tool": "conversation_create",
+      "label": "b2 fact 2 conversation"
+    },
+    {
+      "at": "2026-12-18T15:17:06.340Z",
+      "tool": "conversation_add_message",
+      "label": "b2 fact 2 save"
+    },
+    {
+      "at": "2026-12-18T15:17:07.272Z",
+      "tool": "conversation_create",
+      "label": "b2 fact 3 conversation"
+    },
+    {
+      "at": "2026-12-18T15:17:11.146Z",
+      "tool": "conversation_add_message",
+      "label": "b2 fact 3 save"
+    },
+    {
+      "at": "2026-12-18T15:17:13.013Z",
+      "tool": "conversation_create",
+      "label": "b2 fact 4 conversation"
+    },
+    {
+      "at": "2026-12-18T15:17:14.760Z",
+      "tool": "conversation_add_message",
+      "label": "b2 fact 4 save"
+    },
+    {
+      "at": "2026-12-18T15:17:15.414Z",
+      "tool": "conversation_create",
+      "label": "b2 fact 5 conversation"
+    },
+    {
+      "at": "2026-12-18T15:17:16.121Z",
+      "tool": "conversation_add_message",
+      "label": "b2 fact 5 save"
+    },
+    {
+      "at": "2026-12-18T15:17:16.590Z",
+      "tool": "conversation_create",
+      "label": "b2 fact 6 conversation"
+    },
+    {
+      "at": "2026-12-18T15:17:17.408Z",
+      "tool": "conversation_add_message",
+      "label": "b2 fact 6 save"
+    },
+    {
+      "at": "2026-12-18T15:17:18.469Z",
+      "tool": "conversation_create",
+      "label": "b2 fact 7 conversation"
+    },
+    {
+      "at": "2026-12-18T15:17:19.199Z",
+      "tool": "conversation_add_message",
+      "label": "b2 fact 7 save"
+    },
+    {
+      "at": "2026-12-18T15:17:19.537Z",
+      "tool": "conversation_create",
+      "label": "b2 fact 8 conversation"
+    },
+    {
+      "at": "2026-12-18T15:17:23.714Z",
+      "tool": "conversation_add_message",
+      "label": "b2 fact 8 save"
+    },
+    {
+      "at": "2026-12-18T15:17:27.722Z",
+      "tool": "conversation_create",
+      "label": "b2 fact 9 conversation"
+    },
+    {
+      "at": "2026-12-18T15:17:35.160Z",
+      "tool": "conversation_add_message",
+      "label": "b2 fact 9 save"
+    },
+    {
+      "at": "2026-12-18T15:17:35.545Z",
+      "tool": "conversation_create",
+      "label": "b2 fact 10 conversation"
+    },
+    {
+      "at": "2026-12-18T15:17:36.585Z",
+      "tool": "conversation_add_message",
+      "label": "b2 fact 10 save"
+    },
+    {
+      "at": "2026-12-18T15:17:51.771Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:17:57.571Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:18:30.488Z",
+      "tool": "context_search",
+      "label": "b2 before context_search"
+    },
+    {
+      "at": "2026-12-18T15:18:31.437Z",
+      "tool": "datapack_create",
+      "label": "b2 create new"
+    },
+    {
+      "at": "2026-12-18T15:18:31.865Z",
+      "tool": "datapack_update",
+      "label": "b2 opt out"
+    },
+    {
+      "at": "2026-12-18T15:18:32.425Z",
+      "tool": "conversation_create",
+      "label": "b2 test conversation"
+    },
+    {
+      "at": "2026-12-18T15:18:33.895Z",
+      "tool": "conversation_add_message",
+      "label": "b2 test message"
+    },
+    {
+      "at": "2026-12-18T15:19:21.111Z",
+      "tool": "conversation_add_message",
+      "label": "b2 test message"
+    },
+    {
+      "at": "2026-12-18T15:19:52.327Z",
+      "tool": "conversation_add_message",
+      "label": "b2 test message"
+    },
+    {
+      "at": "2026-12-18T15:21:08.643Z",
+      "tool": "conversation_add_message",
+      "label": "b2 test message"
+    },
+    {
+      "at": "2026-12-18T15:21:19.388Z",
+      "tool": "conversation_add_message",
+      "label": "b2 test message"
+    },
+    {
+      "at": "2026-12-18T15:21:21.148Z",
+      "tool": "conversation_add_message",
+      "label": "b2 test message"
+    },
+    {
+      "at": "2026-12-18T15:21:59.815Z",
+      "tool": "datapack_describe",
+      "label": "probe describe"
+    },
+    {
+      "at": "2026-12-18T15:22:00.247Z",
+      "tool": "datapack_describe",
+      "label": "probe describe"
+    },
+    {
+      "at": "2026-12-18T15:22:00.635Z",
+      "tool": "datapack_describe",
+      "label": "probe describe"
     }
   ]
 }

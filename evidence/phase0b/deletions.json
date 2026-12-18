@@ -1,0 +1,22 @@
+[
+  {
+    "at": "2026-12-18T15:16:45.629Z",
+    "datapack_id": "a2a44f30-2005-4844-bda8-d75eacfeaf93",
+    "name": "unsay-phase0-clean-home",
+    "reply": {
+      "message": "datapack deleted",
+      "deletion": {
+        "datapack_id": "a2a44f30-2005-4844-bda8-d75eacfeaf93",
+        "stage": "queued",
+        "attempts": 0,
+        "requested_at": "2026-12-18T15:16:46.250755Z",
+        "next_run_at": "2026-12-18T15:16:46.250755Z"
+      }
+    },
+    "after_conversation_list": {
+      "error": "datapack_access_denied",
+      "detail": "account 6116723a-bc08-4bf6-a953-667fee8aff25 has no access to datapack a2a44f30-2005-4844-bda8-d75eacfeaf93"
+    },
+    "refused": true
+  }
+]

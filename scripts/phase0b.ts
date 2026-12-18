@@ -498,22 +498,38 @@ async function runB2(meko: Meko) {
     log("b2_new_created", { reply: r });
   }
   if (!s.opt_out_proven) {
-    s.opt_out_reply = await meko.call("datapack_update", {
-      conversation_id: freshId(), datapack_id: s.new_id, conversation_search_opt_out: true,
-    }, "b2 opt out");
-    const c = await meko.call("conversation_create", {
-      agent_id: REMOVER, datapack_id: s.new_id, session_id: freshId(), title: "Unsay setup check",
-    }, "b2 test conversation");
-    s.test_conversation_id = c.id;
-    const r = await meko.call("conversation_add_message", {
-      conversation_id: c.id, agent_id: REMOVER, datapack_id: s.new_id, seed: "unsay-b2-setup-check",
-      input: "Setup check.", output: "OK.",
-    }, "b2 test message");
-    s.test_message_reply = r;
-    s.opt_out_proven = r?.conversation_search_skipped === "datapack_opted_out";
-    put();
-    log("b2_opt_out_test", { reply: r, proven: s.opt_out_proven });
-    if (!s.opt_out_proven) throw new Error("STOP: test message did not answer conversation_search_skipped: datapack_opted_out");
+    if (!s.opt_out_reply) {
+      s.opt_out_reply = await meko.call("datapack_update", {
+        conversation_id: freshId(), datapack_id: s.new_id, conversation_search_opt_out: true,
+      }, "b2 opt out");
+      put();
+    }
+    if (!s.test_conversation_id) {
+      const c = await meko.call("conversation_create", {
+        agent_id: REMOVER, datapack_id: s.new_id, session_id: freshId(), title: "Unsay setup check",
+      }, "b2 test conversation");
+      s.test_conversation_id = c.id;
+      put();
+    }
+    // First run: one test message ~2 s after the update was NOT skipped. The setting
+    // seems to take a moment to apply. Repeat the test after waiting; each test is a
+    // new message (new seed) with harmless text. Copy nothing until one is skipped.
+    s.opt_out_tests ??= s.test_message_reply ? [{ seed: "unsay-b2-setup-check", waited_s: 0, reply: s.test_message_reply }] : [];
+    const waits = [0, 10, 30, 60];
+    while (!s.opt_out_proven && s.opt_out_tests.length < waits.length) {
+      const i = s.opt_out_tests.length;
+      await sleep(waits[i] * 1000);
+      const seed = `unsay-b2-setup-check-${i + 1}`;
+      const r = await meko.call("conversation_add_message", {
+        conversation_id: s.test_conversation_id, agent_id: REMOVER, datapack_id: s.new_id, seed,
+        input: "Setup check.", output: "OK.",
+      }, "b2 test message");
+      s.opt_out_tests.push({ seed, waited_s: waits[i], at: new Date().toISOString(), reply: r });
+      s.opt_out_proven = r?.conversation_search_skipped === "datapack_opted_out";
+      put();
+      log("b2_opt_out_test", { try: i + 1, waited_s: waits[i], reply: r, proven: s.opt_out_proven });
+    }
+    if (!s.opt_out_proven) throw new Error("STOP: no test message answered conversation_search_skipped: datapack_opted_out");
   }
 
   // 6. Copy every memory except the taken-back fact.

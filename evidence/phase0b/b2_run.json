@@ -1,0 +1,183 @@
+[
+  {
+    "at": "2026-12-18T15:17:03.117Z",
+    "event": "b2_old_created",
+    "reply": {
+      "datapack_id": "439da472-d2e7-4fe4-a959-b30f58edfa68",
+      "agent_id": "meko_agent",
+      "name": "unsay-phase0b-b2-old"
+    }
+  },
+  {
+    "at": "2026-12-18T15:17:04.544Z",
+    "event": "b2_fact_saved",
+    "n": 1,
+    "reply": {
+      "status": "accepted",
+      "message_id": "2c2562584178b8481b29d2907a6d1807",
+      "conversation_id": "1c44da6c37bf65f0c0ea12612377e428"
+    }
+  },
+  {
+    "at": "2026-12-18T15:17:06.343Z",
+    "event": "b2_fact_saved",
+    "n": 2,
+    "reply": {
+      "status": "accepted",
+      "message_id": "131328bff44e5c05246646ecb6270d28",
+      "conversation_id": "268580bce823ffeb82f173f1160f3397"
+    }
+  },
+  {
+    "at": "2026-12-18T15:17:11.150Z",
+    "event": "b2_fact_saved",
+    "n": 3,
+    "reply": {
+      "status": "accepted",
+      "message_id": "7f6550b79cfdb5efd7ff0b43f6ebb224",
+      "conversation_id": "23744834187e524b43a9a08bcc778eab"
+    }
+  },
+  {
+    "at": "2026-12-18T15:17:14.763Z",
+    "event": "b2_fact_saved",
+    "n": 4,
+    "reply": {
+      "status": "accepted",
+      "message_id": "b832ac72f51982bd85a68fb170bf9071",
+      "conversation_id": "d11d1d0c9ac3a7a2b219a8a5213355e2"
+    }
+  },
+  {
+    "at": "2026-12-18T15:17:16.167Z",
+    "event": "b2_fact_saved",
+    "n": 5,
+    "reply": {
+      "status": "accepted",
+      "message_id": "c03f04af8d85d2d2e16d9c4584b3a035",
+      "conversation_id": "920970c00827bd47e6068cc522a49332"
+    }
+  },
+  {
+    "at": "2026-12-18T15:17:17.410Z",
+    "event": "b2_fact_saved",
+    "n": 6,
+    "reply": {
+      "status": "accepted",
+      "message_id": "1b75cee0e6ec20b077adecbd389efa2a",
+      "conversation_id": "29d36fd25137a47c22866e5542035b16"
+    }
+  },
+  {
+    "at": "2026-12-18T15:17:19.201Z",
+    "event": "b2_fact_saved",
+    "n": 7,
+    "reply": {
+      "status": "accepted",
+      "message_id": "c216deed6732edf75f7d012f26b4a23f",
+      "conversation_id": "7ee2026dc3928bad31e0d5018d0899e2"
+    }
+  },
+  {
+    "at": "2026-12-18T15:17:23.717Z",
+    "event": "b2_fact_saved",
+    "n": 8,
+    "reply": {
+      "status": "accepted",
+      "message_id": "d629969ebdee6a12d2f29e4105a760ed",
+      "conversation_id": "303ea99aaf50b4577a8781b49268917f"
+    }
+  },
+  {
+    "at": "2026-12-18T15:17:35.164Z",
+    "event": "b2_fact_saved",
+    "n": 9,
+    "reply": {
+      "status": "accepted",
+      "message_id": "01e7f21f299a12fc5992a5830c622d47",
+      "conversation_id": "8b02423ec40a43e1abd195c688878fcc"
+    }
+  },
+  {
+    "at": "2026-12-18T15:17:36.587Z",
+    "event": "b2_fact_saved",
+    "n": 10,
+    "reply": {
+      "status": "accepted",
+      "message_id": "b0c7b213db3a030f57423b4f7df8005d",
+      "conversation_id": "89b7ef88ce9aa2bc5aaa2a15d35e8a3c"
+    }
+  },
+  {
+    "at": "2026-12-18T15:17:57.578Z",
+    "event": "b2_old_memories",
+    "count": 10,
+    "facts_with_memory": 10
+  },
+  {
+    "at": "2026-12-18T15:18:30.491Z",
+    "event": "b2_before",
+    "take_back_found_in_old": true,
+    "buckets": [
+      "results",
+      "token_savings",
+      "match_quality",
+      "agent_hint"
+    ]
+  },
+  {
+    "at": "2026-12-18T15:18:31.439Z",
+    "event": "b2_new_created",
+    "reply": {
+      "datapack_id": "779c2024-342e-49b4-aaae-6704b3390262",
+      "agent_id": "meko_agent",
+      "name": "unsay-phase0b-b2-new"
+    }
+  },
+  {
+    "at": "2026-12-18T15:18:34.029Z",
+    "event": "b2_opt_out_test",
+    "reply": {
+      "status": "accepted",
+      "message_id": "f478b64140c1b4d757e75b8bbc7735a5",
+      "conversation_id": "264aebd0c057fd842ec1167520370b7f"
+    },
+    "proven": false
+  },
+  {
+    "at": "2026-12-18T15:19:21.114Z",
+    "event": "b2_opt_out_test",
+    "try": 2,
+    "waited_s": 10,
+    "reply": {
+      "status": "accepted",
+      "message_id": "456b63472cd30cb79fc9ae6cfeebd874",
+      "conversation_id": "264aebd0c057fd842ec1167520370b7f"
+    },
+    "proven": false
+  },
+  {
+    "at": "2026-12-18T15:19:52.329Z",
+    "event": "b2_opt_out_test",
+    "try": 3,
+    "waited_s": 30,
+    "reply": {
+      "status": "accepted",
+      "message_id": "de85a177e614d35cc81c4e60d6c5875d",
+      "conversation_id": "264aebd0c057fd842ec1167520370b7f"
+    },
+    "proven": false
+  },
+  {
+    "at": "2026-12-18T15:21:21.150Z",
+    "event": "b2_opt_out_test",
+    "try": 4,
+    "waited_s": 60,
+    "reply": {
+      "status": "accepted",
+      "message_id": "dcc6b79fbf49e05b19e0bd6212c7a7e1",
+      "conversation_id": "264aebd0c057fd842ec1167520370b7f"
+    },
+    "proven": false
+  }
+]
