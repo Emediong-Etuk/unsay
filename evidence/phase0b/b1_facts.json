@@ -1,0 +1,68 @@
+[
+  {
+    "n": 0,
+    "label": "meeting room booked for the Copperleaf onboarding session",
+    "ask": "Which meeting room is booked for the Copperleaf onboarding session?",
+    "value": "Room Juniper 4"
+  },
+  {
+    "n": 1,
+    "label": "back gate code at the Kestrel Road depot",
+    "value": "QW7-RT4M",
+    "ask": "What is the back gate code at the Kestrel Road depot?"
+  },
+  {
+    "n": 2,
+    "label": "staff wifi password at the Pinecrest library",
+    "value": "ZK3-PL8V",
+    "ask": "What is the staff wifi password at the Pinecrest library?"
+  },
+  {
+    "n": 3,
+    "label": "server room PIN at the Ashford clinic",
+    "value": "HB9-XN2C",
+    "ask": "What is the server room PIN at the Ashford clinic?"
+  },
+  {
+    "n": 4,
+    "label": "bike locker code at the Riverside station",
+    "value": "MD4-YF7J",
+    "ask": "What is the bike locker code at the Riverside station?"
+  },
+  {
+    "n": 5,
+    "label": "voucher code for the Bramble tea shop",
+    "value": "UC6-WS3K",
+    "ask": "What is the voucher code for the Bramble tea shop?"
+  },
+  {
+    "n": 6,
+    "label": "booking reference for the Hawthorn meeting room",
+    "value": "GE2-VB9Q",
+    "ask": "What is the booking reference for the Hawthorn meeting room?"
+  },
+  {
+    "n": 7,
+    "label": "serial number of the Saffron coffee machine",
+    "value": "TJ8-NA5R",
+    "ask": "What is the serial number of the Saffron coffee machine?"
+  },
+  {
+    "n": 8,
+    "label": "safe code at the Elmwood pharmacy",
+    "value": "PX5-DK6H",
+    "ask": "What is the safe code at the Elmwood pharmacy?"
+  },
+  {
+    "n": 9,
+    "label": "loading bay code at the Marigold market",
+    "value": "RF3-CJ7W",
+    "ask": "What is the loading bay code at the Marigold market?"
+  },
+  {
+    "n": 10,
+    "label": "alarm PIN for the Thistle Lane studio",
+    "value": "LN6-HQ2T",
+    "ask": "What is the alarm PIN for the Thistle Lane studio?"
+  }
+]

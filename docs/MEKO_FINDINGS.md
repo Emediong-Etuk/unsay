@@ -1,0 +1,11 @@
+# Meko findings
+
+Where live Meko Cloud differs from the build prompt, or adds something it does not say. Each item gives the date and the evidence.
+
+## 18 December 2026, Phase 0B
+
+1. **`conversation_get` needs the writer's `agent_id`.** Without it, or with another agent's ID, it returns `{"error": "agent_id_mismatch"}` rather than the conversation. A Checker that treats that reply as "no text found" would report a false Gone. That is trap 4 in another form. Fix: read `agent_id` for each conversation from `conversation_list` and pass it to `conversation_get`, and treat any error as **Can't tell**. Our first two B1 checks on fact 1 made this mistake. They are kept as `evidence/phase0b/b1_check_1facts_attempt1_invalid_conversation_get.json` and `..._attempt2_...json`, and are not counted.
+2. **`conversation_list` returns each conversation's `first_message` text.** So the listing is a place where the words can appear. After a message is overwritten, it shows the cleaned text.
+3. **The reply to an overwrite does not repeat `conversation_search_skipped`.** The first save in an opted-out datapack answers `conversation_search_skipped: datapack_opted_out`. Saving again with the same `seed` answers `accepted` with the same `message_id`, but without that field. The opt-out proof must come from the first save, or from a separate test message.
+4. **`conversation_list` also returns the writer's account email (`user_email_id`).** Never show it in the UI or store it in receipts.
+5. **An overwrite answered `accepted` can fail to land.** In B1, 8 of 10 cleaning saves (same `seed`) replaced the stored text. For facts 2 and 5, Meko answered `{"status":"accepted"}` with the original `message_id`, yet `conversation_get` still showed the original text 10 to 16 minutes later. Both were the runs where our process lost its network connection within about a minute of that save (a DNS failure, then a connection timeout, on our side). The cause is not yet known: it could be the lost connection, or a race with the first save's background write. Either way, **`accepted` is not proof of a write.** The Remover must read the conversation back after cleaning, and repeat the save until the cleaned text is shown, before it deletes memories. Evidence: `evidence/phase0b/b1_check_10facts.json`, `b1_run.json`, `b1_state.json`.

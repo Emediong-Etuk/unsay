@@ -1,0 +1,123 @@
+// Minimal Meko MCP client for Phase 0B scripts.
+// The API key is read from .env (or the environment) and is never printed or logged.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { randomBytes } from "node:crypto";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+
+export const MCP_URL = "https://mcp.mekodata.ai/mcp";
+
+export function loadEnv(): void {
+  if (existsSync(".env")) process.loadEnvFile(".env");
+}
+
+export function freshId(): string {
+  return randomBytes(16).toString("hex");
+}
+
+export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export type Limits = { context_search: number; turns: number };
+
+export class Usage {
+  path: string;
+  limits: Limits;
+  data: { by_tool: Record<string, number>; log: { at: string; tool: string; label: string }[] };
+
+  constructor(path: string, limits: Limits) {
+    this.path = path;
+    this.limits = limits;
+    this.data = existsSync(path)
+      ? JSON.parse(readFileSync(path, "utf8"))
+      : { by_tool: {}, log: [] };
+  }
+
+  check(tool: string): void {
+    const searches = this.data.by_tool["context_search"] ?? 0;
+    const turns = this.data.by_tool["conversation_add_message"] ?? 0;
+    if (tool === "context_search" && searches >= this.limits.context_search) {
+      throw new Error(`SPEND_LIMIT: ${searches} context_search calls used (limit ${this.limits.context_search}). Stop and ask.`);
+    }
+    if (tool === "conversation_add_message" && turns >= this.limits.turns) {
+      throw new Error(`SPEND_LIMIT: ${turns} turns used (limit ${this.limits.turns}). Stop and ask.`);
+    }
+  }
+
+  record(tool: string, label: string): void {
+    this.data.by_tool[tool] = (this.data.by_tool[tool] ?? 0) + 1;
+    this.data.log.push({ at: new Date().toISOString(), tool, label });
+    mkdirSync(dirname(this.path), { recursive: true });
+    writeFileSync(this.path, JSON.stringify(this.data, null, 2));
+  }
+}
+
+export class Meko {
+  client: Client;
+  usage: Usage;
+  guardWords: string[] = [];
+
+  constructor(client: Client, usage: Usage) {
+    this.client = client;
+    this.usage = usage;
+  }
+
+  static async connect(usage: Usage, keyVar = "MEKO_API_KEY"): Promise<Meko> {
+    const key = process.env[keyVar];
+    const headers: Record<string, string> = { "User-Agent": "unsay-phase0b/0.1" };
+    if (key) headers["Authorization"] = `Bearer ${key}`;
+    else if (process.env.CLAUDE_CODE_REMOTE !== "true") {
+      throw new Error(`${keyVar} is not set. Add it to .env and run again.`);
+    }
+    const transport = new StreamableHTTPClientTransport(new URL(MCP_URL), {
+      requestInit: { headers },
+    });
+    const client = new Client({ name: "unsay-phase0b", version: "0.1.0" });
+    await client.connect(transport);
+    return new Meko(client, usage);
+  }
+
+  // Raw call. Returns parsed JSON when the tool returns JSON text, else the text.
+  async call(tool: string, args: Record<string, unknown>, label = ""): Promise<any> {
+    // Searches must never carry the words being taken back.
+    if (tool.includes("search")) {
+      const body = JSON.stringify(args).toLowerCase();
+      for (const w of this.guardWords) {
+        if (w && body.includes(w.toLowerCase())) throw new Error(`GUARD: blocked ${tool} that contained the words`);
+      }
+    }
+    this.usage.check(tool);
+    let res: any;
+    // Retry network failures (seen: intermittent DNS ENOTFOUND). Our writes are idempotent:
+    // saves use a fixed seed, deletes are by ID. Every attempt is counted in usage.
+    for (let attempt = 1; ; attempt++) {
+      try {
+        res = await this.client.callTool({ name: tool, arguments: args });
+        break;
+      } catch (e: any) {
+        const network = String(e?.message).includes("fetch failed") || ["ENOTFOUND", "EAI_AGAIN", "ECONNRESET", "ETIMEDOUT"].includes(e?.cause?.code);
+        if (!network || attempt >= 10) throw e;
+        console.error(`network error on ${tool} (${e?.cause?.code ?? e?.message}), retry ${attempt}`);
+        await sleep(Math.min(30000, 5000 * attempt));
+      } finally {
+        this.usage.record(tool, label);
+      }
+    }
+    const text = (res.content ?? [])
+      .filter((c: any) => c.type === "text")
+      .map((c: any) => c.text)
+      .join("\n");
+    let parsed: any = text;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      /* keep text */
+    }
+    if (res.structuredContent && typeof parsed === "string") parsed = res.structuredContent;
+    return res.isError ? { __isError: true, body: parsed } : parsed;
+  }
+
+  async close(): Promise<void> {
+    await this.client.close();
+  }
+}

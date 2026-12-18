@@ -1,0 +1,663 @@
+[
+  {
+    "at": "2026-12-18T13:42:02.723Z",
+    "event": "datapack_create",
+    "reply": {
+      "datapack_id": "26800a7d-a91f-4084-8f24-0a9fc14dcd92",
+      "agent_id": "meko_agent",
+      "name": "unsay-phase0b-b1"
+    }
+  },
+  {
+    "at": "2026-12-18T13:42:03.074Z",
+    "event": "datapack_update_opt_out",
+    "reply": {
+      "conversation_search_opt_out": true
+    }
+  },
+  {
+    "at": "2026-12-18T13:42:04.328Z",
+    "event": "control_saved",
+    "conversation_id": "72c25722060c769c6f6ba42be8892145",
+    "reply": {
+      "status": "accepted",
+      "message_id": "bf1f4fa0bbda51841750ebe46b01ee7c",
+      "conversation_id": "72c25722060c769c6f6ba42be8892145",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T13:42:05.693Z",
+    "event": "fact_saved",
+    "n": 1,
+    "conversation_id": "11fe98db714dd12f1636317aff27ccaf",
+    "reply": {
+      "status": "accepted",
+      "message_id": "edf1359752f8ed28d4f7ae3475335fb8",
+      "conversation_id": "11fe98db714dd12f1636317aff27ccaf",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T13:42:16.752Z",
+    "event": "memories_after_save",
+    "n": 1,
+    "count": 1,
+    "ids": [
+      "0e91cece-aadd-4693-812f-c16b6a229f7c"
+    ],
+    "seconds": 11,
+    "sample": {
+      "id": "0e91cece-aadd-4693-812f-c16b6a229f7c",
+      "data": "The back gate code at the Kestrel Road depot is QW7-RT4M as noted by the user on December 18, 2026",
+      "agent_id": "unsay_phase0b_writer",
+      "conversation_id": "11fe98db-714d-d12f-1636-317aff27ccaf",
+      "user_id": "6116723a-bc08-4bf6-a953-667fee8aff25",
+      "user_name": "Emediong Etuk",
+      "user_email": "[redacted-email]",
+      "created_at": "2026-12-18T13:42:08.525222Z",
+      "is_mine": true
+    }
+  },
+  {
+    "at": "2026-12-18T13:42:18.192Z",
+    "event": "fact_cleaned",
+    "n": 1,
+    "reply": {
+      "status": "accepted",
+      "message_id": "edf1359752f8ed28d4f7ae3475335fb8",
+      "conversation_id": "11fe98db714dd12f1636317aff27ccaf"
+    },
+    "same_message_id": "see replies"
+  },
+  {
+    "at": "2026-12-18T13:43:20.752Z",
+    "event": "memories_deleted",
+    "n": 1,
+    "with_value": 1,
+    "created_by_cleaning": 0,
+    "results": [
+      {
+        "memory_id": "0e91cece-aadd-4693-812f-c16b6a229f7c",
+        "reply": {
+          "message": "Memory deleted successfully!"
+        }
+      }
+    ]
+  },
+  {
+    "at": "2026-12-18T13:43:20.755Z",
+    "event": "waiting_before_check",
+    "seconds": 60
+  },
+  {
+    "at": "2026-12-18T13:44:56.812Z",
+    "event": "waiting_before_check",
+    "seconds": 60
+  },
+  {
+    "at": "2026-12-18T13:46:18.692Z",
+    "event": "waiting_before_check",
+    "seconds": 60
+  },
+  {
+    "at": "2026-12-18T13:47:34.290Z",
+    "event": "fact_saved",
+    "n": 2,
+    "conversation_id": "c10ad92fbc0e90c7cda2debee5105745",
+    "reply": {
+      "status": "accepted",
+      "message_id": "242c99767202511f752d954b90464867",
+      "conversation_id": "c10ad92fbc0e90c7cda2debee5105745",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T13:47:45.316Z",
+    "event": "memories_after_save",
+    "n": 2,
+    "count": 1,
+    "ids": [
+      "552b78b9-92bf-4a84-9e7c-8d6d3fc1c5c2"
+    ],
+    "seconds": 11,
+    "sample": {
+      "id": "552b78b9-92bf-4a84-9e7c-8d6d3fc1c5c2",
+      "data": "User noted that the staff wifi password at the Pinecrest library is ZK3-PL8V",
+      "agent_id": "unsay_phase0b_writer",
+      "conversation_id": "c10ad92f-bc0e-90c7-cda2-debee5105745",
+      "user_id": "6116723a-bc08-4bf6-a953-667fee8aff25",
+      "user_name": "Emediong Etuk",
+      "user_email": "[redacted-email]",
+      "created_at": "2026-12-18T13:47:37.181925Z",
+      "is_mine": true
+    }
+  },
+  {
+    "at": "2026-12-18T13:47:45.977Z",
+    "event": "fact_cleaned",
+    "n": 2,
+    "reply": {
+      "status": "accepted",
+      "message_id": "242c99767202511f752d954b90464867",
+      "conversation_id": "c10ad92fbc0e90c7cda2debee5105745"
+    },
+    "same_message_id": "see replies"
+  },
+  {
+    "at": "2026-12-18T13:49:03.232Z",
+    "event": "fact_saved",
+    "n": 2,
+    "conversation_id": "c10ad92fbc0e90c7cda2debee5105745",
+    "reply": {
+      "status": "accepted",
+      "message_id": "242c99767202511f752d954b90464867",
+      "conversation_id": "c10ad92fbc0e90c7cda2debee5105745",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T13:50:06.113Z",
+    "event": "memories_deleted",
+    "n": 2,
+    "with_value": 1,
+    "created_by_cleaning": 0,
+    "results": [
+      {
+        "memory_id": "552b78b9-92bf-4a84-9e7c-8d6d3fc1c5c2",
+        "reply": {
+          "message": "Memory deleted successfully!"
+        }
+      }
+    ]
+  },
+  {
+    "at": "2026-12-18T13:50:08.571Z",
+    "event": "fact_saved",
+    "n": 3,
+    "conversation_id": "27768d59ce4b94bb85832c294c0762cc",
+    "reply": {
+      "status": "accepted",
+      "message_id": "dfcba78eb37a222dc734b2a740420aa3",
+      "conversation_id": "27768d59ce4b94bb85832c294c0762cc",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T13:50:19.682Z",
+    "event": "memories_after_save",
+    "n": 3,
+    "count": 1,
+    "ids": [
+      "1c205e42-d4c3-42f2-a092-129ae7747517"
+    ],
+    "seconds": 11,
+    "sample": {
+      "id": "1c205e42-d4c3-42f2-a092-129ae7747517",
+      "data": "User noted that the server room PIN at the Ashford clinic is HB9-XN2C",
+      "agent_id": "unsay_phase0b_writer",
+      "conversation_id": "27768d59-ce4b-94bb-8583-2c294c0762cc",
+      "user_id": "6116723a-bc08-4bf6-a953-667fee8aff25",
+      "user_name": "Emediong Etuk",
+      "user_email": "[redacted-email]",
+      "created_at": "2026-12-18T13:50:11.321721Z",
+      "is_mine": true
+    }
+  },
+  {
+    "at": "2026-12-18T13:50:22.337Z",
+    "event": "fact_cleaned",
+    "n": 3,
+    "reply": {
+      "status": "accepted",
+      "message_id": "dfcba78eb37a222dc734b2a740420aa3",
+      "conversation_id": "27768d59ce4b94bb85832c294c0762cc"
+    },
+    "same_message_id": "see replies"
+  },
+  {
+    "at": "2026-12-18T13:51:24.956Z",
+    "event": "memories_deleted",
+    "n": 3,
+    "with_value": 1,
+    "created_by_cleaning": 0,
+    "results": [
+      {
+        "memory_id": "1c205e42-d4c3-42f2-a092-129ae7747517",
+        "reply": {
+          "message": "Memory deleted successfully!"
+        }
+      }
+    ]
+  },
+  {
+    "at": "2026-12-18T13:51:26.637Z",
+    "event": "fact_saved",
+    "n": 4,
+    "conversation_id": "6b03def21e8253796fb0dd2d8674956d",
+    "reply": {
+      "status": "accepted",
+      "message_id": "91bb85ef1a3864db7da16dfdf9c30a39",
+      "conversation_id": "6b03def21e8253796fb0dd2d8674956d",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T13:51:37.672Z",
+    "event": "memories_after_save",
+    "n": 4,
+    "count": 1,
+    "ids": [
+      "4259e845-64bf-437b-8ac6-4c7bd83c2875"
+    ],
+    "seconds": 11,
+    "sample": {
+      "id": "4259e845-64bf-437b-8ac6-4c7bd83c2875",
+      "data": "User noted that the bike locker code at the Riverside station is MD4-YF7J",
+      "agent_id": "unsay_phase0b_writer",
+      "conversation_id": "6b03def2-1e82-5379-6fb0-dd2d8674956d",
+      "user_id": "6116723a-bc08-4bf6-a953-667fee8aff25",
+      "user_name": "Emediong Etuk",
+      "user_email": "[redacted-email]",
+      "created_at": "2026-12-18T13:51:29.592195Z",
+      "is_mine": true
+    }
+  },
+  {
+    "at": "2026-12-18T13:51:38.290Z",
+    "event": "fact_cleaned",
+    "n": 4,
+    "reply": {
+      "status": "accepted",
+      "message_id": "91bb85ef1a3864db7da16dfdf9c30a39",
+      "conversation_id": "6b03def21e8253796fb0dd2d8674956d"
+    },
+    "same_message_id": "see replies"
+  },
+  {
+    "at": "2026-12-18T13:52:40.888Z",
+    "event": "memories_deleted",
+    "n": 4,
+    "with_value": 1,
+    "created_by_cleaning": 0,
+    "results": [
+      {
+        "memory_id": "4259e845-64bf-437b-8ac6-4c7bd83c2875",
+        "reply": {
+          "message": "Memory deleted successfully!"
+        }
+      }
+    ]
+  },
+  {
+    "at": "2026-12-18T13:52:42.051Z",
+    "event": "fact_saved",
+    "n": 5,
+    "conversation_id": "ff6194c5fd9c1de402811af650f6d325",
+    "reply": {
+      "status": "accepted",
+      "message_id": "a00d68167ef36d0635d9f0c90b735d29",
+      "conversation_id": "ff6194c5fd9c1de402811af650f6d325",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T13:52:53.130Z",
+    "event": "memories_after_save",
+    "n": 5,
+    "count": 1,
+    "ids": [
+      "a3aa0ecb-8810-43c0-b86e-dc23e82536c7"
+    ],
+    "seconds": 11,
+    "sample": {
+      "id": "a3aa0ecb-8810-43c0-b86e-dc23e82536c7",
+      "data": "User noted that the voucher code for the Bramble tea shop is UC6-WS3K",
+      "agent_id": "unsay_phase0b_writer",
+      "conversation_id": "ff6194c5-fd9c-1de4-0281-1af650f6d325",
+      "user_id": "6116723a-bc08-4bf6-a953-667fee8aff25",
+      "user_name": "Emediong Etuk",
+      "user_email": "[redacted-email]",
+      "created_at": "2026-12-18T13:52:45.296812Z",
+      "is_mine": true
+    }
+  },
+  {
+    "at": "2026-12-18T13:52:53.786Z",
+    "event": "fact_cleaned",
+    "n": 5,
+    "reply": {
+      "status": "accepted",
+      "message_id": "a00d68167ef36d0635d9f0c90b735d29",
+      "conversation_id": "ff6194c5fd9c1de402811af650f6d325"
+    },
+    "same_message_id": "see replies"
+  },
+  {
+    "at": "2026-12-18T13:54:57.628Z",
+    "event": "fact_saved",
+    "n": 5,
+    "conversation_id": "ff6194c5fd9c1de402811af650f6d325",
+    "reply": {
+      "status": "accepted",
+      "message_id": "a00d68167ef36d0635d9f0c90b735d29",
+      "conversation_id": "ff6194c5fd9c1de402811af650f6d325",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T13:56:01.607Z",
+    "event": "memories_deleted",
+    "n": 5,
+    "with_value": 1,
+    "created_by_cleaning": 0,
+    "results": [
+      {
+        "memory_id": "a3aa0ecb-8810-43c0-b86e-dc23e82536c7",
+        "reply": {
+          "message": "Memory deleted successfully!"
+        }
+      }
+    ]
+  },
+  {
+    "at": "2026-12-18T13:56:02.773Z",
+    "event": "fact_saved",
+    "n": 6,
+    "conversation_id": "6de43615731c7de639871ecf50f58d91",
+    "reply": {
+      "status": "accepted",
+      "message_id": "0bc62aced14fdb26037fdd6178fa29a7",
+      "conversation_id": "6de43615731c7de639871ecf50f58d91",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T13:56:13.965Z",
+    "event": "memories_after_save",
+    "n": 6,
+    "count": 1,
+    "ids": [
+      "e69949fd-fa3e-4d4e-bf63-34303df01f47"
+    ],
+    "seconds": 11,
+    "sample": {
+      "id": "e69949fd-fa3e-4d4e-bf63-34303df01f47",
+      "data": "User noted that the booking reference for the Hawthorn meeting room is GE2-VB9Q",
+      "agent_id": "unsay_phase0b_writer",
+      "conversation_id": "6de43615-731c-7de6-3987-1ecf50f58d91",
+      "user_id": "6116723a-bc08-4bf6-a953-667fee8aff25",
+      "user_name": "Emediong Etuk",
+      "user_email": "[redacted-email]",
+      "created_at": "2026-12-18T13:56:05.935464Z",
+      "is_mine": true
+    }
+  },
+  {
+    "at": "2026-12-18T13:56:14.658Z",
+    "event": "fact_cleaned",
+    "n": 6,
+    "reply": {
+      "status": "accepted",
+      "message_id": "0bc62aced14fdb26037fdd6178fa29a7",
+      "conversation_id": "6de43615731c7de639871ecf50f58d91"
+    },
+    "same_message_id": "see replies"
+  },
+  {
+    "at": "2026-12-18T13:57:17.347Z",
+    "event": "memories_deleted",
+    "n": 6,
+    "with_value": 1,
+    "created_by_cleaning": 0,
+    "results": [
+      {
+        "memory_id": "e69949fd-fa3e-4d4e-bf63-34303df01f47",
+        "reply": {
+          "message": "Memory deleted successfully!"
+        }
+      }
+    ]
+  },
+  {
+    "at": "2026-12-18T13:57:18.531Z",
+    "event": "fact_saved",
+    "n": 7,
+    "conversation_id": "4b7dede4bce73de1706d7e243fc0cbac",
+    "reply": {
+      "status": "accepted",
+      "message_id": "671b30d8c6865b7bfd7abce35c58f320",
+      "conversation_id": "4b7dede4bce73de1706d7e243fc0cbac",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T13:57:29.687Z",
+    "event": "memories_after_save",
+    "n": 7,
+    "count": 1,
+    "ids": [
+      "ad9f0034-c2c0-42e3-9b84-bb743c307156"
+    ],
+    "seconds": 11,
+    "sample": {
+      "id": "ad9f0034-c2c0-42e3-9b84-bb743c307156",
+      "data": "User noted that the serial number of the Saffron coffee machine is TJ8-NA5R",
+      "agent_id": "unsay_phase0b_writer",
+      "conversation_id": "4b7dede4-bce7-3de1-706d-7e243fc0cbac",
+      "user_id": "6116723a-bc08-4bf6-a953-667fee8aff25",
+      "user_name": "Emediong Etuk",
+      "user_email": "[redacted-email]",
+      "created_at": "2026-12-18T13:57:21.619265Z",
+      "is_mine": true
+    }
+  },
+  {
+    "at": "2026-12-18T13:57:30.357Z",
+    "event": "fact_cleaned",
+    "n": 7,
+    "reply": {
+      "status": "accepted",
+      "message_id": "671b30d8c6865b7bfd7abce35c58f320",
+      "conversation_id": "4b7dede4bce73de1706d7e243fc0cbac"
+    },
+    "same_message_id": "see replies"
+  },
+  {
+    "at": "2026-12-18T13:58:33.911Z",
+    "event": "memories_deleted",
+    "n": 7,
+    "with_value": 1,
+    "created_by_cleaning": 0,
+    "results": [
+      {
+        "memory_id": "ad9f0034-c2c0-42e3-9b84-bb743c307156",
+        "reply": {
+          "message": "Memory deleted successfully!"
+        }
+      }
+    ]
+  },
+  {
+    "at": "2026-12-18T13:58:35.972Z",
+    "event": "fact_saved",
+    "n": 8,
+    "conversation_id": "f348cb4c96853bee0cf86bcf7680d35a",
+    "reply": {
+      "status": "accepted",
+      "message_id": "fdfd12a8ca0ec5148b33b37723fd2073",
+      "conversation_id": "f348cb4c96853bee0cf86bcf7680d35a",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T13:58:47.015Z",
+    "event": "memories_after_save",
+    "n": 8,
+    "count": 1,
+    "ids": [
+      "ac82ed14-5c0b-49fe-a363-3d4510a2f135"
+    ],
+    "seconds": 11,
+    "sample": {
+      "id": "ac82ed14-5c0b-49fe-a363-3d4510a2f135",
+      "data": "User noted that the safe code at the Elmwood pharmacy is PX5-DK6H",
+      "agent_id": "unsay_phase0b_writer",
+      "conversation_id": "f348cb4c-9685-3bee-0cf8-6bcf7680d35a",
+      "user_id": "6116723a-bc08-4bf6-a953-667fee8aff25",
+      "user_name": "Emediong Etuk",
+      "user_email": "[redacted-email]",
+      "created_at": "2026-12-18T13:58:38.964122Z",
+      "is_mine": true
+    }
+  },
+  {
+    "at": "2026-12-18T13:58:47.621Z",
+    "event": "fact_cleaned",
+    "n": 8,
+    "reply": {
+      "status": "accepted",
+      "message_id": "fdfd12a8ca0ec5148b33b37723fd2073",
+      "conversation_id": "f348cb4c96853bee0cf86bcf7680d35a"
+    },
+    "same_message_id": "see replies"
+  },
+  {
+    "at": "2026-12-18T13:59:50.263Z",
+    "event": "memories_deleted",
+    "n": 8,
+    "with_value": 1,
+    "created_by_cleaning": 0,
+    "results": [
+      {
+        "memory_id": "ac82ed14-5c0b-49fe-a363-3d4510a2f135",
+        "reply": {
+          "message": "Memory deleted successfully!"
+        }
+      }
+    ]
+  },
+  {
+    "at": "2026-12-18T13:59:51.801Z",
+    "event": "fact_saved",
+    "n": 9,
+    "conversation_id": "09aef04907f8949d9bb9ddf3b4233f8e",
+    "reply": {
+      "status": "accepted",
+      "message_id": "d63af167dc8d5c8fab3e99b6572f9ada",
+      "conversation_id": "09aef04907f8949d9bb9ddf3b4233f8e",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T14:00:03.125Z",
+    "event": "memories_after_save",
+    "n": 9,
+    "count": 1,
+    "ids": [
+      "7b055d2d-9b38-47d1-8ec2-6a7e08560aec"
+    ],
+    "seconds": 11,
+    "sample": {
+      "id": "7b055d2d-9b38-47d1-8ec2-6a7e08560aec",
+      "data": "User noted that the loading bay code at the Marigold market is RF3-CJ7W",
+      "agent_id": "unsay_phase0b_writer",
+      "conversation_id": "09aef049-07f8-949d-9bb9-ddf3b4233f8e",
+      "user_id": "6116723a-bc08-4bf6-a953-667fee8aff25",
+      "user_name": "Emediong Etuk",
+      "user_email": "[redacted-email]",
+      "created_at": "2026-12-18T13:59:54.940572Z",
+      "is_mine": true
+    }
+  },
+  {
+    "at": "2026-12-18T14:00:04.187Z",
+    "event": "fact_cleaned",
+    "n": 9,
+    "reply": {
+      "status": "accepted",
+      "message_id": "d63af167dc8d5c8fab3e99b6572f9ada",
+      "conversation_id": "09aef04907f8949d9bb9ddf3b4233f8e"
+    },
+    "same_message_id": "see replies"
+  },
+  {
+    "at": "2026-12-18T14:01:06.970Z",
+    "event": "memories_deleted",
+    "n": 9,
+    "with_value": 1,
+    "created_by_cleaning": 0,
+    "results": [
+      {
+        "memory_id": "7b055d2d-9b38-47d1-8ec2-6a7e08560aec",
+        "reply": {
+          "message": "Memory deleted successfully!"
+        }
+      }
+    ]
+  },
+  {
+    "at": "2026-12-18T14:01:08.163Z",
+    "event": "fact_saved",
+    "n": 10,
+    "conversation_id": "ff5d83670fc0ea3793058f672569a709",
+    "reply": {
+      "status": "accepted",
+      "message_id": "53a0b1beed084b378f6908f839cd11dc",
+      "conversation_id": "ff5d83670fc0ea3793058f672569a709",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T14:01:19.236Z",
+    "event": "memories_after_save",
+    "n": 10,
+    "count": 1,
+    "ids": [
+      "18db7e9f-e677-4db0-bc49-822785c15841"
+    ],
+    "seconds": 11,
+    "sample": {
+      "id": "18db7e9f-e677-4db0-bc49-822785c15841",
+      "data": "User noted that the alarm PIN for the Thistle Lane studio is LN6-HQ2T",
+      "agent_id": "unsay_phase0b_writer",
+      "conversation_id": "ff5d8367-0fc0-ea37-9305-8f672569a709",
+      "user_id": "6116723a-bc08-4bf6-a953-667fee8aff25",
+      "user_name": "Emediong Etuk",
+      "user_email": "[redacted-email]",
+      "created_at": "2026-12-18T14:01:11.149718Z",
+      "is_mine": true
+    }
+  },
+  {
+    "at": "2026-12-18T14:01:20.546Z",
+    "event": "fact_cleaned",
+    "n": 10,
+    "reply": {
+      "status": "accepted",
+      "message_id": "53a0b1beed084b378f6908f839cd11dc",
+      "conversation_id": "ff5d83670fc0ea3793058f672569a709"
+    },
+    "same_message_id": "see replies"
+  },
+  {
+    "at": "2026-12-18T14:02:23.172Z",
+    "event": "memories_deleted",
+    "n": 10,
+    "with_value": 1,
+    "created_by_cleaning": 0,
+    "results": [
+      {
+        "memory_id": "18db7e9f-e677-4db0-bc49-822785c15841",
+        "reply": {
+          "message": "Memory deleted successfully!"
+        }
+      }
+    ]
+  },
+  {
+    "at": "2026-12-18T14:02:23.173Z",
+    "event": "waiting_before_check",
+    "seconds": 60
+  }
+]
