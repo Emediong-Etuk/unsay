@@ -27,3 +27,30 @@ Every run is listed, newest first. Failures are listed even when fixed.
 **Failures during development, fixed:**
 - `fast-check` has no default export under Node's ES module loader. The import was changed to `import * as fc`.
 - The first "no false matches" property test used random text that almost never resembles the words, so it proved little. It was replaced by the near-miss test above.
+
+## Run 2: Finder, Remover (quick route and move), crash recovery
+
+- **Date:** 18 December 2026
+- **Commit:** `3757965`
+- **Command:** `npm run typecheck && npm test` (Node 26.13.0, Windows 11). Against the fake Meko server only; no live Meko calls.
+- **Result:** typecheck clean. 75 tests, 75 passed, 0 failed.
+
+| File | Tests | Passed |
+|---|---|---|
+| Run 1 files (unchanged) | 49 | 49 |
+| `packages/core/test/finder-route.test.ts` | 7 | 7 |
+| `packages/core/test/remover.test.ts` | 10 | 10 |
+| `packages/core/test/move.test.ts` | 9 | 9 |
+
+**What the new tests check:**
+- Finder lists every copy: private and promoted memories, stored messages, a knowledge-base file, and a deleted conversation that only search still returns. Previews and keys never hold the words. A store that fails reads "Can't tell"; totals that change while paging are read again.
+- Route: a search hit, or past conversations in the index, means a move; search off with no hits means clean in place; unsure means a move.
+- Quick route: saves that answer "accepted" but are lost are caught by reading back (two lost, clean on the third try); five lost gives "Hidden, not erased". A teammate's memory is "Waiting on someone else". Only approved copies are touched; a changed approved list is refused.
+- Move: the new datapack passes the three-part gate before anything is copied; when `memory_add` rewrites text, `memory_update` restores it exactly; the original date is kept in metadata. If Meko refuses to create the datapack, the move stops and nothing changes. Step 9 refuses unless all four conditions hold, and each one alone blocks it.
+- `datapack_delete` appears in one source file only (`move-delete.ts`), and `memory_delete_all` in none.
+- **Crash recovery:** the job was stopped after every recorded step, then resumed. Quick route: 12 crash points, every one ended clean and the original text was never written again. Move: 23 crash points, every one ended with exactly one new datapack and exact copies, with no duplicates.
+
+**Failures during development, fixed:**
+- The move recorded every old memory in the job file, including the one holding the words. The "job store never holds the words" check caught it; now only memories without the words are recorded.
+- The Finder counted the conversation list's `first_message` as a separate copy. It is a view of the first message (finding 2), so it is no longer counted twice.
+- Probe questions were built from conversation titles that were too short to search with. They now prefer the first message.
