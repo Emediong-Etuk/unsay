@@ -13,3 +13,6 @@ export * from "./remover.ts";
 export * from "./move.ts";
 export { deleteOldDatapack, missingConditions, DeleteRefused } from "./move-delete.ts";
 export type { DeleteConditions } from "./move-delete.ts";
+export * from "./checker.ts";
+export * from "./checker-helpers.ts";
+export * from "./receipt.ts";
