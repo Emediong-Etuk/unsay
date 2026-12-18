@@ -54,3 +54,25 @@ Every run is listed, newest first. Failures are listed even when fixed.
 - The move recorded every old memory in the job file, including the one holding the words. The "job store never holds the words" check caught it; now only memories without the words are recorded.
 - The Finder counted the conversation list's `first_message` as a separate copy. It is a view of the first message (finding 2), so it is no longer counted twice.
 - Probe questions were built from conversation titles that were too short to search with. They now prefer the first message.
+
+## Run 3: Checker, receipt, offline verify script
+
+- **Date:** 18 December 2026
+- **Commit:** `ed82a82`
+- **Command:** `npm run typecheck && npm test` (Node 26.13.0, Windows 11). Against the fake Meko server only; no live Meko calls.
+- **Result:** typecheck clean. 94 tests, 94 passed, 0 failed.
+
+| File | Tests | Passed |
+|---|---|---|
+| Run 2 files (`fake-meko.test.ts` now has 28, with finding 15) | 76 | 76 |
+| `packages/core/test/checker.test.ts` | 12 | 12 |
+| `packages/core/test/receipt.test.ts` | 6 | 6 |
+
+**What the new tests check:**
+- Checker: Still there before removal, Gone after it, with every control found. Meko saying "deleted" without deleting is still found. A failing search store, or a missing control, gives Can't tell, never Gone. A promoted copy is missed by `context_search` but found by `knowledgebase_search` (finding 8), and is Gone after the REST delete, checked with a promoted control. A deleted knowledge-base file reaches "No agent search returned it" at best. With search off and no seed, the deleted conversation is Hidden, not erased at 30 minutes and Gone at 70 (B8). With search on, a deleted conversation that left the list is still found by search (B6). A teammate's memory is Waiting on someone else. After a move the new datapack passes and step 9 runs. The Checker sends no words and its client has no delete methods.
+- Receipt: a real job's receipt (fake server) verifies in core and in `scripts/verify.mjs`, and holds no words and no raw IDs. The label appears only when allowed. A changed field, a result that does not follow from its checks (even when signed), and a wrong key are each caught. Re-checks link by hash; words returning give "It came back"; a broken chain is caught. `verify.mjs` and core agree on all 120 combinations of the result table.
+
+**Checking the tests can fail:** two bugs were planted in the Checker, one at a time. Removing the control rule failed 2 tests. Checking promoted memories with `context_search` instead of `knowledgebase_search` failed the finding 8 test. Both were then removed.
+
+**Failures during development, fixed:**
+- The table test expected 90 combinations; there are 120. `verify.mjs` agreed with core on all of them; only the expected count was wrong.
