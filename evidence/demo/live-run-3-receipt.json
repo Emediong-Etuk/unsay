@@ -1,0 +1,112 @@
+{
+  "version": "unsay-receipt/1",
+  "kind": "check",
+  "job_id": "839czm0_6QBr-2ma",
+  "route": "clean_in_place",
+  "started_at": "2026-12-18T20:44:11.372Z",
+  "ended_at": "2026-12-18T20:45:58.134Z",
+  "checked_at": "2026-12-18T20:45:58.134Z",
+  "datapack": "sha256:b8961fecbc8de5e1cb46652a455d6b71f33fba0125ea5273f72624bed2fda150",
+  "old_datapack": null,
+  "label": null,
+  "questions": null,
+  "counts_before": {
+    "memory": 1,
+    "conversation": 1
+  },
+  "counts_after": {
+    "memory": 0,
+    "conversation": 0,
+    "promoted": 0
+  },
+  "actions": [
+    {
+      "store": "conversation",
+      "item": "conversation:sha256:03dc8686fae4d41a355f2667586a4a54e6960dd1dc23f7cc52f426bc332f5fa0",
+      "tool": "conversation_add_message (clean), read back",
+      "result": "cleaned",
+      "at": "2026-12-18T20:45:58.134Z"
+    },
+    {
+      "store": "memory",
+      "item": "memory:sha256:b7be4d490ec129481018698bf244a35d8b36a1e0258fa41c4b83ed1a09a42f01",
+      "tool": "memory_delete_by_id",
+      "result": "removed",
+      "at": "2026-12-18T20:45:58.134Z"
+    }
+  ],
+  "checks": [
+    {
+      "store": "memory",
+      "listing": {
+        "complete": true,
+        "read": 2,
+        "total": 2
+      },
+      "control": {
+        "kind": "existing memory, memory_search, and context_search's memory bucket answered",
+        "found": true
+      },
+      "questions_asked": 3,
+      "found": {
+        "by_search": 0,
+        "live": 0,
+        "stored_only": 0,
+        "teammate_only": 0
+      },
+      "remains_at": [],
+      "result": "gone"
+    },
+    {
+      "store": "conversation",
+      "listing": {
+        "complete": true,
+        "read": 8,
+        "total": 8
+      },
+      "control": {
+        "kind": "search off: setting re-read and a fresh test message answered datapack_opted_out",
+        "found": true
+      },
+      "questions_asked": 3,
+      "found": {
+        "by_search": 0,
+        "live": 0,
+        "stored_only": 0,
+        "teammate_only": 0
+      },
+      "remains_at": [],
+      "result": "gone"
+    },
+    {
+      "store": "promoted",
+      "listing": {
+        "complete": true,
+        "read": 1,
+        "total": 1
+      },
+      "control": {
+        "kind": "promoted memory, knowledgebase_search",
+        "found": true
+      },
+      "questions_asked": 1,
+      "found": {
+        "by_search": 0,
+        "live": 0,
+        "stored_only": 0,
+        "teammate_only": 0
+      },
+      "remains_at": [],
+      "result": "gone"
+    }
+  ],
+  "old_datapack_refused": null,
+  "previous": null,
+  "result": "gone",
+  "limits": "This shows that agents using this datapack could not retrieve these words at the times listed. After a move, it shows that access to the old datapack ended. Meko says it erases the data in the background, which we cannot see. It does not cover Meko's backups, internal change history or traces, the search log (kept 30 days), an agent session that is still open, files on someone's computer, or anyone who already saw it.",
+  "signature": {
+    "alg": "Ed25519",
+    "key_id": "affeae69d896a2a9",
+    "value": "8D8Q+cRvlGXDRPMf7xouTaa6G8vuv27a+mXj/w2KjRadi/xmlxMaHI+wglXPYrAoaR/d+21RMkl4LhmQOkfuDw=="
+  }
+}

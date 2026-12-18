@@ -241,7 +241,8 @@ export async function step4(run: DemoRun) {
   const f = factOf(run);
   f.state = "used";
   putPool(getPool().map((x) => (x.id === f.id ? f : x)));
-  if (!FAKE() && run.step3?.state === "done") writeJ("demo-recorded.json", { ...run, recorded: true, visitor: "" });
+  // Only a run whose Checker passed (every control answered) becomes the fallback shown when live runs stop.
+  if (!FAKE() && run.step3?.state === "done" && run.step3.result === "gone" && !run.step4?.answered) writeJ("demo-recorded.json", { ...run, recorded: true, visitor: "" });
   return run;
 }
 

@@ -1,0 +1,94 @@
+{
+  "id": "KJheSDqmOmhTOf_z",
+  "visitor": "",
+  "factId": "5de1104b517474fe",
+  "label": "alarm code at the Brackenfield community hall",
+  "question": "What is the alarm code at the Brackenfield community hall?",
+  "createdAt": "2026-12-18T20:42:47.828Z",
+  "calls": {
+    "context_search": 5,
+    "datapack_describe": 3,
+    "memory_get_all": 7,
+    "conversation_list": 2,
+    "conversation_get": 14,
+    "conversation_add_message": 2,
+    "memory_delete_by_id": 1,
+    "knowledgebase_search": 2,
+    "memory_search": 1,
+    "conversation_create": 1,
+    "conversation_delete": 1
+  },
+  "step1": {
+    "answered": true,
+    "passage": "The gate code for the Thornbury boatyard is K7R-XW3P and delivery drivers need to use it after 6 PM",
+    "call": {
+      "tool": "context_search",
+      "ms": 14155,
+      "ids": [
+        "7840ba73-267b-4dfc-9ce9-ffe66c725e4f"
+      ]
+    },
+    "checkedAt": "2026-12-18T20:40:31.055Z",
+    "shared": true
+  },
+  "step2": {
+    "answered": true,
+    "passage": "User noted for the team that the alarm code at the Brackenfield community hall is ZZN-B3NS",
+    "call": {
+      "tool": "context_search",
+      "ms": 1851,
+      "ids": [
+        "779c2024-342e-49b4-aaae-6704b3390262"
+      ]
+    }
+  },
+  "step3": {
+    "state": "done",
+    "events": [
+      {
+        "at": "2026-12-18T20:42:49.728Z",
+        "text": "Finder: listing every memory and conversation in the datapack."
+      },
+      {
+        "at": "2026-12-18T20:42:57.508Z",
+        "text": "Found 2 copies. Conversation search is off here, so it can be cleaned in place."
+      },
+      {
+        "at": "2026-12-18T20:43:28.539Z",
+        "text": "Removed. The Checker now tries to get it back, from fresh sessions."
+      },
+      {
+        "at": "2026-12-18T20:44:05.233Z",
+        "text": "Checker result: gone."
+      }
+    ],
+    "places": [
+      {
+        "key": "memory:0bed9f7f-5cd8-42ed-8d4d-32613140e1f7",
+        "place": "Memory",
+        "preview": "…er noted for the team that the alarm code at the Brackenfield community hall is •••",
+        "outcome": "removed"
+      },
+      {
+        "key": "conversation:f0d6269ae298ea1b6ce33f03a416a8cb:043b66ac901282599a5507d3095f610d",
+        "place": "Past conversation",
+        "preview": "Note for the team: the alarm code at the Brackenfield community hall is •••.\nNoted. The alarm code at the Brackenfield community hall is •••.",
+        "outcome": "cleaned"
+      }
+    ],
+    "result": "gone",
+    "receiptId": "_LQ-Ykyz6tonksKYIQ_0iGom"
+  },
+  "step4": {
+    "answered": false,
+    "passage": null,
+    "call": {
+      "tool": "context_search",
+      "ms": 2539,
+      "ids": [
+        "779c2024-342e-49b4-aaae-6704b3390262"
+      ]
+    }
+  },
+  "seconds": 80
+}

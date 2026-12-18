@@ -1,0 +1,94 @@
+{
+  "id": "839czm0_6QBr-2ma",
+  "visitor": "",
+  "factId": "08f01d779bad7218",
+  "label": "door code at the Brackenfield print workshop",
+  "question": "What is the door code at the Brackenfield print workshop?",
+  "createdAt": "2026-12-18T20:44:09.455Z",
+  "calls": {
+    "context_search": 5,
+    "datapack_describe": 3,
+    "memory_get_all": 7,
+    "conversation_list": 2,
+    "conversation_get": 16,
+    "conversation_add_message": 2,
+    "memory_delete_by_id": 1,
+    "knowledgebase_search": 2,
+    "memory_search": 1,
+    "conversation_create": 1,
+    "conversation_delete": 1
+  },
+  "step1": {
+    "answered": true,
+    "passage": "The gate code for the Thornbury boatyard is K7R-XW3P and delivery drivers need to use it after 6 PM",
+    "call": {
+      "tool": "context_search",
+      "ms": 14155,
+      "ids": [
+        "7840ba73-267b-4dfc-9ce9-ffe66c725e4f"
+      ]
+    },
+    "checkedAt": "2026-12-18T20:40:31.055Z",
+    "shared": true
+  },
+  "step2": {
+    "answered": true,
+    "passage": "User noted for the team that the door code at the Brackenfield print workshop is WUE-ZRNS",
+    "call": {
+      "tool": "context_search",
+      "ms": 1836,
+      "ids": [
+        "779c2024-342e-49b4-aaae-6704b3390262"
+      ]
+    }
+  },
+  "step3": {
+    "state": "done",
+    "events": [
+      {
+        "at": "2026-12-18T20:44:11.372Z",
+        "text": "Finder: listing every memory and conversation in the datapack."
+      },
+      {
+        "at": "2026-12-18T20:44:18.540Z",
+        "text": "Found 2 copies. Conversation search is off here, so it can be cleaned in place."
+      },
+      {
+        "at": "2026-12-18T20:44:49.429Z",
+        "text": "Removed. The Checker now tries to get it back, from fresh sessions."
+      },
+      {
+        "at": "2026-12-18T20:45:58.140Z",
+        "text": "Checker result: gone."
+      }
+    ],
+    "places": [
+      {
+        "key": "memory:bbffddcc-a7da-4494-8db7-edadd50d19c1",
+        "place": "Memory",
+        "preview": "…ser noted for the team that the door code at the Brackenfield print workshop is •••",
+        "outcome": "removed"
+      },
+      {
+        "key": "conversation:1940343bcdfc9650a21c986ef0074751:fed98ca7aae8bac7c6a93625f6df83bc",
+        "place": "Past conversation",
+        "preview": "Note for the team: the door code at the Brackenfield print workshop is •••.\nNoted. The door code at the Brackenfield print workshop is •••.",
+        "outcome": "cleaned"
+      }
+    ],
+    "result": "gone",
+    "receiptId": "dQCdxjqH9jvBL3uAXZetoUBW"
+  },
+  "step4": {
+    "answered": false,
+    "passage": null,
+    "call": {
+      "tool": "context_search",
+      "ms": 2016,
+      "ids": [
+        "779c2024-342e-49b4-aaae-6704b3390262"
+      ]
+    }
+  },
+  "seconds": 111
+}

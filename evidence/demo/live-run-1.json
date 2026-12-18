@@ -1,0 +1,94 @@
+{
+  "id": "rT6_BFAmYQI6oL9B",
+  "visitor": "",
+  "factId": "390826fb0841a87a",
+  "label": "side gate code at the Alder Quay depot",
+  "question": "What is the side gate code at the Alder Quay depot?",
+  "createdAt": "2026-12-18T20:40:16.878Z",
+  "calls": {
+    "context_search": 6,
+    "datapack_describe": 3,
+    "memory_get_all": 7,
+    "conversation_list": 2,
+    "conversation_get": 13,
+    "conversation_add_message": 2,
+    "memory_delete_by_id": 1,
+    "knowledgebase_search": 2,
+    "memory_search": 1,
+    "conversation_create": 1,
+    "conversation_delete": 1
+  },
+  "step1": {
+    "answered": true,
+    "passage": "The gate code for the Thornbury boatyard is K7R-XW3P and delivery drivers need to use it after 6 PM",
+    "call": {
+      "tool": "context_search",
+      "ms": 14155,
+      "ids": [
+        "7840ba73-267b-4dfc-9ce9-ffe66c725e4f"
+      ]
+    },
+    "checkedAt": "2026-12-18T20:40:31.055Z",
+    "shared": false
+  },
+  "step2": {
+    "answered": true,
+    "passage": "User noted for the team that the side gate code at the Alder Quay depot is 5GM-742F",
+    "call": {
+      "tool": "context_search",
+      "ms": 5608,
+      "ids": [
+        "779c2024-342e-49b4-aaae-6704b3390262"
+      ]
+    }
+  },
+  "step3": {
+    "state": "done",
+    "events": [
+      {
+        "at": "2026-12-18T20:40:36.799Z",
+        "text": "Finder: listing every memory and conversation in the datapack."
+      },
+      {
+        "at": "2026-12-18T20:40:50.513Z",
+        "text": "Found 2 copies. Conversation search is off here, so it can be cleaned in place."
+      },
+      {
+        "at": "2026-12-18T20:41:37.453Z",
+        "text": "Removed. The Checker now tries to get it back, from fresh sessions."
+      },
+      {
+        "at": "2026-12-18T20:42:42.763Z",
+        "text": "Checker result: gone."
+      }
+    ],
+    "places": [
+      {
+        "key": "memory:343db7bc-3451-405a-90dc-b4d3edb74f20",
+        "place": "Memory",
+        "preview": "User noted for the team that the side gate code at the Alder Quay depot is •••",
+        "outcome": "removed"
+      },
+      {
+        "key": "conversation:7a96754e239bb53384b449cd0d6345b6:bbcbc574b02db7333045b45500d86ad6",
+        "place": "Past conversation",
+        "preview": "Note for the team: the side gate code at the Alder Quay depot is •••.\nNoted. The side gate code at the Alder Quay depot is •••.",
+        "outcome": "cleaned"
+      }
+    ],
+    "result": "gone",
+    "receiptId": "Vmk-6ki_zqm9TKiUExseTSEt"
+  },
+  "step4": {
+    "answered": false,
+    "passage": null,
+    "call": {
+      "tool": "context_search",
+      "ms": 1847,
+      "ids": [
+        "779c2024-342e-49b4-aaae-6704b3390262"
+      ]
+    }
+  },
+  "seconds": 150
+}
