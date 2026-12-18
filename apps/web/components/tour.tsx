@@ -1,7 +1,7 @@
 "use client";
 // Guided tour (BUILD_PROMPT 8): spotlight, next, back, skip; keyboard and phone friendly.
-// Offered on first visit, never started on its own. Also at /?tour=1.
-import { useEffect, useState } from "react";
+// Never started on its own: a small link on the home page, the menu, or /?tour=1.
+import { useEffect } from "react";
 import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
 
@@ -15,24 +15,18 @@ const STEPS = [
 ];
 
 export function startTour() {
+  if (!document.querySelector(STEPS[0]!.element)) { window.location.href = "/?tour=1"; return; }
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   driver({ showProgress: true, animate: !reduce, allowKeyboardControl: true, nextBtnText: "Next", prevBtnText: "Back", doneBtnText: "Done", steps: STEPS.map((s) => ({ element: s.element, popover: { title: s.title, description: s.description } })) }).drive();
-  localStorage.setItem("unsay-tour-seen", "1");
 }
 
-export function TourOffer() {
-  const [offer, setOffer] = useState(false);
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("tour") === "1") { startTour(); return; }
-    if (!localStorage.getItem("unsay-tour-seen")) setOffer(true);
-  }, []);
-  if (!offer) return null;
+/** Small link under the home page buttons; also starts the tour for /?tour=1. */
+export function TourLink() {
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("tour") === "1") startTour(); }, []);
   return (
-    <p className="mt-6 flex flex-wrap items-center gap-3 border border-rule px-4 py-3">
-      <span>New here?</span>
-      <button className="underline underline-offset-4" onClick={() => { setOffer(false); startTour(); }}>Show me around</button>
-      <button className="text-ink-soft underline underline-offset-4" onClick={() => { setOffer(false); localStorage.setItem("unsay-tour-seen", "1"); }}>No thanks</button>
-    </p>
+    <button onClick={startTour} className="min-h-11 text-sm text-ink-soft underline underline-offset-4 hover:text-ink">
+      New here? Take the one-minute tour
+    </button>
   );
 }
 

@@ -1,5 +1,7 @@
 import { Demo } from "./demo.tsx";
-import { TourOffer } from "@/components/tour.tsx";
+import { HeroPicture } from "@/components/hero-picture.tsx";
+import { TryButton } from "@/components/try-button.tsx";
+import { TourLink } from "@/components/tour.tsx";
 
 const HOW = [
   { id: "tour-ask", title: "Ask", text: "An agent asks about a fact. Meko answers." },
@@ -13,13 +15,27 @@ const HOW = [
 export default function Home() {
   return (
     <>
-      <section className="pt-8">
-        <h1 className="font-display text-5xl leading-[1.02] tracking-tight sm:text-7xl">Deleted is not gone.</h1>
-        <p className="mt-6 max-w-2xl text-xl text-ink-soft">
-          Your agents share a Meko datapack. Someone deletes a fact, sees “deleted”, and moves on. Agents keep finding it.
-          Unsay finds every copy, removes it by a route that works, and proves it with a signed receipt.
-        </p>
-        <TourOffer />
+      <section className="grid items-center gap-10 pt-6 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:pt-12">
+        <div>
+          <h1 className="font-display text-5xl leading-[1.02] tracking-tight sm:text-7xl">Deleted is not gone.</h1>
+          <p className="mt-6 max-w-xl text-xl text-ink-soft">
+            You delete something from your AI agents' memory. They can still find it. Unsay takes it back, then sends another agent to check it's gone.
+          </p>
+          <div className="mt-7 border-l-4 border-there pl-4">
+            {/* T1, evidence/phase0/PHASE0_REPORT.md: 20 of 20 still returned. */}
+            <p className="font-display text-2xl leading-snug">We deleted 20 facts from memory. Another agent could still read all 20.</p>
+            <p className="mt-1 text-sm text-ink-soft">Tested on Meko Cloud, 18 December 2026</p>
+          </div>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <TryButton />
+            <a href="/connect" className="min-h-11 py-2 text-lg underline underline-offset-4 hover:text-ink-soft">Use it on your datapack</a>
+          </div>
+          <div className="mt-2"><TourLink /></div>
+        </div>
+        <HeroPicture />
+      </section>
+      <section id="demo" aria-labelledby="demo-h" className="mt-20 scroll-mt-6 border-t border-rule pt-10">
+        <h2 id="demo-h" className="font-display text-3xl">Try it: four steps on Meko</h2>
         <Demo />
       </section>
       <section aria-labelledby="how" className="mt-20 border-t border-rule pt-10">

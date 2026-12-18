@@ -158,14 +158,14 @@ async function refillOneCounted(): Promise<{ fact: PoolFact; calls: Record<strin
 export type Call = { tool: string; ms: number; ids: string[] };
 export type DemoRun = {
   id: string; visitor: string; factId: string; label: string; question: string; createdAt: string;
-  step1?: { answered: boolean; passage: string | null; call: Call; checkedAt: string; shared: boolean };
+  step1?: { answered: boolean; passage: string | null; leak?: Leak; call: Call; checkedAt: string; shared: boolean };
   /** Meko calls this run made, by tool (step 1 only when it was not shared). */
   calls: Record<string, number>;
   /** Calls spent preparing this run's fact, when the pool was empty. */
   refillCalls?: Record<string, number>;
-  step2?: { answered: boolean; passage: string | null; call: Call };
+  step2?: { answered: boolean; passage: string | null; leak?: Leak; call: Call };
   step3?: { state: "running" | "done" | "failed"; events: { at: string; text: string }[]; places: { key: string; place: string; preview: string; outcome?: string }[]; result?: string; receiptId?: string; error?: string };
-  step4?: { answered: boolean; passage: string | null; call: Call };
+  step4?: { answered: boolean; passage: string | null; leak?: Leak; call: Call };
   recorded?: boolean;
 };
 
@@ -181,11 +181,22 @@ export function recorded(): DemoRun | null {
   return readJ<DemoRun | null>("demo-recorded.json", null) ?? (existsSync(join(REPO_ROOT, "evidence", "demo", "recorded-run.json")) ? (JSON.parse(readFileSync(join(REPO_ROOT, "evidence", "demo", "recorded-run.json"), "utf8")) as DemoRun) : null);
 }
 
-/** The value with the label's own words hidden in display? No: the fact is ours and made up, so the answer is shown. */
+/** Where the leaked words sit in a shown passage (end exclusive), so the page can mark them. */
+export type Leak = { start: number; end: number }[];
+
+/** The facts are ours and made up, so the answer is shown, with the leaked words marked. */
 const answerOf = (reply: unknown, subject: string, value?: string) => {
   const ps = passages(reply).filter((p) => p.text.toLowerCase().includes(subject.toLowerCase()) || (value && new Matcher(value).test(p.text)));
   const hit = value ? ps.find((p) => new Matcher(value).test(p.text)) : ps[0];
-  return { answered: !!hit, passage: hit ? hit.text.slice(0, 280) : null };
+  const passage = hit ? hit.text.slice(0, 280) : null;
+  let leak: Leak = [];
+  if (passage && value) leak = new Matcher(value).spans(passage).filter((x) => x.end <= passage.length);
+  else if (passage) {
+    // Step 1: the code that follows the subject ("… Thornbury boatyard is K7R-XW3P").
+    const m = new RegExp(`${subject.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+is\\s+([A-Z0-9][A-Z0-9-]{2,})`, "i").exec(passage);
+    if (m) { const start = m.index + m[0].length - m[1]!.length; leak = [{ start, end: start + m[1]!.length }]; }
+  }
+  return { answered: !!hit, passage, leak };
 };
 
 export async function startRun(visitor: string): Promise<DemoRun> {
@@ -217,7 +228,7 @@ export async function step1(run: DemoRun): Promise<DemoRun> {
   const o = await owner(meter);
   try {
     const { v, ms } = await timed(() => o.r.contextSearch(o.ids.step1, STEP1.question));
-    const a = v.ok ? answerOf(v.value, STEP1.subject) : { answered: false, passage: null };
+    const a = v.ok ? answerOf(v.value, STEP1.subject) : { answered: false, passage: null, leak: [] };
     run.step1 = { ...a, call: { tool: "context_search", ms, ids: [o.ids.step1] }, checkedAt: new Date().toISOString(), shared: false };
     if (v.ok) g1.__unsayStep1 = run.step1;
     return run;
@@ -230,7 +241,7 @@ async function ask(run: DemoRun, which: "step2" | "step4") {
   try {
     const f = factOf(run);
     const { v, ms } = await timed(() => o.r.contextSearch(o.ids.step2, f.question));
-    const a = v.ok ? answerOf(v.value, f.label, f.value) : { answered: false, passage: null };
+    const a = v.ok ? answerOf(v.value, f.label, f.value) : { answered: false, passage: null, leak: [] };
     run[which] = { ...a, call: { tool: "context_search", ms, ids: [o.ids.step2] } };
     return run;
   } finally { record(meter, run); await o.t.close?.().catch(() => undefined); }
