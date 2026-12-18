@@ -1,0 +1,9 @@
+{"test":"T4","datapack_id":"7840ba73-267b-4dfc-9ce9-ffe66c725e4f","via":"Meko MCP connector, called from Claude","deleted_at":"2026-12-18T12:32:52Z","delete_response":"status: deleted (both)",
+"A":"7073021003594f95a7b200177c78eba6","B":"c32b89547aee44fe927b09ee4953583e","not_deleted":"886895b6b68a4df4ad46098065bf0209",
+"checks":[
+{"at":"12:33:52Z","minutes":1,"searched":"A","returned":true,"still_listed":["A","B"]},
+{"at":"12:37:44Z","minutes":5,"searched":"B","returned":true,"still_listed":["A","B"]},
+{"at":"12:43:00Z","minutes":10,"searched":"A","returned":true},
+{"at":"12:52Z","minutes":19,"searched":"B","returned":true,"still_listed":["A","B"],"opened_in_full":["B"]},
+{"at":"13:03:07Z","minutes":30,"searched":"A and B","returned":true,"opened_in_full":["A","B"]}],
+"context_search_calls":8,"turns":3}
