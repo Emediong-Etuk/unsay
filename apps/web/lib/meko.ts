@@ -1,14 +1,24 @@
 // Meko clients for a signed-in visitor. One guard and one meter per job.
-import { McpTransport, MekoReader, MekoWriter, WordsGuard, UsageMeter } from "@unsay/core";
+import { McpTransport, MekoReader, MekoWriter, WordsGuard, UsageMeter, realClock } from "@unsay/core";
+import type { Clock, MekoTransport } from "@unsay/core";
+import { FAKE, fakeWorld } from "./fake-world.ts";
 import type { Session } from "./session.ts";
 
-export function transportFor(s: Pick<Session, "kind" | "token">): McpTransport {
-  return s.kind === "oauth" ? new McpTransport({ accessToken: s.token, retries: 3, backoffMs: 1000 }) : new McpTransport({ apiKey: s.token, retries: 3, backoffMs: 1000 });
+type Closable = MekoTransport & { close(): Promise<void> };
+
+export async function transportFor(s: Pick<Session, "kind" | "token">): Promise<{ t: Closable; clock: Clock }> {
+  if (FAKE()) {
+    if (s.token !== "fake") throw new Error("This server is in fake mode: use the key \"fake\".");
+    const w = await fakeWorld();
+    return { t: Object.assign(w.owner.transport, { close: async () => {} }), clock: w.clock };
+  }
+  const t = s.kind === "oauth" ? new McpTransport({ accessToken: s.token, retries: 3, backoffMs: 1000 }) : new McpTransport({ apiKey: s.token, retries: 3, backoffMs: 1000 });
+  return { t, clock: realClock };
 }
 
-export function clientsFor(s: Pick<Session, "kind" | "token">, guard = new WordsGuard(), meter = new UsageMeter()) {
-  const t = transportFor(s);
-  return { t, guard, meter, r: new MekoReader(t, guard, meter), w: new MekoWriter(t, guard, meter) };
+export async function clientsFor(s: Pick<Session, "kind" | "token">, guard = new WordsGuard(), meter = new UsageMeter()) {
+  const { t, clock } = await transportFor(s);
+  return { t, clock, guard, meter, r: new MekoReader(t, guard, meter), w: new MekoWriter(t, guard, meter) };
 }
 
 /** Owned datapacks tell us the visitor's own user id. */

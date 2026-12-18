@@ -1,0 +1,246 @@
+// Own-datapack jobs, run inside the web server. The exact words live only in this
+// process's memory for the job and are dropped when it ends. Job files on disk hold only
+// ids, counts and masked previews (the core's job store never holds the words).
+import { randomBytes } from "node:crypto";
+import { join } from "node:path";
+import {
+  Matcher, WordsTooShort, looksLikeSecret, find, chooseRoute, probeQuestions, probeIndex, quickRoute, prepareMove, finishMove,
+  check, checkerHelpers, buildReceipt, JobRunner, FileJobStore, MOVE_WARNINGS, DeleteRefused,
+} from "@unsay/core";
+import type { Inventory, RouteDecision, CopyOutcome, CheckReport, MovePrepared, StoreName } from "@unsay/core";
+import { clientsFor, whoAmI } from "./meko.ts";
+import { saveReceipt } from "./receipts.ts";
+import { REPO_ROOT } from "./keys.ts";
+import type { Session } from "./session.ts";
+
+export const MOVES_ALLOWED = () => process.env.UNSAY_ALLOW_MOVES === "1";
+
+type Clients = Awaited<ReturnType<typeof clientsFor>>;
+
+export type CopyView = {
+  key: string; store: string; place: string; agent: string | null; date: string | null; preview: string;
+  searchable: boolean; author: string; plan: string;
+};
+
+export type JobView = {
+  id: string; datapackId: string; datapackName: string; label: string; createdAt: string;
+  state: "scanned" | "running" | "checking" | "awaiting_delete" | "done" | "failed" | "stopped";
+  secretWarning: boolean; tooMany: boolean; storesCantTell: string[];
+  copies: CopyView[]; route: RouteDecision; moveWarnings: string[]; movesAllowed: boolean; isOwner: boolean;
+  events: { at: string; text: string }[];
+  outcomes: CopyOutcome[];
+  move?: MovePrepared;
+  report?: Omit<CheckReport, "questionTexts">;
+  receiptId?: string;
+  error?: string;
+};
+
+type Job = JobView & {
+  sessionId: string;
+  // Memory only:
+  matcher?: Matcher;
+  clients?: Clients;
+  inv?: Inventory;
+  myUserId?: string;
+  ownedDatapacks?: number;
+  startedAt?: string;
+};
+
+const g = globalThis as unknown as { __unsayJobs?: Map<string, Job> };
+const jobs: Map<string, Job> = (g.__unsayJobs ??= new Map<string, Job>());
+const store = new FileJobStore(join(REPO_ROOT, ".data", "jobs"));
+
+const now = () => new Date().toISOString();
+const note = (j: Job, text: string) => j.events.push({ at: now(), text });
+
+export function view(j: Job): JobView {
+  const { sessionId: _s, matcher: _m, clients: _c, inv: _i, myUserId: _u, ownedDatapacks: _o, startedAt: _st, ...v } = j;
+  return v;
+}
+
+export function getJob(id: string, session: Session): Job | null {
+  const j = jobs.get(id);
+  return j && j.sessionId === session.id ? j : null;
+}
+
+function placeOf(c: Inventory["copies"][number], inv: Inventory): string {
+  switch (c.store) {
+    case "memory": return c.author === "teammate" ? "A teammate's memory" : "Memory";
+    case "promoted": return "Shared (promoted) memory";
+    case "knowledge_base": return "Knowledge-base file";
+    case "search_only": return "Deleted conversation, still in search";
+    case "conversation": {
+      const conv = inv.conversations.find((x) => x.id === c.conversationId);
+      return `Past conversation${conv?.title ? `: ${conv.title}` : ""}`;
+    }
+  }
+}
+
+function planFor(c: Inventory["copies"][number], route: RouteDecision, inv: Inventory): string {
+  if (route.route === "move") {
+    if (c.store === "memory") return c.author === "teammate" ? "Stays: only your teammate can move or delete it" : "Left behind when the rest is moved; the old datapack is then deleted";
+    return "Left behind; the old datapack is then deleted";
+  }
+  switch (c.store) {
+    case "memory": return c.author === "teammate" ? "Only your teammate can delete this. We will tell you" : "Delete this memory";
+    case "promoted": return "Delete this shared memory";
+    case "knowledge_base": return "Delete this file. You can upload a corrected one";
+    case "search_only": return "Cannot be removed in place: it needs a move";
+    case "conversation": {
+      const conv = inv.conversations.find((x) => x.id === c.conversationId);
+      const others = Math.max(0, (conv?.messages ?? 1) - 1);
+      return `Delete the whole conversation${others ? `, including ${others} other message${others === 1 ? "" : "s"}` : ""}. Its stored copy may remain for up to an hour`;
+    }
+  }
+}
+
+export async function startScan(session: Session, datapackId: string, label: string, words: string): Promise<JobView> {
+  let matcher: Matcher;
+  try { matcher = new Matcher(words); } catch (e) {
+    if (e instanceof WordsTooShort) throw new Error("The exact words must be at least 4 characters.");
+    throw e;
+  }
+  if (matcher.test(label)) throw new Error("\"What is it about?\" contains the exact words. Describe it instead, for example \"side door code\".");
+  const clients = await clientsFor(session);
+  clients.guard.arm(words);
+  const me = await whoAmI(clients.r);
+  if ("error" in me) throw new Error(`Meko answered: ${me.error}`);
+  const dp = me.datapacks.find((d) => d.id === datapackId);
+  if (!dp) throw new Error("That datapack is not in your list.");
+
+  const inv = await find(clients.r, { datapackId, label, matcher, ...(me.userId ? { myUserId: me.userId } : {}) });
+  const qs = probeQuestions(inv.conversations, matcher);
+  const probeHits = inv.conversations.length ? await probeIndex(clients.r, datapackId, qs) : 0;
+  const route = chooseRoute({
+    optOut: inv.optOut, conversations: inv.conversations.length, labelSearchHits: inv.searchHitConversations.length,
+    probeQuestions: qs.length, probeHits,
+  });
+  const id = randomBytes(12).toString("base64url");
+  const j: Job = {
+    id, sessionId: session.id, datapackId, datapackName: dp.name, label, createdAt: now(), state: "scanned",
+    secretWarning: looksLikeSecret(words), tooMany: inv.tooMany,
+    storesCantTell: inv.stores.filter((s) => s.status === "cant_tell").map((s) => s.store),
+    copies: inv.copies.map((c) => ({
+      key: c.key, store: c.store, place: placeOf(c, inv), agent: c.agentId ?? null, date: c.date ?? null, preview: c.preview,
+      searchable: c.searchable, author: c.author, plan: planFor(c, route, inv),
+    })),
+    route, moveWarnings: MOVE_WARNINGS, movesAllowed: MOVES_ALLOWED(), isOwner: dp.grant === "owner",
+    events: [], outcomes: [], matcher, clients, inv, ...(me.userId ? { myUserId: me.userId } : {}),
+    ownedDatapacks: me.datapacks.filter((d) => d.grant === "owner").length,
+  };
+  note(j, `Found ${inv.copies.length} cop${inv.copies.length === 1 ? "y" : "ies"}. ${route.reason}`);
+  jobs.set(id, j);
+  // Forget the words if nothing happens within 30 minutes.
+  setTimeout(() => { if (j.state === "scanned") forget(j); }, 30 * 60_000).unref?.();
+  return view(j);
+}
+
+function forget(j: Job) {
+  j.clients?.guard.disarm();
+  void j.clients?.t.close().catch(() => undefined);
+  delete j.matcher;
+  delete j.clients;
+  delete j.inv;
+}
+
+const alsoCheck = (inv: Inventory): StoreName[] => {
+  const s = new Set<StoreName>();
+  for (const c of inv.copies) if (c.store === "promoted" || c.store === "knowledge_base") s.add(c.store);
+  return [...s];
+};
+
+/** Starts the approved job in the background. */
+export function approve(j: Job, keys: string[]): void {
+  if (j.state !== "scanned") throw new Error("This job has already started.");
+  if (!j.matcher || !j.clients || !j.inv) throw new Error("This job expired. Please scan again.");
+  const known = new Set(j.copies.map((c) => c.key));
+  const approved = keys.filter((k) => known.has(k));
+  if (approved.length !== keys.length) throw new Error("Only copies the Finder listed for this job can be approved.");
+  if (j.route.route === "move" && !MOVES_ALLOWED()) throw new Error("Moves are switched off on this server for now.");
+  j.state = "running";
+  j.startedAt = now();
+  const runner = JobRunner.open(store, { id: j.id, kind: j.route.route === "move" ? "move" : "quick", datapackId: j.datapackId, approved }, j.clients!.clock);
+  void (j.route.route === "move" ? runMove(j, runner) : runQuick(j, runner)).catch((e) => {
+    j.state = "failed";
+    j.error = e instanceof Error ? e.message : "The job stopped unexpectedly.";
+    note(j, `Stopped: ${j.error}`);
+    forget(j);
+  });
+}
+
+async function runCheck(j: Job, datapackId: string): Promise<CheckReport> {
+  const { r, w } = j.clients!;
+  j.state = "checking";
+  note(j, "The Checker is trying to get it back, from fresh sessions.");
+  return check(r, {
+    datapackId, label: j.label, matcher: j.matcher!, ...(j.myUserId ? { myUserId: j.myUserId } : {}),
+    alsoCheck: alsoCheck(j.inv!), helpers: checkerHelpers(w, j.clients!.clock),
+  });
+}
+
+function finish(j: Job, report: CheckReport, extra: { route: "clean_in_place" | "move"; datapackId: string; oldDatapackId?: string; oldRefused?: boolean | null }) {
+  const counts: Record<string, number> = {};
+  for (const c of j.inv!.copies) counts[c.store] = (counts[c.store] ?? 0) + 1;
+  const { questionTexts: _q, ...rep } = report;
+  j.report = rep;
+  const saved = saveReceipt(buildReceipt({
+    jobId: j.id, route: extra.route, startedAt: j.startedAt ?? j.createdAt, endedAt: now(), datapackId: extra.datapackId,
+    oldDatapackId: extra.oldDatapackId ?? null, countsBefore: counts,
+    actions: j.outcomes.map((o) => ({ key: o.key, store: o.store, tool: o.action, result: o.outcome, at: now() })),
+    report, oldDatapackRefused: extra.oldRefused ?? null,
+  }));
+  j.receiptId = saved.id;
+  j.state = "done";
+  note(j, `Result: ${saved.receipt.result}.`);
+  forget(j);
+}
+
+async function runQuick(j: Job, runner: JobRunner) {
+  const { w } = j.clients!;
+  note(j, "Removing the approved copies.");
+  j.outcomes = await quickRoute(w, runner, j.inv!, j.matcher!, { seedFor: () => undefined });
+  note(j, `Done with ${j.outcomes.length} action${j.outcomes.length === 1 ? "" : "s"}.`);
+  const report = await runCheck(j, j.datapackId);
+  runner.finish();
+  finish(j, report, { route: "clean_in_place", datapackId: j.datapackId });
+}
+
+async function runMove(j: Job, runner: JobRunner) {
+  const { w } = j.clients!;
+  note(j, "Creating a fresh datapack with conversation search off.");
+  const res = await prepareMove(w, runner, {
+    inv: j.inv!, oldName: j.datapackName, newName: `${j.datapackName}-unsay-${new Date().toISOString().slice(0, 10)}`,
+    myUserId: j.myUserId ?? "", isOwner: j.isOwner, ownedDatapacks: j.ownedDatapacks ?? 0, isDefault: j.datapackName === "meko_default_datapack",
+  }, j.matcher!);
+  j.move = res;
+  if (res.status !== "ready_to_check") {
+    j.state = "stopped";
+    note(j, res.reason);
+    forget(j);
+    return;
+  }
+  note(j, `Copied ${res.copies.filter((c) => c.exact).length} of ${res.copies.length} memories exactly.`);
+  const report = await runCheck(j, res.newDatapackId);
+  await runner.step("check_new", async () => ({ passed: report.passed, overall: report.overall }));
+  const { questionTexts: _q, ...rep } = report;
+  j.report = rep;
+  j.state = "awaiting_delete";
+  note(j, report.passed && res.keptAllMatched ? "The new datapack passed its check. Type the old datapack's name to delete it." : "The new datapack did not pass, so the old one will not be deleted.");
+  (j as Job & { runner?: JobRunner; pendingReport?: CheckReport }).runner = runner;
+  (j as Job & { pendingReport?: CheckReport }).pendingReport = report;
+}
+
+export async function deleteOld(j: Job, typedName: string): Promise<void> {
+  const x = j as Job & { runner?: JobRunner; pendingReport?: CheckReport };
+  if (j.state !== "awaiting_delete" || !x.runner || !x.pendingReport || !j.clients || j.move?.status !== "ready_to_check") throw new Error("Nothing is waiting to be deleted.");
+  const { t, guard, meter, r } = j.clients;
+  try {
+    const done = await finishMove(x.runner, t, guard, meter, r, typedName);
+    note(j, done.oldIdRefused ? "The old datapack is deleted: Meko now refuses its ID." : "Meko said deleted, but the old ID still answers. We will keep checking.");
+    x.runner.finish();
+    finish(j, x.pendingReport, { route: "move", datapackId: done.newDatapackId, oldDatapackId: j.datapackId, oldRefused: done.oldIdRefused });
+  } catch (e) {
+    if (e instanceof DeleteRefused) throw new Error(e.message);
+    throw e;
+  }
+}

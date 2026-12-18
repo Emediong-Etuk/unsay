@@ -5,13 +5,15 @@ import { clientsFor, whoAmI } from "@/lib/meko.ts";
 import { forbidden, sameOrigin } from "@/lib/origin.ts";
 import { setSession } from "@/lib/session.ts";
 
-const Body = z.object({ apiKey: z.string().trim().min(10).max(400) });
+const Body = z.object({ apiKey: z.string().trim().min(4).max(400) });
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return forbidden();
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "That does not look like a Meko API key." }, { status: 400 });
-  const { r, t } = clientsFor({ kind: "key", token: parsed.data.apiKey });
+  let c;
+  try { c = await clientsFor({ kind: "key", token: parsed.data.apiKey }); } catch (e) { return Response.json({ error: (e as Error).message }, { status: 400 }); }
+  const { r, t } = c;
   try {
     const me = await whoAmI(r);
     if ("error" in me) return Response.json({ error: `Meko did not accept that key (${me.error}).` }, { status: 401 });
