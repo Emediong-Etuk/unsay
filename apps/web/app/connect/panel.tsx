@@ -4,7 +4,17 @@ import { useSearchParams } from "next/navigation";
 
 type Me =
   | { connected: false }
-  | { connected: true; kind: "oauth" | "key"; error?: string; datapacks?: { id: string; name: string; role: string }[] };
+  | { connected: true; kind: "oauth" | "key"; email?: string | null; error?: string; datapacks?: Dp[] };
+type Hint = { kind: "quick" | "quick_or_move" | "cant_fix" | "check_only" | "unknown"; label: string; reason: string };
+type Dp = { id: string; name: string; role: string; hint: Hint };
+
+const HINT_STYLE: Record<Hint["kind"], string> = {
+  quick: "border-gone text-gone",
+  quick_or_move: "border-ink-soft text-ink",
+  cant_fix: "border-there text-there",
+  check_only: "border-rule text-ink-soft",
+  unknown: "border-rule text-ink-soft",
+};
 
 export function ConnectPanel() {
   const params = useSearchParams();
@@ -40,20 +50,36 @@ export function ConnectPanel() {
 
       {me.connected ? (
         <div>
-          <p className="text-sm uppercase tracking-widest text-ink-soft">Connected {me.kind === "oauth" ? "with Meko sign-in" : "with an API key"}</p>
+          <div className="flex flex-wrap items-center justify-between gap-4 border border-rule bg-white/40 px-4 py-3">
+            <p>
+              <span className="block text-sm text-ink-soft">Signed in {me.kind === "oauth" ? "with Meko" : "with an API key"}</span>
+              <span className="text-lg break-all">{me.email ?? "Your Meko account"}</span>
+            </p>
+            <button onClick={disconnect} className="min-h-11 border border-ink px-4 py-2 transition-colors hover:bg-ink hover:text-paper">Disconnect</button>
+          </div>
           {me.error && <p role="alert" className="mt-3">Meko answered: {me.error}</p>}
-          <h2 className="mt-6 font-display text-2xl">Pick a datapack</h2>
-          <ul className="mt-4 divide-y divide-rule border-y border-rule">
+          <h2 className="mt-10 font-display text-2xl">Pick a datapack</h2>
+          <p className="mt-1 text-ink-soft">What each one needs, from its settings. Nothing is searched until you pick one.</p>
+          <ul className="mt-4 space-y-3">
             {(me.datapacks ?? []).map((d) => (
               <li key={d.id}>
-                <a className="flex items-baseline justify-between gap-4 py-4 hover:bg-paper-deep focus-visible:bg-paper-deep" href={`/scan?dp=${encodeURIComponent(d.id)}`}>
-                  <span className="text-lg">{d.name}</span>
-                  <span className="text-sm text-ink-soft">{d.role === "owner" ? "You own it" : d.role || "Shared with you"}</span>
+                <a
+                  className="group flex items-center gap-4 border border-rule bg-white/40 px-4 py-4 transition-colors hover:border-ink hover:bg-white/80 focus-visible:border-ink"
+                  href={`/scan?dp=${encodeURIComponent(d.id)}`}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className="font-display text-xl break-all">{d.name}</span>
+                      <span className={`border px-2 py-0.5 text-sm ${HINT_STYLE[d.hint.kind]}`}>{d.hint.label}</span>
+                    </span>
+                    <span className="mt-1 block text-ink-soft">{d.hint.reason}</span>
+                    <span className="mt-1 block text-sm text-ink-soft">{d.role === "owner" ? "You own it" : `Shared with you as ${d.role || "a member"}`}</span>
+                  </span>
+                  <span aria-hidden className="text-2xl text-ink-soft transition-transform group-hover:translate-x-1 group-hover:text-ink">→</span>
                 </a>
               </li>
             ))}
           </ul>
-          <button onClick={disconnect} className="mt-8 text-ink-soft underline underline-offset-4 hover:text-ink">Disconnect</button>
         </div>
       ) : (
         <>

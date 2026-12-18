@@ -119,3 +119,16 @@ test("passages() reads Meko's live knowledgebase_search reply (shape recorded 18
   assert.equal(ps[0]!.id, "73440b7c-0cf8-48cb-b2a9-4b41fe3e1bbe", "a promoted memory is known by its memory id");
   assert.match(ps[0]!.text, /Saltmarsh/);
 });
+
+test("routeHint: what each datapack needs, without searches", async () => {
+  const { routeHint } = await import("../src/route.ts");
+  const h = (name: string, grant: string, optOut: boolean | null, ownedCount = 4) => routeHint({ name, grant, optOut, ownedCount }).kind;
+  assert.equal(h("notes", "viewer", true), "check_only");
+  assert.equal(h("notes", "owner", true), "quick");
+  assert.equal(h("meko_default_datapack", "owner", true), "quick", "search off: cleaning in place works even here");
+  assert.equal(h("meko_default_datapack", "owner", false), "cant_fix");
+  assert.equal(h("meko_default_datapack", "owner", null), "cant_fix");
+  assert.equal(h("notes", "owner", false, 1), "cant_fix", "the last datapack cannot be deleted");
+  assert.equal(h("notes", "owner", false), "quick_or_move");
+  assert.equal(h("notes", "owner", null), "unknown");
+});

@@ -61,3 +61,27 @@ export function chooseRoute(e: RouteDecision["evidence"]): RouteDecision {
   }
   return { route: "move", reason: "We could not confirm that past conversations are out of Meko's search index, so we take the safe route and move to a fresh datapack.", evidence: e };
 }
+
+/**
+ * What a datapack will need, said before any search: from datapack_list and
+ * datapack_describe only (neither counts as a search). The real route is still chosen
+ * per fact by chooseRoute once Unsay has looked.
+ */
+export type RouteHint = { kind: "quick" | "quick_or_move" | "cant_fix" | "check_only" | "unknown"; label: string; reason: string };
+
+export function routeHint(d: { name: string; grant: string; optOut: boolean | null; ownedCount: number }): RouteHint {
+  if (d.grant !== "owner") {
+    return { kind: "check_only", label: "Check only", reason: "Shared with you. Unsay can look for copies, but only the owner can remove them." };
+  }
+  if (d.optOut === true) {
+    return { kind: "quick", label: "Quick fix", reason: "Conversation search is off, so copies can be cleaned where they are." };
+  }
+  if (d.name === "meko_default_datapack" || d.ownedCount <= 1) {
+    const why = d.name === "meko_default_datapack" ? "Meko does not allow deleting the default datapack" : "it is your only datapack, and Meko does not allow deleting the last one";
+    return { kind: "cant_fix", label: "Can't be fully fixed", reason: `Memories can be removed, but a message that reached conversation search can only leave by moving the datapack, and ${why}.` };
+  }
+  if (d.optOut === false) {
+    return { kind: "quick_or_move", label: "Quick fix, or a move", reason: "Conversation search is on. Memories are removed in place. If the fact is in a past conversation, Unsay moves the datapack, which uses one of your datapacks." };
+  }
+  return { kind: "unknown", label: "Unsay will check", reason: "Meko did not say whether conversation search is on." };
+}
