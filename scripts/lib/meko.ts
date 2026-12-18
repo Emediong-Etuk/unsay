@@ -34,6 +34,7 @@ export class Usage {
   }
 
   check(tool: string): void {
+    if (existsSync(this.path)) this.data = JSON.parse(readFileSync(this.path, "utf8"));
     const searches = this.data.by_tool["context_search"] ?? 0;
     const turns = this.data.by_tool["conversation_add_message"] ?? 0;
     if (tool === "context_search" && searches >= this.limits.context_search) {
@@ -45,6 +46,8 @@ export class Usage {
   }
 
   record(tool: string, label: string): void {
+    // Re-read first: more than one script may run at once.
+    if (existsSync(this.path)) this.data = JSON.parse(readFileSync(this.path, "utf8"));
     this.data.by_tool[tool] = (this.data.by_tool[tool] ?? 0) + 1;
     this.data.log.push({ at: new Date().toISOString(), tool, label });
     mkdirSync(dirname(this.path), { recursive: true });
@@ -140,5 +143,29 @@ export class Meko {
 
   async close(): Promise<void> {
     await this.client.close();
+  }
+}
+
+export const REST_URL = "https://api.mekodata.ai/api/v1";
+
+// REST call. Adds Authorization only when the key is set. Never logs the key.
+// Returns { status, body }. Retries network failures.
+export async function rest(method: string, path: string, usage: Usage, label: string, keyVar = "MEKO_API_KEY") {
+  const headers: Record<string, string> = { "User-Agent": "unsay-phase0b/0.1", Accept: "application/json" };
+  const key = process.env[keyVar];
+  if (key) headers["Authorization"] = `Bearer ${key}`;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(REST_URL + path, { method, headers });
+      usage.record(`REST ${method} ${path.split("?")[0].replace(/[0-9a-f-]{36}/g, "{id}")}`, label);
+      const text = await res.text();
+      let body: unknown = text;
+      try { body = JSON.parse(text); } catch { /* keep text */ }
+      return { status: res.status, body };
+    } catch (e: any) {
+      if (attempt >= 10 || !String(e?.message).includes("fetch failed")) throw e;
+      console.error(`network error on REST ${method} (${e?.cause?.code ?? e?.message}), retry ${attempt}`);
+      await sleep(Math.min(30000, 5000 * attempt));
+    }
   }
 }

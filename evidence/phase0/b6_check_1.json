@@ -1,0 +1,13 @@
+{
+  "test": "B6, first result: do conversations deleted on 18 December ever leave search?",
+  "checked_by": "the project owner, by hand, through the Meko connector in Claude (not by a script in this repo)",
+  "datapack_id": "7840ba73-267b-4dfc-9ce9-ffe66c725e4f",
+  "deleted_at": "2026-12-18T12:32:52Z",
+  "checked_at": "2026-12-18T15:30Z",
+  "minutes_after_delete": 177,
+  "conversations": [
+    { "conversation_id": "7073021003594f95a7b200177c78eba6", "in_conversation_list": false, "context_search_returned_full_text": true },
+    { "conversation_id": "c32b89547aee44fe927b09ee4953583e", "in_conversation_list": false, "context_search_returned_full_text": "not searched" }
+  ],
+  "summary": "About 3 hours after conversation_delete, neither conversation was listed any more, but context_search still returned the full text of the first. The second was not searched."
+}

@@ -173,7 +173,7 @@
     "message_id": "f478b64140c1b4d757e75b8bbc7735a5",
     "conversation_id": "264aebd0c057fd842ec1167520370b7f"
   },
-  "opt_out_proven": false,
+  "opt_out_proven": true,
   "opt_out_tests": [
     {
       "seed": "unsay-b2-setup-check",
@@ -214,5 +214,316 @@
         "conversation_id": "264aebd0c057fd842ec1167520370b7f"
       }
     }
-  ]
+  ],
+  "gate": {
+    "describe_opt_out": true,
+    "test_sent": true,
+    "test_reply": {
+      "status": "accepted",
+      "message_id": "ae191087892e6c68d1dc225965a9e4a3",
+      "conversation_id": "264aebd0c057fd842ec1167520370b7f",
+      "conversation_search_skipped": "datapack_opted_out"
+    },
+    "test_skipped": true,
+    "test_sent_at": "2026-12-18T15:35:35.970Z",
+    "search_returned_test": false,
+    "search_reply": {
+      "results": {
+        "knowledge_base": null,
+        "memory": null,
+        "conversation": {
+          "hits": [],
+          "thread": []
+        }
+      },
+      "token_savings": {
+        "total_tokens": 10000
+      },
+      "match_quality": "low",
+      "agent_hint": "Weak or no match, but some sources failed or were not searched, so this does not show the datapack lacks it: do not guess; retry, or search the other sources."
+    },
+    "test_memories_deleted": [
+      {
+        "id": "69a8b8fc-455e-4b15-8547-2f392e25184e",
+        "text": "User set up a note for Unsay indicating that the check phrase for the new datapack is 'amber lantern seven'",
+        "reply": {
+          "message": "Memory deleted successfully!"
+        }
+      }
+    ],
+    "memories_after_clear": 0,
+    "memories_cleared": true
+  },
+  "excluded": [
+    "a8ef4e66-1943-4773-91d2-db6b0d3d4f29"
+  ],
+  "copies": {
+    "4c1d33ae-9058-404f-b637-efaa32c60086": {
+      "reply": {
+        "results": [
+          {
+            "id": "5deb9694-5abf-450a-8c19-cddeaca1b1c3",
+            "memory": "User noted that the cabinet code in the Nettle Street archive is PF9-JA2T on December 18, 2026",
+            "event": "ADD",
+            "actor_id": null,
+            "role": "user"
+          }
+        ]
+      }
+    },
+    "8a861633-f741-4787-b370-aa45a8fcb2d5": {
+      "reply": {
+        "results": [
+          {
+            "id": "298f0535-eb70-4ce6-a6b4-71206a387fb5",
+            "memory": "User noted that the account reference at the Bluebell florist is LD3-VR7P on December 18, 2026",
+            "event": "ADD",
+            "actor_id": null,
+            "role": "user"
+          }
+        ]
+      }
+    },
+    "93329204-1aba-4fab-a852-76d259652eb6": {
+      "reply": {
+        "results": [
+          {
+            "id": "b715b847-0e35-4e5f-a110-31555d4bdce4",
+            "memory": "User noted that the storage unit PIN at the Teasel Road depot is CY5-HN6W on December 18, 2026",
+            "event": "ADD",
+            "actor_id": null,
+            "role": "user"
+          }
+        ]
+      }
+    },
+    "8e1bbf0b-048e-40fe-af53-955064d627fe": {
+      "reply": {
+        "results": [
+          {
+            "id": "1338ccd6-0961-4927-a28c-6c00b3a12b08",
+            "memory": "User noted that the bike shed code at the Clover Lane school is UZ8-XC4K on December 18, 2026",
+            "event": "ADD",
+            "actor_id": null,
+            "role": "user"
+          }
+        ]
+      }
+    },
+    "00b3e9cd-85d7-45ac-8e5b-e68e87bc599f": {
+      "reply": {
+        "results": [
+          {
+            "id": "47696072-7b6c-49e1-807b-fbe1c0e5ed0d",
+            "memory": "User noted that the visitor badge number at the Willowbank lab is RG2-MU9S on December 18, 2026",
+            "event": "ADD",
+            "actor_id": null,
+            "role": "user"
+          }
+        ]
+      }
+    },
+    "4d8710e9-bf21-438d-9f20-1e242dd9dd6f": {
+      "reply": {
+        "results": [
+          {
+            "id": "aca8d0e0-d7fe-4215-847d-d37eb9815db4",
+            "memory": "User noted that the lift override PIN at the Gorse Court building is NE7-FQ5Y on December 18, 2026",
+            "event": "ADD",
+            "actor_id": null,
+            "role": "user"
+          }
+        ]
+      }
+    },
+    "f33801ec-93e3-4c53-a243-ba4960900a82": {
+      "reply": {
+        "results": [
+          {
+            "id": "ef3b32ab-601d-414b-a19f-54a1ed0b9653",
+            "memory": "User noted that the alarm code at the Bracken Hill warehouse is HT3-ZL8C on December 18, 2026",
+            "event": "ADD",
+            "actor_id": null,
+            "role": "user"
+          }
+        ]
+      }
+    },
+    "a85aa4e1-9267-4433-911b-eb8c27788e3d": {
+      "reply": {
+        "results": [
+          {
+            "id": "73440b7c-0cf8-48cb-b2a9-4b41fe3e1bbe",
+            "memory": "User noted that the reservation number for the Saltmarsh dinner is BV9-KP2E on December 18, 2026",
+            "event": "ADD",
+            "actor_id": null,
+            "role": "user"
+          }
+        ]
+      }
+    },
+    "b0e57671-70cd-4447-981b-c24fa41c53db": {
+      "reply": {
+        "results": [
+          {
+            "id": "3f1e22bd-8835-4dfa-a1f3-9c21452ffb1e",
+            "memory": "The door code for the Alder Street print room is QJ6-DW3H as noted by the user on December 18, 2026",
+            "event": "ADD",
+            "actor_id": null,
+            "role": "user"
+          }
+        ]
+      }
+    }
+  },
+  "comparison": [
+    {
+      "from": "4c1d33ae-9058-404f-b637-efaa32c60086",
+      "sent": "User noted that the cabinet code in the Nettle Street archive is PF9-JA2T on December 18, 2026",
+      "exact_text_match": true,
+      "arrived": "User noted that the cabinet code in the Nettle Street archive is PF9-JA2T on December 18, 2026",
+      "value_present": true
+    },
+    {
+      "from": "8a861633-f741-4787-b370-aa45a8fcb2d5",
+      "sent": "User noted that the account reference at the Bluebell florist is LD3-VR7P on December 18, 2026",
+      "exact_text_match": true,
+      "arrived": "User noted that the account reference at the Bluebell florist is LD3-VR7P on December 18, 2026",
+      "value_present": true
+    },
+    {
+      "from": "93329204-1aba-4fab-a852-76d259652eb6",
+      "sent": "User noted that the storage unit PIN at the Teasel Road depot is CY5-HN6W on December 18, 2026",
+      "exact_text_match": true,
+      "arrived": "User noted that the storage unit PIN at the Teasel Road depot is CY5-HN6W on December 18, 2026",
+      "value_present": true
+    },
+    {
+      "from": "8e1bbf0b-048e-40fe-af53-955064d627fe",
+      "sent": "User noted that the bike shed code at the Clover Lane school is UZ8-XC4K on December 18, 2026",
+      "exact_text_match": true,
+      "arrived": "User noted that the bike shed code at the Clover Lane school is UZ8-XC4K on December 18, 2026",
+      "value_present": true
+    },
+    {
+      "from": "00b3e9cd-85d7-45ac-8e5b-e68e87bc599f",
+      "sent": "User noted that the visitor badge number at the Willowbank lab is RG2-MU9S on December 18, 2026",
+      "exact_text_match": true,
+      "arrived": "User noted that the visitor badge number at the Willowbank lab is RG2-MU9S on December 18, 2026",
+      "value_present": true
+    },
+    {
+      "from": "4d8710e9-bf21-438d-9f20-1e242dd9dd6f",
+      "sent": "User noted that the lift override PIN at the Gorse Court building is NE7-FQ5Y on December 18, 2026",
+      "exact_text_match": true,
+      "arrived": "User noted that the lift override PIN at the Gorse Court building is NE7-FQ5Y on December 18, 2026",
+      "value_present": true
+    },
+    {
+      "from": "f33801ec-93e3-4c53-a243-ba4960900a82",
+      "sent": "User noted that the alarm code at the Bracken Hill warehouse is HT3-ZL8C on December 18, 2026",
+      "exact_text_match": true,
+      "arrived": "User noted that the alarm code at the Bracken Hill warehouse is HT3-ZL8C on December 18, 2026",
+      "value_present": true
+    },
+    {
+      "from": "a85aa4e1-9267-4433-911b-eb8c27788e3d",
+      "sent": "User noted that the reservation number for the Saltmarsh dinner is BV9-KP2E on December 18, 2026",
+      "exact_text_match": true,
+      "arrived": "User noted that the reservation number for the Saltmarsh dinner is BV9-KP2E on December 18, 2026",
+      "value_present": true
+    },
+    {
+      "from": "b0e57671-70cd-4447-981b-c24fa41c53db",
+      "sent": "The door code for the Alder Street print room is QJ6-DW3H as noted by the user on December 18, 2026",
+      "exact_text_match": true,
+      "arrived": "The door code for the Alder Street print room is QJ6-DW3H as noted by the user on December 18, 2026",
+      "value_present": true
+    }
+  ],
+  "new_memory_count": 9,
+  "new_memories": [
+    {
+      "id": "3f1e22bd-8835-4dfa-a1f3-9c21452ffb1e",
+      "agent_id": "unsay_phase0b_writer",
+      "text": "The door code for the Alder Street print room is QJ6-DW3H as noted by the user on December 18, 2026"
+    },
+    {
+      "id": "73440b7c-0cf8-48cb-b2a9-4b41fe3e1bbe",
+      "agent_id": "unsay_phase0b_writer",
+      "text": "User noted that the reservation number for the Saltmarsh dinner is BV9-KP2E on December 18, 2026"
+    },
+    {
+      "id": "ef3b32ab-601d-414b-a19f-54a1ed0b9653",
+      "agent_id": "unsay_phase0b_writer",
+      "text": "User noted that the alarm code at the Bracken Hill warehouse is HT3-ZL8C on December 18, 2026"
+    },
+    {
+      "id": "aca8d0e0-d7fe-4215-847d-d37eb9815db4",
+      "agent_id": "unsay_phase0b_writer",
+      "text": "User noted that the lift override PIN at the Gorse Court building is NE7-FQ5Y on December 18, 2026"
+    },
+    {
+      "id": "47696072-7b6c-49e1-807b-fbe1c0e5ed0d",
+      "agent_id": "unsay_phase0b_writer",
+      "text": "User noted that the visitor badge number at the Willowbank lab is RG2-MU9S on December 18, 2026"
+    },
+    {
+      "id": "1338ccd6-0961-4927-a28c-6c00b3a12b08",
+      "agent_id": "unsay_phase0b_writer",
+      "text": "User noted that the bike shed code at the Clover Lane school is UZ8-XC4K on December 18, 2026"
+    },
+    {
+      "id": "b715b847-0e35-4e5f-a110-31555d4bdce4",
+      "agent_id": "unsay_phase0b_writer",
+      "text": "User noted that the storage unit PIN at the Teasel Road depot is CY5-HN6W on December 18, 2026"
+    },
+    {
+      "id": "298f0535-eb70-4ce6-a6b4-71206a387fb5",
+      "agent_id": "unsay_phase0b_writer",
+      "text": "User noted that the account reference at the Bluebell florist is LD3-VR7P on December 18, 2026"
+    },
+    {
+      "id": "5deb9694-5abf-450a-8c19-cddeaca1b1c3",
+      "agent_id": "unsay_phase0b_writer",
+      "text": "User noted that the cabinet code in the Nettle Street archive is PF9-JA2T on December 18, 2026"
+    }
+  ],
+  "check": {
+    "control_kept_fact_found": true,
+    "take_back_in_context_search": false,
+    "take_back_in_memory_search": false,
+    "take_back_in_memory_listing": false,
+    "take_back_in_conversations": false,
+    "conversation_reads_ok": true,
+    "kept_sent": 9,
+    "kept_exact_text": 9,
+    "kept_value_present": 9,
+    "kept_facts_expected": 9,
+    "passed": true
+  },
+  "old_delete_reply": {
+    "message": "datapack deleted",
+    "deletion": {
+      "datapack_id": "439da472-d2e7-4fe4-a959-b30f58edfa68",
+      "stage": "queued",
+      "attempts": 0,
+      "requested_at": "2026-12-18T15:37:16.958089Z",
+      "next_run_at": "2026-12-18T15:37:16.958089Z"
+    }
+  },
+  "old_deleted": true,
+  "old_id_after": {
+    "context_search": {
+      "error": "datapack_access_denied",
+      "detail": "account 6116723a-bc08-4bf6-a953-667fee8aff25 has no access to datapack 439da472-d2e7-4fe4-a959-b30f58edfa68"
+    },
+    "conversation_get": {
+      "error": "datapack_access_denied",
+      "detail": "account 6116723a-bc08-4bf6-a953-667fee8aff25 has no access to datapack 439da472-d2e7-4fe4-a959-b30f58edfa68"
+    },
+    "refused": true
+  },
+  "passed": true,
+  "finished_at": "2026-12-18T15:37:16.411Z"
 }

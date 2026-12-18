@@ -4,15 +4,16 @@
     "datapack_create": 3,
     "datapack_update": 2,
     "conversation_create": 32,
-    "conversation_add_message": 61,
-    "memory_get_all": 77,
-    "memory_delete_by_id": 20,
-    "conversation_list": 7,
-    "conversation_get": 57,
-    "context_search": 39,
-    "memory_search": 38,
-    "datapack_delete": 1,
-    "datapack_describe": 3
+    "conversation_add_message": 62,
+    "memory_get_all": 80,
+    "memory_delete_by_id": 21,
+    "conversation_list": 8,
+    "conversation_get": 59,
+    "context_search": 43,
+    "memory_search": 39,
+    "datapack_delete": 2,
+    "datapack_describe": 4,
+    "memory_add": 9
   },
   "log": [
     {
@@ -1724,6 +1725,126 @@
       "at": "2026-12-18T15:22:00.635Z",
       "tool": "datapack_describe",
       "label": "probe describe"
+    },
+    {
+      "at": "2026-12-18T15:35:34.631Z",
+      "tool": "datapack_describe",
+      "label": "b2 gate describe"
+    },
+    {
+      "at": "2026-12-18T15:35:35.969Z",
+      "tool": "conversation_add_message",
+      "label": "b2 gate test message"
+    },
+    {
+      "at": "2026-12-18T15:36:07.496Z",
+      "tool": "context_search",
+      "label": "b2 gate conversation search"
+    },
+    {
+      "at": "2026-12-18T15:36:28.747Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:36:30.131Z",
+      "tool": "memory_delete_by_id",
+      "label": "b2 gate delete test memory"
+    },
+    {
+      "at": "2026-12-18T15:36:30.498Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:36:31.073Z",
+      "tool": "memory_add",
+      "label": "b2 copy memory"
+    },
+    {
+      "at": "2026-12-18T15:36:31.614Z",
+      "tool": "memory_add",
+      "label": "b2 copy memory"
+    },
+    {
+      "at": "2026-12-18T15:36:32.223Z",
+      "tool": "memory_add",
+      "label": "b2 copy memory"
+    },
+    {
+      "at": "2026-12-18T15:36:32.742Z",
+      "tool": "memory_add",
+      "label": "b2 copy memory"
+    },
+    {
+      "at": "2026-12-18T15:36:33.227Z",
+      "tool": "memory_add",
+      "label": "b2 copy memory"
+    },
+    {
+      "at": "2026-12-18T15:36:33.746Z",
+      "tool": "memory_add",
+      "label": "b2 copy memory"
+    },
+    {
+      "at": "2026-12-18T15:36:34.284Z",
+      "tool": "memory_add",
+      "label": "b2 copy memory"
+    },
+    {
+      "at": "2026-12-18T15:36:34.813Z",
+      "tool": "memory_add",
+      "label": "b2 copy memory"
+    },
+    {
+      "at": "2026-12-18T15:36:35.358Z",
+      "tool": "memory_add",
+      "label": "b2 copy memory"
+    },
+    {
+      "at": "2026-12-18T15:37:06.880Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:37:08.442Z",
+      "tool": "context_search",
+      "label": "b2 check take-back context_search"
+    },
+    {
+      "at": "2026-12-18T15:37:10.047Z",
+      "tool": "memory_search",
+      "label": "b2 check take-back memory_search"
+    },
+    {
+      "at": "2026-12-18T15:37:11.728Z",
+      "tool": "context_search",
+      "label": "b2 check control context_search"
+    },
+    {
+      "at": "2026-12-18T15:37:12.946Z",
+      "tool": "conversation_list",
+      "label": "list conversations"
+    },
+    {
+      "at": "2026-12-18T15:37:15.092Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:37:15.683Z",
+      "tool": "datapack_delete",
+      "label": "b2 delete old"
+    },
+    {
+      "at": "2026-12-18T15:37:16.137Z",
+      "tool": "context_search",
+      "label": "b2 old id context_search"
+    },
+    {
+      "at": "2026-12-18T15:37:16.409Z",
+      "tool": "conversation_get",
+      "label": "b2 old id conversation_get"
     }
   ]
 }

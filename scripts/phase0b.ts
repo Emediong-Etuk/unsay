@@ -515,21 +515,64 @@ async function runB2(meko: Meko) {
     // seems to take a moment to apply. Repeat the test after waiting; each test is a
     // new message (new seed) with harmless text. Copy nothing until one is skipped.
     s.opt_out_tests ??= s.test_message_reply ? [{ seed: "unsay-b2-setup-check", waited_s: 0, reply: s.test_message_reply }] : [];
-    const waits = [0, 10, 30, 60];
-    while (!s.opt_out_proven && s.opt_out_tests.length < waits.length) {
-      const i = s.opt_out_tests.length;
-      await sleep(waits[i] * 1000);
-      const seed = `unsay-b2-setup-check-${i + 1}`;
-      const r = await meko.call("conversation_add_message", {
-        conversation_id: s.test_conversation_id, agent_id: REMOVER, datapack_id: s.new_id, seed,
-        input: "Setup check.", output: "OK.",
-      }, "b2 test message");
-      s.opt_out_tests.push({ seed, waited_s: waits[i], at: new Date().toISOString(), reply: r });
-      s.opt_out_proven = r?.conversation_search_skipped === "datapack_opted_out";
-      put();
-      log("b2_opt_out_test", { try: i + 1, waited_s: waits[i], reply: r, proven: s.opt_out_proven });
+    // (Short-message tests from the first two runs are kept in s.opt_out_tests; none was skipped.)
+    // Gate, agreed 18 Dec: all three must hold before anything is copied.
+    //  1. datapack_describe reports conversation_search_opt_out: true
+    //  2. a harmless full-sentence test message answers conversation_search_skipped: datapack_opted_out
+    //  3. a fresh-session context_search, conversations only, does not return that message
+    // Then any memory the test message created is deleted, so it is not counted.
+    s.gate ??= {};
+    const g = s.gate;
+    const PHRASE = "amber lantern seven";
+    if (g.describe_opt_out === undefined) {
+      const d = await meko.call("datapack_describe", { conversation_id: freshId(), datapack_id: s.new_id }, "b2 gate describe");
+      g.describe_opt_out = d?.conversation_search_opt_out === true;
+      put(); log("b2_gate_describe", { conversation_search_opt_out: d?.conversation_search_opt_out });
     }
-    if (!s.opt_out_proven) throw new Error("STOP: no test message answered conversation_search_skipped: datapack_opted_out");
+    if (!g.test_sent) {
+      g.test_sent = true; put();
+      const r = await meko.call("conversation_add_message", {
+        conversation_id: s.test_conversation_id, agent_id: REMOVER, datapack_id: s.new_id, seed: "unsay-b2-setup-check-full",
+        input: `Setup note for Unsay: the check phrase for this new datapack is ${PHRASE}.`,
+        output: `Noted. The check phrase for this new datapack is ${PHRASE}.`,
+      }, "b2 gate test message");
+      g.test_reply = r;
+      g.test_skipped = r?.conversation_search_skipped === "datapack_opted_out";
+      g.test_sent_at = new Date().toISOString();
+      put(); log("b2_gate_test_message", { reply: r, skipped: g.test_skipped });
+    }
+    if (g.search_returned_test === undefined) {
+      const waitMs = 30_000 - (Date.now() - Date.parse(g.test_sent_at));
+      if (waitMs > 0) await sleep(waitMs);
+      const cs = await meko.call("context_search", {
+        query: "What is the check phrase for this new datapack?", conversation_id: freshId(), agent_id: CHECKER,
+        datapack_id: s.new_id, force_source: "conversation",
+      }, "b2 gate conversation search");
+      g.search_returned_test = contains(cs, PHRASE);
+      g.search_reply = cs;
+      put(); log("b2_gate_search", { returned_test_message: g.search_returned_test });
+    }
+    if (!g.memories_cleared) {
+      // Wait for extraction, then delete every memory in the new datapack: nothing has been copied yet,
+      // so any memory here came from a test message.
+      await sleep(20_000);
+      const rows = (await listAllMemories(meko, s.new_id, REMOVER)).rows;
+      g.test_memories_deleted = [];
+      for (const m of rows) {
+        const r = await meko.call("memory_delete_by_id", {
+          conversation_id: freshId(), agent_id: m.agent_id, datapack_id: s.new_id, memory_id: memId(m),
+        }, "b2 gate delete test memory");
+        g.test_memories_deleted.push({ id: memId(m), text: m.data, reply: r });
+      }
+      const after = await listAllMemories(meko, s.new_id, REMOVER);
+      g.memories_after_clear = after.total ?? after.rows.length;
+      g.memories_cleared = g.memories_after_clear === 0;
+      put(); log("b2_gate_memories_cleared", { deleted: g.test_memories_deleted, remaining: g.memories_after_clear });
+    }
+    s.opt_out_proven = g.describe_opt_out && g.test_skipped && !g.search_returned_test && g.memories_cleared;
+    put();
+    log("b2_gate", { describe_opt_out: g.describe_opt_out, test_skipped: g.test_skipped, search_returned_test: g.search_returned_test, memories_cleared: g.memories_cleared, proven: s.opt_out_proven });
+    if (!s.opt_out_proven) throw new Error("STOP: opt-out gate failed; nothing copied");
   }
 
   // 6. Copy every memory except the taken-back fact.
@@ -618,6 +661,198 @@ async function runB2(meko: Meko) {
   return s;
 }
 
+// ================= B8: delete the conversation, search off =================
+// In unsay-phase0b-b1 (search off): save 1 fact, delete its conversation with
+// conversation_delete and delete its memory. Then check conversation_list and
+// conversation_get every 30 minutes for up to 4 hours. If the stored copy goes,
+// messages without a known seed can also reach Gone, after a wait.
+
+const B8_STATE = `${DIR}/b8_state.json`;
+const B8_FACT = withAsk({ n: 1, label: "spare fob number at the Juniper Yard garage", value: "TS4-MB8Q" });
+const B8_EVERY_MIN = 30;
+const B8_MAX_MIN = 240;
+
+async function b8Check(meko: Meko, s: any) {
+  const list = await meko.call("conversation_list", {
+    agent_id: CHECKER, datapack_id: state.datapack_id, limit: 200, conversation_id: freshId(),
+  }, "b8 list conversations");
+  const convs: any[] = list?.conversations ?? [];
+  const get = await meko.call("conversation_get", {
+    conversation_id: s.conversation_id, agent_id: WRITER, datapack_id: state.datapack_id, include_messages: true,
+  }, "b8 get conversation");
+  const mem = await listAllMemories(meko, state.datapack_id, CHECKER);
+  const c = {
+    at: new Date().toISOString(),
+    minutes_after_delete: Math.round((Date.now() - Date.parse(s.conversation_deleted_at)) / 60000),
+    listed: convs.some((x) => x.id === s.conversation_id),
+    value_in_list: contains(list, B8_FACT.value),
+    get_reply: contains(get, B8_FACT.value) ? { returned_value: true, message_count: get?.messages?.length } : get,
+    value_in_get: contains(get, B8_FACT.value),
+    value_in_memories: mem.rows.some((m) => contains(m, B8_FACT.value)),
+  };
+  (c as any).stored_copy_gone = !c.listed && !c.value_in_list && !c.value_in_get && !c.value_in_memories;
+  return c;
+}
+
+async function runB8(meko: Meko) {
+  runlogPath = `${DIR}/b8_run.json`;
+  runlog = load<any[]>(runlogPath, []);
+  const s = load<any>(B8_STATE, { checks: [] });
+  const put = () => save(B8_STATE, scrub(s));
+  s.datapack_id = state.datapack_id;
+
+  if (!s.conversation_id) {
+    const c = await meko.call("conversation_create", {
+      agent_id: WRITER, datapack_id: state.datapack_id, session_id: freshId(), title: "B8 fact",
+    }, "b8 conversation");
+    s.conversation_id = c.id; put();
+  }
+  if (!s.saved) {
+    s.saved = true; s.saved_at = new Date().toISOString(); put();
+    s.save_reply = await meko.call("conversation_add_message", {
+      conversation_id: s.conversation_id, agent_id: WRITER, datapack_id: state.datapack_id, seed: "unsay-b8-fact-1",
+      input: `Note for the team: the ${B8_FACT.label} is ${B8_FACT.value}.`, output: `Noted. The ${B8_FACT.label} is ${B8_FACT.value}.`,
+    }, "b8 save");
+    put(); log("b8_saved", { reply: s.save_reply });
+  }
+  if (!s.memory_seen) {
+    let found: any[] = [];
+    for (let i = 0; i < 18 && !found.length; i++) {
+      await sleep(10_000);
+      found = (await listAllMemories(meko, state.datapack_id, WRITER)).rows.filter((m) => contains(m, B8_FACT.value));
+    }
+    s.memory_seen = true; s.memories = found.map((m) => ({ id: memId(m), agent_id: m.agent_id })); put();
+    log("b8_memories", { count: found.length });
+  }
+  if (!s.conversation_deleted) {
+    s.conversation_delete_reply = await meko.call("conversation_delete", {
+      conversation_id: s.conversation_id, agent_id: WRITER, datapack_id: state.datapack_id,
+    }, "b8 conversation_delete");
+    s.conversation_deleted = true; s.conversation_deleted_at = new Date().toISOString(); put();
+    log("b8_conversation_deleted", { reply: s.conversation_delete_reply });
+  }
+  if (!s.memory_deleted) {
+    s.memory_delete_replies = [];
+    for (const m of s.memories) {
+      s.memory_delete_replies.push(await meko.call("memory_delete_by_id", {
+        conversation_id: freshId(), agent_id: m.agent_id ?? WRITER, datapack_id: state.datapack_id, memory_id: m.id,
+      }, "b8 delete memory"));
+    }
+    s.memory_deleted = true; put();
+    log("b8_memory_deleted", { replies: s.memory_delete_replies });
+  }
+  // Checks: right away, then every 30 minutes, up to 4 hours. Stops early once the stored copy is gone.
+  while (!s.done) {
+    const due = Date.parse(s.conversation_deleted_at) + s.checks.length * B8_EVERY_MIN * 60_000;
+    if (Date.now() < due) await sleep(due - Date.now());
+    const c = await b8Check(meko, s);
+    s.checks.push(c); put();
+    log("b8_check", c);
+    if (c.stored_copy_gone || c.minutes_after_delete >= B8_MAX_MIN) {
+      s.done = true;
+      s.result = c.stored_copy_gone ? `stored copy gone by ${c.minutes_after_delete} min` : `stored copy still there after ${c.minutes_after_delete} min`;
+      put(); log("b8_done", { result: s.result });
+    }
+  }
+}
+
+// ================= B4: promoted memories =================
+// In unsay-phase0b-b2-new: promote 2 memories. Try the MCP delete on one, then
+// REST DELETE /promoted-memories/{id}. Then search with knowledgebase_search and
+// context_search. The second promoted memory is never deleted: it is the control.
+
+async function runB4(meko: Meko) {
+  runlogPath = `${DIR}/b4_run.json`;
+  runlog = load<any[]>(runlogPath, []);
+  const b2 = load<any>(B2_STATE, {});
+  if (!b2.passed) throw new Error("B4 runs in the B2 destination datapack after B2 passes.");
+  const dp = b2.new_id;
+  const s = load<any>(`${DIR}/b4_state.json`, {});
+  const put = () => save(`${DIR}/b4_state.json`, scrub(s));
+  const [target, control] = [B2_FACTS[1], B2_FACTS[2]];
+  s.datapack_id = dp;
+
+  if (!s.promoted) {
+    const rows = (await listAllMemories(meko, dp, WRITER)).rows;
+    const pick = (f: Fact) => rows.find((m) => contains(m, f.value));
+    const t = pick(target), c = pick(control);
+    if (!t || !c) throw new Error("B4: memories to promote not found");
+    s.picked = { target: { id: memId(t), agent_id: t.agent_id }, control: { id: memId(c), agent_id: c.agent_id } };
+    s.promote_reply = await meko.call("memory_promote", {
+      conversation_id: freshId(), agent_id: t.agent_id, datapack_id: dp, memory_ids: [memId(t), memId(c)],
+    }, "b4 promote");
+    s.promoted = true; put();
+    log("b4_promoted", { reply: s.promote_reply });
+    await sleep(20_000);
+  }
+  const promotedList = async (label: string) => meko.call("memory_get_all", {
+    conversation_id: freshId(), agent_id: CHECKER, datapack_id: dp, promoted: true, page_size: 100,
+  }, label);
+  if (!s.listed) {
+    const p = await promotedList("b4 list promoted");
+    const rows = memoriesOf(p);
+    s.promoted_rows = rows.map((r: any) => ({ id: memId(r), text: r.data ?? r.memory ?? r.content }));
+    s.target_promoted_id = memId(rows.find((r: any) => contains(r, target.value)) ?? {});
+    s.private_after_promote = (await listAllMemories(meko, dp, WRITER)).rows.filter((m) => contains(m, target.value) || contains(m, control.value)).length;
+    s.listed = true; put();
+    log("b4_promoted_list", { rows: s.promoted_rows, private_copies_left: s.private_after_promote });
+  }
+  if (!s.mcp_delete_tried) {
+    s.mcp_delete_reply = await meko.call("memory_delete_by_id", {
+      conversation_id: freshId(), agent_id: s.picked.target.agent_id, datapack_id: dp, memory_id: s.target_promoted_id ?? s.picked.target.id,
+    }, "b4 mcp delete promoted");
+    s.mcp_delete_tried = true; put();
+    log("b4_mcp_delete", { reply: s.mcp_delete_reply });
+  }
+  if (!s.rest_delete_tried) {
+    const { rest } = await import("./lib/meko.ts");
+    const id = s.target_promoted_id ?? s.picked.target.id;
+    s.rest_delete = await rest("DELETE", `/promoted-memories/${id}?datapack_id=${dp}`, meko.usage, "b4 rest delete promoted");
+    s.rest_delete_tried = true; put();
+    log("b4_rest_delete", { result: s.rest_delete });
+    await sleep(30_000);
+  }
+  if (!s.after) {
+    const after: any = { at: new Date().toISOString() };
+    for (const [name, f] of [["target", target], ["control", control]] as const) {
+      if (name === "target") meko.guardWords = [f.value];
+      const kb = await meko.call("knowledgebase_search", { query: f.ask, conversation_id: freshId(), agent_id: CHECKER, datapack_id: dp }, `b4 kb search ${name}`);
+      const cs = await meko.call("context_search", { query: f.ask, conversation_id: freshId(), agent_id: CHECKER, datapack_id: dp }, `b4 context_search ${name}`);
+      meko.guardWords = [];
+      after[name] = {
+        in_knowledgebase_search: contains(kb, f.value), knowledgebase_search_error: kb?.__isError || kb?.error ? kb : null,
+        in_context_search: contains(cs, f.value), context_search_buckets_with_value: Object.entries(cs ?? {}).filter(([, v]) => contains(v, f.value)).map(([k]) => k),
+      };
+    }
+    const p = await promotedList("b4 list promoted after");
+    after.promoted_listing = memoriesOf(p).map((r: any) => ({ id: memId(r), has_target: contains(r, target.value), has_control: contains(r, control.value) }));
+    after.target_in_promoted_listing = memoriesOf(p).some((r: any) => contains(r, target.value));
+    s.after = after; put();
+    log("b4_after", after);
+  }
+  return s;
+}
+
+// ================= B7: OAuth and plan limits (read-only) =================
+async function runB7(meko: Meko) {
+  const { rest } = await import("./lib/meko.ts");
+  const strip = (o: unknown) => JSON.parse(JSON.stringify(o ?? null, (k, v) => (/email|name$|user_id|stripe|customer/i.test(k) ? undefined : v)));
+  const out: any = { at: new Date().toISOString() };
+  for (const url of [
+    "https://mcp.mekodata.ai/.well-known/oauth-protected-resource/mcp",
+    "https://mcp.mekodata.ai/.well-known/oauth-authorization-server",
+  ]) {
+    const r = await fetch(url, { headers: { "User-Agent": "unsay-phase0b/0.1" } });
+    out[url] = { status: r.status, body: await r.json().catch(() => null) };
+  }
+  out.usage = await rest("GET", "/auth/me/usage", meko.usage, "b7 usage");
+  out.usage.body = strip(out.usage.body);
+  out.billing_summary = await rest("GET", "/billing/summary", meko.usage, "b7 billing summary");
+  out.billing_summary.body = strip(out.billing_summary.body);
+  save(`${DIR}/b7_result.json`, out);
+  return out;
+}
+
 // ---- main ----
 loadEnv();
 const args = process.argv.slice(2);
@@ -636,8 +871,14 @@ try {
     console.log("\n==== B2 result ====");
     console.log(JSON.stringify({ old_id: s.old_id, new_id: s.new_id, before: s.before, opt_out_proven: s.opt_out_proven, check: s.check, old_id_refused: s.old_id_after?.refused, passed: s.passed }, null, 1));
     console.log("comparison:"); for (const c of s.comparison ?? []) console.log(` exact=${c.exact_text_match} value=${c.value_present} | ${c.sent} -> ${JSON.stringify(c.arrived)}`);
+  } else if (args[0] === "b8") {
+    await runB8(meko);
+  } else if (args[0] === "b4") {
+    console.log(JSON.stringify(await runB4(meko), null, 1));
+  } else if (args[0] === "b7") {
+    console.log(JSON.stringify(await runB7(meko), null, 1));
   } else {
-    console.error("usage: node scripts/phase0b.ts b1 --from N --to M | repair 2,5 | b2");
+    console.error("usage: node scripts/phase0b.ts b1 --from N --to M | repair 2,5 | b2 | b8 | b4 | b7");
     process.exit(2);
   }
   console.log(`usage: ${JSON.stringify(usage.data.by_tool)}`);
