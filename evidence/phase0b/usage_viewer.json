@@ -1,0 +1,29 @@
+{
+  "by_tool": {
+    "datapack_list": 1,
+    "conversation_list": 1,
+    "context_search": 2
+  },
+  "log": [
+    {
+      "at": "2026-12-18T16:22:24.292Z",
+      "tool": "datapack_list",
+      "label": "b5 viewer datapacks"
+    },
+    {
+      "at": "2026-12-18T16:22:25.957Z",
+      "tool": "conversation_list",
+      "label": "b5 viewer list"
+    },
+    {
+      "at": "2026-12-18T16:22:27.612Z",
+      "tool": "context_search",
+      "label": "b5 viewer search thornbury"
+    },
+    {
+      "at": "2026-12-18T16:22:29.148Z",
+      "tool": "context_search",
+      "label": "b5 viewer search silverbrook"
+    }
+  ]
+}

@@ -8,5 +8,42 @@
       "recipient_email": "[redacted]",
       "grant": "viewer"
     }
+  },
+  "owner": {
+    "at": "2026-12-18T16:22:23.225Z",
+    "deleted_conversation_listed": false,
+    "kept_conversation_listed": true,
+    "values_found": {
+      "thornbury": true,
+      "silverbrook": true
+    },
+    "owner_search_returned_deleted_fact": true
+  },
+  "viewer": {
+    "at": "2026-12-18T16:22:24.299Z",
+    "has_access": true,
+    "grant": "viewer",
+    "facts": {
+      "thornbury": {
+        "conversation_deleted": true,
+        "value_returned_by_context_search": true,
+        "buckets_with_value": [
+          "results"
+        ],
+        "error": null,
+        "value_in_viewer_conversation_list": false
+      },
+      "silverbrook": {
+        "conversation_deleted": false,
+        "value_returned_by_context_search": true,
+        "buckets_with_value": [
+          "results"
+        ],
+        "error": null,
+        "value_in_viewer_conversation_list": true
+      }
+    },
+    "conversations_listed": 2,
+    "list_error": null
   }
 }

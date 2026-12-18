@@ -7,9 +7,9 @@
     "conversation_add_message": 64,
     "memory_get_all": 101,
     "memory_delete_by_id": 25,
-    "conversation_list": 10,
-    "conversation_get": 60,
-    "context_search": 46,
+    "conversation_list": 11,
+    "conversation_get": 61,
+    "context_search": 47,
     "memory_search": 39,
     "datapack_delete": 2,
     "datapack_describe": 4,
@@ -2254,6 +2254,21 @@
       "at": "2026-12-18T16:13:14.693Z",
       "tool": "datapack_share",
       "label": "b5 share as viewer"
+    },
+    {
+      "at": "2026-12-18T16:22:19.242Z",
+      "tool": "conversation_list",
+      "label": "b5 owner list"
+    },
+    {
+      "at": "2026-12-18T16:22:20.563Z",
+      "tool": "conversation_get",
+      "label": "b5 owner get kept"
+    },
+    {
+      "at": "2026-12-18T16:22:23.202Z",
+      "tool": "context_search",
+      "label": "b5 owner search deleted"
     }
   ]
 }
