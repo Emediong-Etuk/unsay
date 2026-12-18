@@ -2,10 +2,20 @@
   "name": "unsay",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "phase0b": "node scripts/phase0b.ts"
+    "phase0b": "node scripts/phase0b.ts",
+    "typecheck": "tsc -p packages/core",
+    "test": "node --test \"packages/core/test/**/*.test.ts\""
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "fast-check": "^5.0.1",
+    "typescript": "^7.1.2"
   }
 }
