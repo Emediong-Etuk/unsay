@@ -71,7 +71,11 @@ export function ConnectPanel() {
                   className="mt-1 w-full border border-rule bg-white/60 px-3 py-2 font-mono text-sm"
                 />
               </label>
-              <p className="text-sm text-ink-soft">Create one in your Meko account settings. It is never saved to a database or log, and Disconnect forgets it at once.</p>
+              <div className="space-y-2 text-sm text-ink-soft">
+                <p><strong className="text-ink">We recommend Meko sign-in instead.</strong> A Meko API key can reach every datapack in your account and lasts a year.</p>
+                <p>To make one: in the Meko portal, open Settings &gt; API Keys and choose “Generate API key”. <a className="underline underline-offset-4" href="https://docs.mekodata.ai/use-meko/api-keys/" target="_blank" rel="noopener noreferrer">Meko's guide to API keys</a>.</p>
+                <p>Unsay keeps it for 30 minutes, encrypted, in this browser only, never in a database or log. Disconnect forgets it at once. <strong className="text-ink">When you finish, revoke the key in Meko.</strong></p>
+              </div>
               <button disabled={busy} className="bg-ink px-5 py-2 text-paper disabled:opacity-60">{busy ? "Checking…" : "Connect"}</button>
             </form>
           </details>
