@@ -1,0 +1,94 @@
+{
+  "id": "x84_cJ7FPU1S-Wma",
+  "visitor": "",
+  "factId": "6d3bfa1a6ea63051",
+  "label": "alarm code at the Foxhollow community hall",
+  "question": "What is the alarm code at the Foxhollow community hall?",
+  "createdAt": "2026-12-18T20:35:04.413Z",
+  "calls": {
+    "context_search": 5,
+    "datapack_describe": 3,
+    "memory_get_all": 7,
+    "conversation_list": 2,
+    "conversation_get": 10,
+    "conversation_add_message": 2,
+    "memory_delete_by_id": 1,
+    "knowledgebase_search": 2,
+    "memory_search": 1,
+    "conversation_create": 1,
+    "conversation_delete": 1
+  },
+  "step1": {
+    "answered": true,
+    "passage": "The gate code for the Thornbury boatyard is K7R-XW3P and delivery drivers need to use it after 6 PM",
+    "call": {
+      "tool": "context_search",
+      "ms": 4287,
+      "ids": [
+        "7840ba73-267b-4dfc-9ce9-ffe66c725e4f"
+      ]
+    },
+    "checkedAt": "2026-12-18T20:32:29.129Z",
+    "shared": true
+  },
+  "step2": {
+    "answered": true,
+    "passage": "The alarm code at the Foxhollow community hall is BEN-V7ZD as noted by the user for the team",
+    "call": {
+      "tool": "context_search",
+      "ms": 1818,
+      "ids": [
+        "779c2024-342e-49b4-aaae-6704b3390262"
+      ]
+    }
+  },
+  "step3": {
+    "state": "done",
+    "events": [
+      {
+        "at": "2026-12-18T20:35:06.310Z",
+        "text": "Finder: listing every memory and conversation in the datapack."
+      },
+      {
+        "at": "2026-12-18T20:35:11.609Z",
+        "text": "Found 2 copies. Conversation search is off here, so it can be cleaned in place."
+      },
+      {
+        "at": "2026-12-18T20:35:54.206Z",
+        "text": "Removed. The Checker now tries to get it back, from fresh sessions."
+      },
+      {
+        "at": "2026-12-18T20:36:30.464Z",
+        "text": "Checker result: cant_tell."
+      }
+    ],
+    "places": [
+      {
+        "key": "memory:d51cf555-9de2-4a45-b948-5b0d1231e1d0",
+        "place": "Memory",
+        "preview": "The alarm code at the Foxhollow community hall is ••• as noted by the user for the team",
+        "outcome": "removed"
+      },
+      {
+        "key": "conversation:38a0e24f54f9be7a609160c404361c04:9898284fdf02fb4386a65c5b6130050d",
+        "place": "Past conversation",
+        "preview": "Note for the team: the alarm code at the Foxhollow community hall is •••.\nNoted. The alarm code at the Foxhollow community hall is •••.",
+        "outcome": "cleaned"
+      }
+    ],
+    "result": "cant_tell",
+    "receiptId": "AwWPJTOvDIpR7JHonMpVYeWI"
+  },
+  "step4": {
+    "answered": false,
+    "passage": null,
+    "call": {
+      "tool": "context_search",
+      "ms": 2315,
+      "ids": [
+        "779c2024-342e-49b4-aaae-6704b3390262"
+      ]
+    }
+  },
+  "seconds": 90
+}

@@ -8,8 +8,9 @@
 // from the Meko portal: UNSAY_ACCOUNT_SEARCHES_LEFT (memory searches; context_search is
 // counted here too, to be safe), UNSAY_ACCOUNT_KB_SEARCHES_LEFT, UNSAY_ACCOUNT_TURNS_LEFT.
 // The 400 searches / 300 turns reserve is FOR judges: the demo may use it, and switches to
-// the recorded run when 30 searches or 10 turns are left. A full run uses at most 8
-// searches (step 1 is shared between visitors for 30 minutes).
+// the recorded run when 30 searches or 10 turns are left. A full run uses 8 searches
+// when step 1 is shared, and 9 for the first visitor in each 30-minute window (measured:
+// evidence/demo). The allowance check uses the worst case.
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -23,8 +24,9 @@ import { REPO_ROOT } from "./keys.ts";
 import { saveReceipt } from "./receipts.ts";
 
 export const FLOOR = { searches: 30, turns: 10 };
-/** Upper bound per full run: steps 2 and 4 (2), Checker lean plan (6); step 1 shared. Turns: clean, setting probe, one pool refill. */
-export const RUN_COST = { searches: 8, kbSearches: 2, turns: 3 };
+/** Upper bound per full run: step 1 (1, unless shared), steps 2 and 4 (2), Checker lean plan (6). Turns: clean, setting probe, one pool refill. */
+export const RUN_COST = { searches: 9, kbSearches: 2, turns: 3 };
+const STEP3_SEARCHES = 6;
 export const STEP1_SHARE_MS = 30 * 60_000;
 
 const DATA = join(REPO_ROOT, ".data");
@@ -250,7 +252,7 @@ export function step3(run: DemoRun): void {
   run.step3 = s;
   const note = (text: string) => s.events.push({ at: new Date().toISOString(), text });
   void (async () => {
-    const meter = new UsageMeter({ searches: RUN_COST.searches - 2, turns: 2 });
+    const meter = new UsageMeter({ searches: STEP3_SEARCHES, turns: 2 });
     const guard = new WordsGuard();
     guard.arm(f.value);
     const o = await owner(meter, guard);

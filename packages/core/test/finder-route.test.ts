@@ -110,3 +110,12 @@ test("route: probe questions come from the datapack's own subjects and never con
   const hitsOff = await probeIndex(r, off, probeQuestions(val(await r.conversationList(off)).conversations, new Matcher("ZZZZ-0000")));
   assert.equal(hitsOff, 0);
 });
+
+test("passages() reads Meko's live knowledgebase_search reply (shape recorded 18 Dec 2026)", async () => {
+  const { passages } = await import("../src/finder.ts");
+  const live = { results: [{ id: "feeb793c-011e-4b68-b5d8-f8a3fdd5cca2", chunk_text: "User noted that the reservation number for the Saltmarsh dinner is on file.", document_id: "d4c1ae10-d075-7609-b6ba-12a5060e2d83", metadata_filters: { source: "memory", agent_id: "unsay_phase0b_writer", memory_id: "73440b7c-0cf8-48cb-b2a9-4b41fe3e1bbe" }, distance: 1.03, match_type: "hybrid", rank: 0.06, rerank_score: 0.99 }], count: 1 };
+  const ps = passages(live);
+  assert.equal(ps.length, 1);
+  assert.equal(ps[0]!.id, "73440b7c-0cf8-48cb-b2a9-4b41fe3e1bbe", "a promoted memory is known by its memory id");
+  assert.match(ps[0]!.text, /Saltmarsh/);
+});

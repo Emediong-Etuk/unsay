@@ -128,13 +128,18 @@ export function passages(reply: unknown): { source: string; text: string; conver
     if (Array.isArray(v)) { for (const x of v) visit(x, bucket); return; }
     if (!v || typeof v !== "object") return;
     const o = v as Record<string, unknown>;
-    const text = ["text", "content", "memory", "data", "input", "output", "chunk"].map((k) => o[k]).filter((x) => typeof x === "string").join("\n");
+    // Live knowledgebase_search (18 Dec 2026): { id: <chunk>, chunk_text, document_id,
+    // metadata_filters: { source: "memory", agent_id, memory_id } } for a promoted memory.
+    const text = ["text", "content", "memory", "data", "input", "output", "chunk", "chunk_text"].map((k) => o[k]).filter((x) => typeof x === "string").join("\n");
     if (text) {
+      const meta = o["metadata_filters"] && typeof o["metadata_filters"] === "object" ? (o["metadata_filters"] as Record<string, unknown>) : {};
+      const str = (x: unknown) => (typeof x === "string" ? x : undefined);
       out.push({
-        source: typeof o["source"] === "string" ? (o["source"] as string) : bucket,
+        source: str(o["source"]) ?? bucket,
         text,
-        conversationId: typeof o["conversation_id"] === "string" ? (o["conversation_id"] as string) : undefined,
-        id: typeof o["id"] === "string" ? (o["id"] as string) : typeof o["document_id"] === "string" ? (o["document_id"] as string) : undefined,
+        conversationId: str(o["conversation_id"]),
+        // A promoted memory is known by its memory id; a file by its document id (what deletes it).
+        id: str(meta["memory_id"]) ?? str(o["document_id"]) ?? str(o["id"]),
       });
       return;
     }

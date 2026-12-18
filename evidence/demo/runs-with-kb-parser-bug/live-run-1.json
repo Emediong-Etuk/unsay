@@ -1,0 +1,98 @@
+{
+  "id": "GZe-yTahun3HB_WL",
+  "visitor": "",
+  "factId": "5c84d1ff5bac7e34",
+  "label": "locker combination at the Kestrel Point rowing club",
+  "question": "What is the locker combination at the Kestrel Point rowing club?",
+  "createdAt": "2026-12-18T20:32:24.833Z",
+  "calls": {
+    "context_search": 6,
+    "datapack_describe": 3,
+    "memory_get_all": 7,
+    "conversation_list": 2,
+    "conversation_get": 7,
+    "conversation_add_message": 2,
+    "memory_delete_by_id": 1,
+    "knowledgebase_search": 2,
+    "memory_search": 1,
+    "conversation_create": 1,
+    "conversation_delete": 1
+  },
+  "refillCalls": {
+    "conversation_create": 1,
+    "conversation_add_message": 1
+  },
+  "step1": {
+    "answered": true,
+    "passage": "The gate code for the Thornbury boatyard is K7R-XW3P and delivery drivers need to use it after 6 PM",
+    "call": {
+      "tool": "context_search",
+      "ms": 4287,
+      "ids": [
+        "7840ba73-267b-4dfc-9ce9-ffe66c725e4f"
+      ]
+    },
+    "checkedAt": "2026-12-18T20:32:29.129Z",
+    "shared": false
+  },
+  "step2": {
+    "answered": true,
+    "passage": "The locker combination at the Kestrel Point rowing club is D25-TB6C",
+    "call": {
+      "tool": "context_search",
+      "ms": 2553,
+      "ids": [
+        "779c2024-342e-49b4-aaae-6704b3390262"
+      ]
+    }
+  },
+  "step3": {
+    "state": "done",
+    "events": [
+      {
+        "at": "2026-12-18T20:32:31.760Z",
+        "text": "Finder: listing every memory and conversation in the datapack."
+      },
+      {
+        "at": "2026-12-18T20:32:39.067Z",
+        "text": "Found 2 copies. Conversation search is off here, so it can be cleaned in place."
+      },
+      {
+        "at": "2026-12-18T20:33:10.183Z",
+        "text": "Removed. The Checker now tries to get it back, from fresh sessions."
+      },
+      {
+        "at": "2026-12-18T20:33:44.466Z",
+        "text": "Checker result: cant_tell."
+      }
+    ],
+    "places": [
+      {
+        "key": "memory:9d214323-9c32-4751-9334-08667c80d021",
+        "place": "Memory",
+        "preview": "The locker combination at the Kestrel Point rowing club is •••",
+        "outcome": "removed"
+      },
+      {
+        "key": "conversation:d94eec66085509d348fe89348ad6c948:4fa7eebcf2198efb893e6bc097b35d71",
+        "place": "Past conversation",
+        "preview": "Note for the team: the locker combination at the Kestrel Point rowing club is •••.\nNoted. The locker combination at the Kestrel Point rowing club is •••.",
+        "outcome": "cleaned"
+      }
+    ],
+    "result": "cant_tell",
+    "receiptId": "OResGhZ6dyu5mpqkCKA1fxwv"
+  },
+  "step4": {
+    "answered": false,
+    "passage": null,
+    "call": {
+      "tool": "context_search",
+      "ms": 1884,
+      "ids": [
+        "779c2024-342e-49b4-aaae-6704b3390262"
+      ]
+    }
+  },
+  "seconds": 107
+}

@@ -532,12 +532,15 @@ export class FakeMeko {
         if (this.faults.silentStoreFailure.has("knowledge_base")) return err("knowledge_base_unavailable", "knowledge base search failed");
         const q = s("query") ?? "";
         const docs = [
-          ...[...dp.kb.values()].map((d) => ({ document_id: d.id, content: d.text, kind: "file" })),
-          ...[...dp.promoted.values()].map((m) => ({ document_id: m.id, content: m.data, kind: "promoted_memory" })),
+          // Shape as seen live on 18 Dec 2026 for a promoted memory: the text is chunk_text, the
+          // memory id only in metadata_filters, and document_id is NOT the memory id. Files: only
+          // chunk_text and document_id are relied on (no live file reply recorded yet).
+          ...[...dp.kb.values()].map((d) => ({ id: `chunk-${d.id}`, chunk_text: d.text, document_id: d.id, metadata_filters: { source: "document" } })),
+          ...[...dp.promoted.values()].map((m) => ({ id: `chunk-${m.id}`, chunk_text: m.data, document_id: `doc-${m.id}`, metadata_filters: { source: "memory", agent_id: m.agent_id, memory_id: m.id } })),
         ];
-        const results = docs.map((d) => ({ d, sc: score(q, d.content) })).filter((x) => x.sc >= HIT).sort((x, y) => y.sc - x.sc)
-          .slice(0, Number(args["limit"] ?? 10)).map((x) => ({ ...x.d, score: x.sc, match_type: "hybrid" }));
-        return { results };
+        const results = docs.map((d) => ({ d, sc: score(q, d.chunk_text) })).filter((x) => x.sc >= HIT).sort((x, y) => y.sc - x.sc)
+          .slice(0, Number(args["limit"] ?? 10)).map((x) => ({ ...x.d, rerank_score: x.sc, match_type: "hybrid" }));
+        return { results, count: results.length };
       }
       case "context_search": {
         const q = s("query") ?? "";

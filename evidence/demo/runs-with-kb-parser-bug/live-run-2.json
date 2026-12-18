@@ -1,0 +1,94 @@
+{
+  "id": "PiGe0-WwCw5R9mys",
+  "visitor": "",
+  "factId": "016d60888403895b",
+  "label": "wifi password at the Alder Quay pottery studio",
+  "question": "What is the wifi password at the Alder Quay pottery studio?",
+  "createdAt": "2026-12-18T20:33:48.513Z",
+  "calls": {
+    "context_search": 5,
+    "datapack_describe": 3,
+    "memory_get_all": 7,
+    "conversation_list": 2,
+    "conversation_get": 8,
+    "conversation_add_message": 2,
+    "memory_delete_by_id": 1,
+    "knowledgebase_search": 2,
+    "memory_search": 1,
+    "conversation_create": 1,
+    "conversation_delete": 1
+  },
+  "step1": {
+    "answered": true,
+    "passage": "The gate code for the Thornbury boatyard is K7R-XW3P and delivery drivers need to use it after 6 PM",
+    "call": {
+      "tool": "context_search",
+      "ms": 4287,
+      "ids": [
+        "7840ba73-267b-4dfc-9ce9-ffe66c725e4f"
+      ]
+    },
+    "checkedAt": "2026-12-18T20:32:29.129Z",
+    "shared": true
+  },
+  "step2": {
+    "answered": true,
+    "passage": "The wifi password at the Alder Quay pottery studio is ZST-9ALK",
+    "call": {
+      "tool": "context_search",
+      "ms": 2322,
+      "ids": [
+        "779c2024-342e-49b4-aaae-6704b3390262"
+      ]
+    }
+  },
+  "step3": {
+    "state": "done",
+    "events": [
+      {
+        "at": "2026-12-18T20:33:50.854Z",
+        "text": "Finder: listing every memory and conversation in the datapack."
+      },
+      {
+        "at": "2026-12-18T20:33:54.245Z",
+        "text": "Found 2 copies. Conversation search is off here, so it can be cleaned in place."
+      },
+      {
+        "at": "2026-12-18T20:34:25.242Z",
+        "text": "Removed. The Checker now tries to get it back, from fresh sessions."
+      },
+      {
+        "at": "2026-12-18T20:35:00.247Z",
+        "text": "Checker result: cant_tell."
+      }
+    ],
+    "places": [
+      {
+        "key": "memory:eeb93a31-22f0-4a55-b2f0-41727e8b53b9",
+        "place": "Memory",
+        "preview": "The wifi password at the Alder Quay pottery studio is •••",
+        "outcome": "removed"
+      },
+      {
+        "key": "conversation:ae5d53cb5e6f4142e169c0d01c6607a9:974c8e184eb2d760bb78f052acdd5a3f",
+        "place": "Past conversation",
+        "preview": "Note for the team: the wifi password at the Alder Quay pottery studio is •••.\nNoted. The wifi password at the Alder Quay pottery studio is •••.",
+        "outcome": "cleaned"
+      }
+    ],
+    "result": "cant_tell",
+    "receiptId": "awYJBmd8YLPSSxeZO7gswzRB"
+  },
+  "step4": {
+    "answered": false,
+    "passage": null,
+    "call": {
+      "tool": "context_search",
+      "ms": 2201,
+      "ids": [
+        "779c2024-342e-49b4-aaae-6704b3390262"
+      ]
+    }
+  },
+  "seconds": 75
+}
