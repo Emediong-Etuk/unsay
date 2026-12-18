@@ -106,7 +106,7 @@ const uuid = () => {
 const err = (code: string, detail?: string) => (detail ? { error: code, detail } : { error: code });
 const WRITE_TOOLS = new Set([
   "datapack_update", "datapack_delete", "conversation_create", "conversation_add_message", "conversation_delete",
-  "memory_add", "memory_update", "memory_delete_by_id", "memory_promote",
+  "memory_add", "memory_update", "memory_delete_by_id", "memory_promote", "knowledgebase_delete_document",
 ]);
 const SEARCH_TOOLS = new Set(["context_search", "memory_search", "knowledgebase_search"]);
 
@@ -513,6 +513,13 @@ export class FakeMeko {
           .map((m) => ({ m, sc: score(q, m.data) })).filter((x) => x.sc >= HIT).sort((x, y) => y.sc - x.sc)
           .slice(0, Number(args["limit"] ?? 10)).map((x) => ({ ...this.#memOut(x.m), score: x.sc }));
         return { results };
+      }
+      case "knowledgebase_delete_document": {
+        if (role !== "owner" && role !== "maintainer") return err("FORBIDDEN", "403: not the owner, a maintainer or the uploader");
+        const id = s("document_id") ?? "";
+        if (!dp.kb.has(id)) return err("not_found", "404: no such document in this datapack");
+        dp.kb.delete(id);
+        return { deleted: true, document_id: id, s3_deleted: true };
       }
       case "knowledgebase_search": {
         if (this.faults.silentStoreFailure.has("knowledge_base")) return err("knowledge_base_unavailable", "knowledge base search failed");

@@ -23,7 +23,7 @@ export const READ_TOOLS: ReadonlySet<string> = new Set([
 ]);
 export const WRITE_TOOLS: ReadonlySet<string> = new Set([
   "datapack_create", "datapack_update", "conversation_create", "conversation_add_message", "memory_add",
-  "memory_update", "memory_delete_by_id", "conversation_delete", "memory_promote",
+  "memory_update", "memory_delete_by_id", "conversation_delete", "memory_promote", "knowledgebase_delete_document",
 ]);
 const READ_REST = /^GET /;
 const WRITE_REST = /^DELETE \/promoted-memories\//;
@@ -227,6 +227,11 @@ export class MekoWriter extends MekoReader {
 
   memoryPromote(datapackId: string, memoryIds: string[], agentId: string): Promise<Result<unknown>> {
     return core(this).tool("memory_promote", { conversation_id: freshId(), datapack_id: datapackId, memory_ids: memoryIds, agent_id: agentId });
+  }
+
+  /** Deletes one knowledge-base file. s3_deleted says whether the stored file went too (best effort). */
+  kbDeleteDocument(datapackId: string, documentId: string): Promise<Result<{ deleted?: boolean; s3_deleted?: boolean }>> {
+    return core(this).tool("knowledgebase_delete_document", { conversation_id: freshId(), datapack_id: datapackId, document_id: documentId });
   }
 
   /** REST, owner or maintainer (finding 8). The MCP delete refuses promoted memories. */
