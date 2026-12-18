@@ -1,0 +1,12 @@
+{
+  "name": "@unsay/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": { "unsay": "./src/main.ts" },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc -p . --noEmit"
+  },
+  "dependencies": { "@unsay/core": "*" }
+}

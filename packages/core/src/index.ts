@@ -16,3 +16,4 @@ export type { DeleteConditions } from "./move-delete.ts";
 export * from "./checker.ts";
 export * from "./checker-helpers.ts";
 export * from "./receipt.ts";
+export * from "./plan.ts";
