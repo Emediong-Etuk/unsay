@@ -1,0 +1,105 @@
+{
+  "at": "2026-12-18T20:30:09.919Z",
+  "datapack_id": "779c2024-342e-49b4-aaae-6704b3390262",
+  "to_delete": [
+    "ef3b32ab-601d-414b-a19f-54a1ed0b9653",
+    "aca8d0e0-d7fe-4215-847d-d37eb9815db4",
+    "47696072-7b6c-49e1-807b-fbe1c0e5ed0d",
+    "1338ccd6-0961-4927-a28c-6c00b3a12b08",
+    "b715b847-0e35-4e5f-a110-31555d4bdce4",
+    "298f0535-eb70-4ce6-a6b4-71206a387fb5",
+    "5deb9694-5abf-450a-8c19-cddeaca1b1c3"
+  ],
+  "private_before": [
+    {
+      "id": "ef3b32ab-601d-414b-a19f-54a1ed0b9653",
+      "agent_id": "unsay_phase0b_writer"
+    },
+    {
+      "id": "aca8d0e0-d7fe-4215-847d-d37eb9815db4",
+      "agent_id": "unsay_phase0b_writer"
+    },
+    {
+      "id": "47696072-7b6c-49e1-807b-fbe1c0e5ed0d",
+      "agent_id": "unsay_phase0b_writer"
+    },
+    {
+      "id": "1338ccd6-0961-4927-a28c-6c00b3a12b08",
+      "agent_id": "unsay_phase0b_writer"
+    },
+    {
+      "id": "b715b847-0e35-4e5f-a110-31555d4bdce4",
+      "agent_id": "unsay_phase0b_writer"
+    },
+    {
+      "id": "298f0535-eb70-4ce6-a6b4-71206a387fb5",
+      "agent_id": "unsay_phase0b_writer"
+    },
+    {
+      "id": "5deb9694-5abf-450a-8c19-cddeaca1b1c3",
+      "agent_id": "unsay_phase0b_writer"
+    }
+  ],
+  "promoted_before": [
+    {
+      "id": "73440b7c-0cf8-48cb-b2a9-4b41fe3e1bbe",
+      "saltmarsh": true
+    }
+  ],
+  "others_not_touched": [],
+  "deletes": [
+    {
+      "id": "ef3b32ab-601d-414b-a19f-54a1ed0b9653",
+      "result": "deleted"
+    },
+    {
+      "id": "aca8d0e0-d7fe-4215-847d-d37eb9815db4",
+      "result": "deleted"
+    },
+    {
+      "id": "47696072-7b6c-49e1-807b-fbe1c0e5ed0d",
+      "result": "deleted"
+    },
+    {
+      "id": "1338ccd6-0961-4927-a28c-6c00b3a12b08",
+      "result": "deleted"
+    },
+    {
+      "id": "b715b847-0e35-4e5f-a110-31555d4bdce4",
+      "result": "deleted"
+    },
+    {
+      "id": "298f0535-eb70-4ce6-a6b4-71206a387fb5",
+      "result": "deleted"
+    },
+    {
+      "id": "5deb9694-5abf-450a-8c19-cddeaca1b1c3",
+      "result": "deleted"
+    }
+  ],
+  "control_add": {
+    "id": "73e7649a-b724-4e5c-9fe5-08197d69f517",
+    "event": "ADD"
+  },
+  "control_read_back_exact": true,
+  "private_after": [
+    {
+      "id": "73e7649a-b724-4e5c-9fe5-08197d69f517",
+      "agent_id": "unsay_demo",
+      "is_control": true
+    }
+  ],
+  "promoted_after": [
+    {
+      "id": "73440b7c-0cf8-48cb-b2a9-4b41fe3e1bbe",
+      "saltmarsh": true
+    }
+  ],
+  "calls": {
+    "datapack_describe": 1,
+    "memory_get_all": 4,
+    "memory_delete_by_id": 7,
+    "memory_add": 1,
+    "memory_get_by_id": 1
+  }
+}
