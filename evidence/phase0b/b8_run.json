@@ -67,5 +67,24 @@
     "value_in_get": true,
     "value_in_memories": false,
     "stored_copy_gone": false
+  },
+  {
+    "at": "2026-12-18T16:41:39.759Z",
+    "event": "b8_check",
+    "minutes_after_delete": 60,
+    "listed": false,
+    "value_in_list": false,
+    "get_reply": {
+      "error": "not_found",
+      "detail": "Conversation a95293204b9fb08ffea9a82c271fa15a not found"
+    },
+    "value_in_get": false,
+    "value_in_memories": false,
+    "stored_copy_gone": true
+  },
+  {
+    "at": "2026-12-18T16:41:39.765Z",
+    "event": "b8_done",
+    "result": "stored copy gone by 60 min"
   }
 ]

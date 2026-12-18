@@ -25,6 +25,19 @@
       "value_in_get": true,
       "value_in_memories": false,
       "stored_copy_gone": false
+    },
+    {
+      "at": "2026-12-18T16:41:39.759Z",
+      "minutes_after_delete": 60,
+      "listed": false,
+      "value_in_list": false,
+      "get_reply": {
+        "error": "not_found",
+        "detail": "Conversation a95293204b9fb08ffea9a82c271fa15a not found"
+      },
+      "value_in_get": false,
+      "value_in_memories": false,
+      "stored_copy_gone": true
     }
   ],
   "datapack_id": "26800a7d-a91f-4084-8f24-0a9fc14dcd92",
@@ -74,5 +87,7 @@
       "message": "Memory deleted successfully!"
     }
   ],
-  "memory_deleted": true
+  "memory_deleted": true,
+  "done": true,
+  "result": "stored copy gone by 60 min"
 }
