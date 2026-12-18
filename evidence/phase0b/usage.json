@@ -21,7 +21,8 @@
     "REST GET /auth/me/usage": 1,
     "REST GET /billing/summary": 1,
     "memory_get_by_id": 32,
-    "memory_update": 2
+    "memory_update": 2,
+    "datapack_share": 1
   },
   "log": [
     {
@@ -2248,6 +2249,11 @@
       "at": "2026-12-18T16:12:03.008Z",
       "tool": "memory_get_all",
       "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T16:13:14.693Z",
+      "tool": "datapack_share",
+      "label": "b5 share as viewer"
     }
   ]
 }

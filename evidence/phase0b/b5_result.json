@@ -1,0 +1,12 @@
+{
+  "share": {
+    "at": "2026-12-18T16:13:14.716Z",
+    "role": "viewer",
+    "reply": {
+      "status": "pending",
+      "invite_id": "782b910b-df8a-42ba-bea2-dac6df9a3e39",
+      "recipient_email": "[redacted]",
+      "grant": "viewer"
+    }
+  }
+}
