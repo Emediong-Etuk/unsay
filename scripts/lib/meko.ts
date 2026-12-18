@@ -1,6 +1,6 @@
 // Minimal Meko MCP client for Phase 0B scripts.
 // The API key is read from .env (or the environment) and is never printed or logged.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { randomBytes } from "node:crypto";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -28,13 +28,42 @@ export class Usage {
   constructor(path: string, limits: Limits) {
     this.path = path;
     this.limits = limits;
-    this.data = existsSync(path)
-      ? JSON.parse(readFileSync(path, "utf8"))
-      : { by_tool: {}, log: [] };
+    this.data = { by_tool: {}, log: [] };
+    this.reload();
+  }
+
+  // More than one script may run at once: always read the latest file, and
+  // write through a temporary file + rename so a reader never sees half a file.
+  reload(): void {
+    for (let i = 0; i < 20; i++) {
+      if (!existsSync(this.path)) return;
+      try {
+        this.data = JSON.parse(readFileSync(this.path, "utf8"));
+        return;
+      } catch {
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+      }
+    }
+    throw new Error("usage.json could not be read");
+  }
+
+  write(): void {
+    mkdirSync(dirname(this.path), { recursive: true });
+    const tmp = `${this.path}.${process.pid}.tmp`;
+    writeFileSync(tmp, JSON.stringify(this.data, null, 2));
+    for (let i = 0; ; i++) {
+      try {
+        renameSync(tmp, this.path);
+        return;
+      } catch (e) {
+        if (i >= 20) throw e;
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+      }
+    }
   }
 
   check(tool: string): void {
-    if (existsSync(this.path)) this.data = JSON.parse(readFileSync(this.path, "utf8"));
+    this.reload();
     const searches = this.data.by_tool["context_search"] ?? 0;
     const turns = this.data.by_tool["conversation_add_message"] ?? 0;
     if (tool === "context_search" && searches >= this.limits.context_search) {
@@ -46,12 +75,10 @@ export class Usage {
   }
 
   record(tool: string, label: string): void {
-    // Re-read first: more than one script may run at once.
-    if (existsSync(this.path)) this.data = JSON.parse(readFileSync(this.path, "utf8"));
+    this.reload();
     this.data.by_tool[tool] = (this.data.by_tool[tool] ?? 0) + 1;
     this.data.log.push({ at: new Date().toISOString(), tool, label });
-    mkdirSync(dirname(this.path), { recursive: true });
-    writeFileSync(this.path, JSON.stringify(this.data, null, 2));
+    this.write();
   }
 }
 

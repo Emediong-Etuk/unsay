@@ -1,0 +1,84 @@
+[
+  {
+    "at": "2026-12-18T15:38:34.145Z",
+    "event": "b4_promoted",
+    "reply": {
+      "inserted_ids": [
+        "3f1e22bd-8835-4dfa-a1f3-9c21452ffb1e",
+        "73440b7c-0cf8-48cb-b2a9-4b41fe3e1bbe"
+      ],
+      "updated_ids": [],
+      "not_found_ids": []
+    }
+  },
+  {
+    "at": "2026-12-18T15:38:55.750Z",
+    "event": "b4_promoted_list",
+    "rows": [],
+    "private_copies_left": 0
+  },
+  {
+    "at": "2026-12-18T15:38:56.943Z",
+    "event": "b4_mcp_delete",
+    "reply": {
+      "error": "memory_is_promoted",
+      "detail": "Memory 3f1e22bd-8835-4dfa-a1f3-9c21452ffb1e was promoted to the datapack's shared knowledge base and evicted from the private memory store, so deletion cannot reach it. Promoted memories are not yet mutable through MCP (GH #314): an api_server endpoint for deleting or updating a promoted memory is needed first (MEKO-220). Until then, use the Cloud UI's Learnings tab.",
+      "memory_id": "3f1e22bd-8835-4dfa-a1f3-9c21452ffb1e",
+      "promoted_row_id": "8adf6efb-8009-4381-b060-fa8846bd4cb6",
+      "operation": "deletion"
+    }
+  },
+  {
+    "at": "2026-12-18T15:38:58.603Z",
+    "event": "b4_rest_delete",
+    "result": {
+      "status": 200,
+      "body": {
+        "data": {
+          "deleted": true
+        }
+      }
+    }
+  },
+  {
+    "at": "2026-12-18T15:42:25.847Z",
+    "event": "b4_after",
+    "target": {
+      "in_knowledgebase_search": false,
+      "knowledgebase_search_error": null,
+      "in_context_search": false,
+      "context_search_buckets_with_value": []
+    },
+    "control": {
+      "in_knowledgebase_search": true,
+      "knowledgebase_search_error": null,
+      "in_context_search": false,
+      "context_search_buckets_with_value": []
+    },
+    "promoted_listing_raw": {
+      "criteria": {
+        "datapack_id": "779c2024-342e-49b4-aaae-6704b3390262",
+        "page": 1,
+        "page_size": 100
+      },
+      "promoted_memories": [
+        {
+          "id": "73440b7c-0cf8-48cb-b2a9-4b41fe3e1bbe",
+          "conversation_id": "d4c1ae10-d075-7609-b6ba-12a5060e2d83",
+          "agent_id": "unsay_phase0b_writer",
+          "data": "User noted that the reservation number for the Saltmarsh dinner is BV9-KP2E on December 18, 2026",
+          "created_at": "2026-12-18T15:36:36.160931Z",
+          "promoted_to_kb_at": "2026-12-18T15:38:35.450099Z",
+          "promoted_by_name": "Emediong Etuk",
+          "promoted_by_email": "[redacted]"
+        }
+      ],
+      "total": 1,
+      "page": 1,
+      "page_size": 100,
+      "total_pages": 1
+    },
+    "promoted_listing": [],
+    "target_in_promoted_listing": false
+  }
+]

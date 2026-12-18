@@ -708,12 +708,20 @@ async function runB8(meko: Meko) {
     s.conversation_id = c.id; put();
   }
   if (!s.saved) {
-    s.saved = true; s.saved_at = new Date().toISOString(); put();
-    s.save_reply = await meko.call("conversation_add_message", {
-      conversation_id: s.conversation_id, agent_id: WRITER, datapack_id: state.datapack_id, seed: "unsay-b8-fact-1",
-      input: `Note for the team: the ${B8_FACT.label} is ${B8_FACT.value}.`, output: `Noted. The ${B8_FACT.label} is ${B8_FACT.value}.`,
-    }, "b8 save");
-    put(); log("b8_saved", { reply: s.save_reply });
+    // First run: the save right after conversation_create answered not_found and stored
+    // nothing. Retry only while Meko answers with an error (seed is fixed, so it is safe).
+    s.save_attempts ??= [];
+    for (let i = 0; i < 5 && !s.saved; i++) {
+      if (i > 0) await sleep(5000 * i);
+      const r = await meko.call("conversation_add_message", {
+        conversation_id: s.conversation_id, agent_id: WRITER, datapack_id: state.datapack_id, seed: "unsay-b8-fact-1",
+        input: `Note for the team: the ${B8_FACT.label} is ${B8_FACT.value}.`, output: `Noted. The ${B8_FACT.label} is ${B8_FACT.value}.`,
+      }, "b8 save");
+      s.save_attempts.push({ at: new Date().toISOString(), reply: r });
+      if (r?.status === "accepted") { s.saved = true; s.saved_at = new Date().toISOString(); s.save_reply = r; }
+      put(); log("b8_save_attempt", { try: i + 1, reply: r });
+    }
+    if (!s.saved) throw new Error("STOP: B8 save failed 5 times");
   }
   if (!s.memory_seen) {
     let found: any[] = [];
@@ -825,6 +833,7 @@ async function runB4(meko: Meko) {
       };
     }
     const p = await promotedList("b4 list promoted after");
+    after.promoted_listing_raw = p;
     after.promoted_listing = memoriesOf(p).map((r: any) => ({ id: memId(r), has_target: contains(r, target.value), has_control: contains(r, control.value) }));
     after.target_in_promoted_listing = memoriesOf(p).some((r: any) => contains(r, target.value));
     s.after = after; put();

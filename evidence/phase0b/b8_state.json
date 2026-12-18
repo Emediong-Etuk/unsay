@@ -1,0 +1,65 @@
+{
+  "checks": [
+    {
+      "at": "2026-12-18T15:41:37.944Z",
+      "minutes_after_delete": 0,
+      "listed": true,
+      "value_in_list": true,
+      "get_reply": {
+        "returned_value": true,
+        "message_count": 1
+      },
+      "value_in_get": true,
+      "value_in_memories": false,
+      "stored_copy_gone": false
+    }
+  ],
+  "datapack_id": "26800a7d-a91f-4084-8f24-0a9fc14dcd92",
+  "conversation_id": "a95293204b9fb08ffea9a82c271fa15a",
+  "first_attempt": {
+    "saved_at": "2026-12-18T15:38:35.106Z",
+    "reply": {
+      "error": "not_found",
+      "detail": "Conversation a95293204b9fb08ffea9a82c271fa15a not found"
+    },
+    "note": "save right after conversation_create answered not_found; nothing stored"
+  },
+  "save_attempts": [
+    {
+      "at": "2026-12-18T15:41:22.974Z",
+      "reply": {
+        "status": "accepted",
+        "message_id": "036fbb059c4a8fa3cad74d46888cb016",
+        "conversation_id": "a95293204b9fb08ffea9a82c271fa15a",
+        "conversation_search_skipped": "datapack_opted_out"
+      }
+    }
+  ],
+  "saved": true,
+  "saved_at": "2026-12-18T15:41:22.974Z",
+  "save_reply": {
+    "status": "accepted",
+    "message_id": "036fbb059c4a8fa3cad74d46888cb016",
+    "conversation_id": "a95293204b9fb08ffea9a82c271fa15a",
+    "conversation_search_skipped": "datapack_opted_out"
+  },
+  "memory_seen": true,
+  "memories": [
+    {
+      "id": "c643539d-e276-4c93-a9d0-af6798c4dd4e",
+      "agent_id": "unsay_phase0b_writer"
+    }
+  ],
+  "conversation_delete_reply": {
+    "status": "deleted",
+    "conversation_id": "a95293204b9fb08ffea9a82c271fa15a"
+  },
+  "conversation_deleted": true,
+  "conversation_deleted_at": "2026-12-18T15:41:35.021Z",
+  "memory_delete_replies": [
+    {
+      "message": "Memory deleted successfully!"
+    }
+  ],
+  "memory_deleted": true
+}

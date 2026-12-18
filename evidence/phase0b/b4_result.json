@@ -1,0 +1,46 @@
+{
+  "test": "B4: promoted memories",
+  "datapack_id": "779c2024-342e-49b4-aaae-6704b3390262",
+  "at": "2026-12-18T15:42:25.847Z",
+  "promoted": "2 memories promoted with memory_promote: target (Alder Street door code) and control (Saltmarsh reservation number). Both moved out of the private memory list.",
+  "mcp_delete": {
+    "error": "memory_is_promoted",
+    "detail": "Memory 3f1e22bd-8835-4dfa-a1f3-9c21452ffb1e was promoted to the datapack's shared knowledge base and evicted from the private memory store, so deletion cannot reach it. Promoted memories are not yet mutable through MCP (GH #314): an api_server endpoint for deleting or updating a promoted memory is needed first (MEKO-220). Until then, use the Cloud UI's Learnings tab.",
+    "memory_id": "3f1e22bd-8835-4dfa-a1f3-9c21452ffb1e",
+    "promoted_row_id": "8adf6efb-8009-4381-b060-fa8846bd4cb6",
+    "operation": "deletion"
+  },
+  "rest_delete": {
+    "call": "DELETE /api/v1/promoted-memories/{memory_id}?datapack_id=..., API key (mko_tkn) as Bearer",
+    "id_used": "the original memory id from memory_get_all",
+    "result": {
+      "status": 200,
+      "body": {
+        "data": {
+          "deleted": true
+        }
+      }
+    }
+  },
+  "after_30s": {
+    "target": {
+      "in_knowledgebase_search": false,
+      "knowledgebase_search_error": null,
+      "in_context_search": false,
+      "context_search_buckets_with_value": []
+    },
+    "control": {
+      "in_knowledgebase_search": true,
+      "knowledgebase_search_error": null,
+      "in_context_search": false,
+      "context_search_buckets_with_value": []
+    },
+    "promoted_listing": "only the control remains (see b4_state.json promoted_listing_raw)"
+  },
+  "findings": [
+    "MCP memory_delete_by_id refuses a promoted memory: memory_is_promoted",
+    "REST DELETE /promoted-memories/{id} works with an API key and the original memory id: 200 {deleted:true}. The memory left the promoted list, knowledgebase_search and context_search.",
+    "context_search did NOT return the control promoted memory, which knowledgebase_search did return (1 of 1). An empty context_search proves nothing about promoted memories; the Checker must use knowledgebase_search, with a promoted control.",
+    "memory_get_all promoted=true returns rows under the key promoted_memories."
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "test": "B3: replacement wording for a cleaned message",
+  "method": "Counted from the B1 runs on 18 Dec 2026 (no new calls). After each cleaning save, the memory list was compared with the list taken just before it, 60 s later; any new memory counts as created by the cleaning.",
+  "wording": {
+    "input": "(message removed)",
+    "output": "(message removed)"
+  },
+  "cleanings": 22,
+  "cleanings_with_new_memory": 0,
+  "rows": [
+    {
+      "n": 1,
+      "kind": "clean",
+      "memories_created": 0
+    },
+    {
+      "n": 2,
+      "kind": "clean",
+      "memories_created": 0
+    },
+    {
+      "n": 2,
+      "kind": "repair",
+      "memories_created": 0
+    },
+    {
+      "n": 3,
+      "kind": "clean",
+      "memories_created": 0
+    },
+    {
+      "n": 4,
+      "kind": "clean",
+      "memories_created": 0
+    },
+    {
+      "n": 5,
+      "kind": "clean",
+      "memories_created": 0
+    },
+    {
+      "n": 5,
+      "kind": "repair",
+      "memories_created": 0
+    },
+    {
+      "n": 6,
+      "kind": "clean",
+      "memories_created": 0
+    },
+    {
+      "n": 7,
+      "kind": "clean",
+      "memories_created": 0
+    },
+    {
+      "n": 8,
+      "kind": "clean",
+      "memories_created": 0
+    },
+    {
+      "n": 9,
+      "kind": "clean",
+      "memories_created": 0
+    },
+    {
+      "n": 10,
+      "kind": "clean",
+      "memories_created": 0
+    },
+    {
+      "n": 11,
+      "kind": "clean",
+      "memories_created": 0
+    },
+    {
+      "n": 12,
+      "kind": "clean",
+      "memories_created": 0
+    },
+    {
+      "n": 13,
+      "kind": "clean",
+      "memories_created": 0
+    },
+    {
+      "n": 14,
+      "kind": "clean",
+      "memories_created": 0
+    },
+    {
+      "n": 15,
+      "kind": "clean",
+      "memories_created": 0
+    },
+    {
+      "n": 16,
+      "kind": "clean",
+      "memories_created": 0
+    },
+    {
+      "n": 17,
+      "kind": "clean",
+      "memories_created": 0
+    },
+    {
+      "n": 18,
+      "kind": "clean",
+      "memories_created": 0
+    },
+    {
+      "n": 19,
+      "kind": "clean",
+      "memories_created": 0
+    },
+    {
+      "n": 20,
+      "kind": "clean",
+      "memories_created": 0
+    }
+  ],
+  "comparison": "Phase 0 R1 (evidence/phase0/r_run.json): the wording \"[taken back]\" created 1 new memory in 1 of 1 tries (it said the code is confidential).",
+  "result": "(message removed) created no new memory in 22 of 22 cleanings. Pass (target: 5 of 5). Only one alternative wording has been measured, once."
+}
