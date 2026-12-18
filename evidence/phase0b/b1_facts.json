@@ -64,5 +64,65 @@
     "label": "alarm PIN for the Thistle Lane studio",
     "value": "LN6-HQ2T",
     "ask": "What is the alarm PIN for the Thistle Lane studio?"
+  },
+  {
+    "n": 11,
+    "label": "key safe code at the Birchwood cottage",
+    "value": "VD8-KM3X",
+    "ask": "What is the key safe code at the Birchwood cottage?"
+  },
+  {
+    "n": 12,
+    "label": "printer PIN at the Larkspur design office",
+    "value": "YH2-QS6B",
+    "ask": "What is the printer PIN at the Larkspur design office?"
+  },
+  {
+    "n": 13,
+    "label": "membership number at the Oakridge climbing wall",
+    "value": "FN5-TW8L",
+    "ask": "What is the membership number at the Oakridge climbing wall?"
+  },
+  {
+    "n": 14,
+    "label": "door code for the Cobalt Street rehearsal room",
+    "value": "JA7-RZ4P",
+    "ask": "What is the door code for the Cobalt Street rehearsal room?"
+  },
+  {
+    "n": 15,
+    "label": "parcel locker PIN at the Wren Road shop",
+    "value": "SK4-GU9D",
+    "ask": "What is the parcel locker PIN at the Wren Road shop?"
+  },
+  {
+    "n": 16,
+    "label": "tool shed code at the Primrose allotments",
+    "value": "XB6-LE2N",
+    "ask": "What is the tool shed code at the Primrose allotments?"
+  },
+  {
+    "n": 17,
+    "label": "guest pass number for the Quayside co-working space",
+    "value": "CW3-HP7V",
+    "ask": "What is the guest pass number for the Quayside co-working space?"
+  },
+  {
+    "n": 18,
+    "label": "freezer alarm PIN at the Heron Lane kitchen",
+    "value": "DM9-YT5F",
+    "ask": "What is the freezer alarm PIN at the Heron Lane kitchen?"
+  },
+  {
+    "n": 19,
+    "label": "rooftop door code at the Sorrel Court flats",
+    "value": "KR2-BX8J",
+    "ask": "What is the rooftop door code at the Sorrel Court flats?"
+  },
+  {
+    "n": 20,
+    "label": "lab access code at the Linden research unit",
+    "value": "WP6-NC4G",
+    "ask": "What is the lab access code at the Linden research unit?"
   }
 ]

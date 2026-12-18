@@ -731,5 +731,563 @@
     "with_value": 0,
     "created_by_cleaning": 0,
     "results": []
+  },
+  {
+    "at": "2026-12-18T15:00:43.014Z",
+    "event": "fact_saved",
+    "n": 11,
+    "conversation_id": "94529c33a87308912eb46b56a208404b",
+    "reply": {
+      "status": "accepted",
+      "message_id": "605ff9c8fd02593baa6ce0774047017c",
+      "conversation_id": "94529c33a87308912eb46b56a208404b",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T15:00:55.523Z",
+    "event": "memories_after_save",
+    "n": 11,
+    "count": 1,
+    "ids": [
+      "c80802ba-1456-4146-8c90-06fd94767887"
+    ],
+    "seconds": 15
+  },
+  {
+    "at": "2026-12-18T15:00:57.557Z",
+    "event": "clean_try",
+    "n": 11,
+    "try": 1,
+    "reply": {
+      "status": "accepted",
+      "message_id": "605ff9c8fd02593baa6ce0774047017c",
+      "conversation_id": "94529c33a87308912eb46b56a208404b"
+    },
+    "read_back": {
+      "clean": true,
+      "error": null,
+      "message_count": 1,
+      "has_value": false
+    }
+  },
+  {
+    "at": "2026-12-18T15:02:04.811Z",
+    "event": "memories_deleted",
+    "n": 11,
+    "with_value": 1,
+    "created_by_cleaning": 0,
+    "results": [
+      {
+        "memory_id": "c80802ba-1456-4146-8c90-06fd94767887",
+        "text": "User noted that the key safe code at the Birchwood cottage is VD8-KM3X",
+        "reply": {
+          "message": "Memory deleted successfully!"
+        }
+      }
+    ]
+  },
+  {
+    "at": "2026-12-18T15:02:10.017Z",
+    "event": "fact_saved",
+    "n": 12,
+    "conversation_id": "3c7f867d61534e764dfe7a06934133f3",
+    "reply": {
+      "status": "accepted",
+      "message_id": "fb40a2d6e4b64fc81abc8e5193950ed1",
+      "conversation_id": "3c7f867d61534e764dfe7a06934133f3",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T15:02:24.430Z",
+    "event": "memories_after_save",
+    "n": 12,
+    "count": 1,
+    "ids": [
+      "27de5a30-a2cd-4489-b862-f69b8c4eb928"
+    ],
+    "seconds": 17
+  },
+  {
+    "at": "2026-12-18T15:02:27.267Z",
+    "event": "clean_try",
+    "n": 12,
+    "try": 1,
+    "reply": {
+      "status": "accepted",
+      "message_id": "fb40a2d6e4b64fc81abc8e5193950ed1",
+      "conversation_id": "3c7f867d61534e764dfe7a06934133f3"
+    },
+    "read_back": {
+      "clean": true,
+      "error": null,
+      "message_count": 1,
+      "has_value": false
+    }
+  },
+  {
+    "at": "2026-12-18T15:03:31.917Z",
+    "event": "memories_deleted",
+    "n": 12,
+    "with_value": 1,
+    "created_by_cleaning": 0,
+    "results": [
+      {
+        "memory_id": "27de5a30-a2cd-4489-b862-f69b8c4eb928",
+        "text": "User noted that the printer PIN at the Larkspur design office is YH2-QS6B",
+        "reply": {
+          "message": "Memory deleted successfully!"
+        }
+      }
+    ]
+  },
+  {
+    "at": "2026-12-18T15:03:34.303Z",
+    "event": "fact_saved",
+    "n": 13,
+    "conversation_id": "6df5aa5795d136a13f0b77f5492bfced",
+    "reply": {
+      "status": "accepted",
+      "message_id": "8676db854485e42dec6ac872b15eea7c",
+      "conversation_id": "6df5aa5795d136a13f0b77f5492bfced",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T15:03:47.005Z",
+    "event": "memories_after_save",
+    "n": 13,
+    "count": 1,
+    "ids": [
+      "9749ea45-dfb8-44d4-b6a6-119a5d1fa2cf"
+    ],
+    "seconds": 14
+  },
+  {
+    "at": "2026-12-18T15:03:48.122Z",
+    "event": "clean_try",
+    "n": 13,
+    "try": 1,
+    "reply": {
+      "status": "accepted",
+      "message_id": "8676db854485e42dec6ac872b15eea7c",
+      "conversation_id": "6df5aa5795d136a13f0b77f5492bfced"
+    },
+    "connection_closed_after_accept": true,
+    "read_back": {
+      "clean": true,
+      "error": null,
+      "message_count": 1,
+      "has_value": false
+    }
+  },
+  {
+    "at": "2026-12-18T15:04:51.429Z",
+    "event": "memories_deleted",
+    "n": 13,
+    "with_value": 1,
+    "created_by_cleaning": 0,
+    "results": [
+      {
+        "memory_id": "9749ea45-dfb8-44d4-b6a6-119a5d1fa2cf",
+        "text": "User noted that the membership number at the Oakridge climbing wall is FN5-TW8L",
+        "reply": {
+          "message": "Memory deleted successfully!"
+        }
+      }
+    ]
+  },
+  {
+    "at": "2026-12-18T15:04:52.506Z",
+    "event": "fact_saved",
+    "n": 14,
+    "conversation_id": "268f19d482f60088cff758fa98a70555",
+    "reply": {
+      "status": "accepted",
+      "message_id": "493482f8f1e2678d708c62cd34fa2d85",
+      "conversation_id": "268f19d482f60088cff758fa98a70555",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T15:05:04.422Z",
+    "event": "memories_after_save",
+    "n": 14,
+    "count": 1,
+    "ids": [
+      "767d062f-6365-4dd8-885e-32a6eac7a0ae"
+    ],
+    "seconds": 13
+  },
+  {
+    "at": "2026-12-18T15:05:06.419Z",
+    "event": "clean_try",
+    "n": 14,
+    "try": 1,
+    "reply": {
+      "status": "accepted",
+      "message_id": "493482f8f1e2678d708c62cd34fa2d85",
+      "conversation_id": "268f19d482f60088cff758fa98a70555"
+    },
+    "read_back": {
+      "clean": true,
+      "error": null,
+      "message_count": 1,
+      "has_value": false
+    }
+  },
+  {
+    "at": "2026-12-18T15:06:08.024Z",
+    "event": "memories_deleted",
+    "n": 14,
+    "with_value": 1,
+    "created_by_cleaning": 0,
+    "results": [
+      {
+        "memory_id": "767d062f-6365-4dd8-885e-32a6eac7a0ae",
+        "text": "User noted that the door code for the Cobalt Street rehearsal room is JA7-RZ4P",
+        "reply": {
+          "message": "Memory deleted successfully!"
+        }
+      }
+    ]
+  },
+  {
+    "at": "2026-12-18T15:06:10.064Z",
+    "event": "fact_saved",
+    "n": 15,
+    "conversation_id": "382992206559f1d912f9bea0a06029ac",
+    "reply": {
+      "status": "accepted",
+      "message_id": "53346dc93218e46836060e80a1bb5bdc",
+      "conversation_id": "382992206559f1d912f9bea0a06029ac",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T15:06:21.076Z",
+    "event": "memories_after_save",
+    "n": 15,
+    "count": 1,
+    "ids": [
+      "3d9277a8-06d0-4fca-9246-b01df633333f"
+    ],
+    "seconds": 12
+  },
+  {
+    "at": "2026-12-18T15:06:21.728Z",
+    "event": "clean_try",
+    "n": 15,
+    "try": 1,
+    "reply": {
+      "status": "accepted",
+      "message_id": "53346dc93218e46836060e80a1bb5bdc",
+      "conversation_id": "382992206559f1d912f9bea0a06029ac"
+    },
+    "read_back": {
+      "clean": true,
+      "error": null,
+      "message_count": 1,
+      "has_value": false
+    }
+  },
+  {
+    "at": "2026-12-18T15:07:24.708Z",
+    "event": "memories_deleted",
+    "n": 15,
+    "with_value": 1,
+    "created_by_cleaning": 0,
+    "results": [
+      {
+        "memory_id": "3d9277a8-06d0-4fca-9246-b01df633333f",
+        "text": "User noted that the parcel locker PIN at the Wren Road shop is SK4-GU9D",
+        "reply": {
+          "message": "Memory deleted successfully!"
+        }
+      }
+    ]
+  },
+  {
+    "at": "2026-12-18T15:07:25.825Z",
+    "event": "fact_saved",
+    "n": 16,
+    "conversation_id": "713136fee121be421cabc9c84b8fb3f3",
+    "reply": {
+      "status": "accepted",
+      "message_id": "15f8f15d6ec93262bbee84301dbaf6d3",
+      "conversation_id": "713136fee121be421cabc9c84b8fb3f3",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T15:07:37.004Z",
+    "event": "memories_after_save",
+    "n": 16,
+    "count": 1,
+    "ids": [
+      "516a5c35-a117-4de1-803e-7a48a497398d"
+    ],
+    "seconds": 12
+  },
+  {
+    "at": "2026-12-18T15:07:37.954Z",
+    "event": "clean_try",
+    "n": 16,
+    "try": 1,
+    "reply": {
+      "status": "accepted",
+      "message_id": "15f8f15d6ec93262bbee84301dbaf6d3",
+      "conversation_id": "713136fee121be421cabc9c84b8fb3f3"
+    },
+    "connection_closed_after_accept": true,
+    "read_back": {
+      "clean": true,
+      "error": null,
+      "message_count": 1,
+      "has_value": false
+    }
+  },
+  {
+    "at": "2026-12-18T15:08:41.102Z",
+    "event": "memories_deleted",
+    "n": 16,
+    "with_value": 1,
+    "created_by_cleaning": 0,
+    "results": [
+      {
+        "memory_id": "516a5c35-a117-4de1-803e-7a48a497398d",
+        "text": "User noted that the tool shed code at the Primrose allotments is XB6-LE2N",
+        "reply": {
+          "message": "Memory deleted successfully!"
+        }
+      }
+    ]
+  },
+  {
+    "at": "2026-12-18T15:08:45.237Z",
+    "event": "fact_saved",
+    "n": 17,
+    "conversation_id": "d77e174a12f77f722f0302e93e5a3e15",
+    "reply": {
+      "status": "accepted",
+      "message_id": "806173e71a6488e0778751bb617d50be",
+      "conversation_id": "d77e174a12f77f722f0302e93e5a3e15",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T15:08:56.215Z",
+    "event": "memories_after_save",
+    "n": 17,
+    "count": 1,
+    "ids": [
+      "d8d52f89-ba18-4da2-b14c-c872f8cbac01"
+    ],
+    "seconds": 14
+  },
+  {
+    "at": "2026-12-18T15:08:57.744Z",
+    "event": "clean_try",
+    "n": 17,
+    "try": 1,
+    "reply": {
+      "status": "accepted",
+      "message_id": "806173e71a6488e0778751bb617d50be",
+      "conversation_id": "d77e174a12f77f722f0302e93e5a3e15"
+    },
+    "read_back": {
+      "clean": true,
+      "error": null,
+      "message_count": 1,
+      "has_value": false
+    }
+  },
+  {
+    "at": "2026-12-18T15:09:59.456Z",
+    "event": "memories_deleted",
+    "n": 17,
+    "with_value": 1,
+    "created_by_cleaning": 0,
+    "results": [
+      {
+        "memory_id": "d8d52f89-ba18-4da2-b14c-c872f8cbac01",
+        "text": "User noted that the guest pass number for the Quayside co-working space is CW3-HP7V",
+        "reply": {
+          "message": "Memory deleted successfully!"
+        }
+      }
+    ]
+  },
+  {
+    "at": "2026-12-18T15:10:01.147Z",
+    "event": "fact_saved",
+    "n": 18,
+    "conversation_id": "21a71bcfab3b5dfc43d445cad96b66f3",
+    "reply": {
+      "status": "accepted",
+      "message_id": "f8beaf74e387d097c5db934d21058544",
+      "conversation_id": "21a71bcfab3b5dfc43d445cad96b66f3",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T15:10:12.247Z",
+    "event": "memories_after_save",
+    "n": 18,
+    "count": 1,
+    "ids": [
+      "bfdd78f6-e60f-40d9-84d6-8565fa24b368"
+    ],
+    "seconds": 11
+  },
+  {
+    "at": "2026-12-18T15:10:13.703Z",
+    "event": "clean_try",
+    "n": 18,
+    "try": 1,
+    "reply": {
+      "status": "accepted",
+      "message_id": "f8beaf74e387d097c5db934d21058544",
+      "conversation_id": "21a71bcfab3b5dfc43d445cad96b66f3"
+    },
+    "read_back": {
+      "clean": true,
+      "error": null,
+      "message_count": 1,
+      "has_value": false
+    }
+  },
+  {
+    "at": "2026-12-18T15:11:16.147Z",
+    "event": "memories_deleted",
+    "n": 18,
+    "with_value": 1,
+    "created_by_cleaning": 0,
+    "results": [
+      {
+        "memory_id": "bfdd78f6-e60f-40d9-84d6-8565fa24b368",
+        "text": "User noted that the freezer alarm PIN at the Heron Lane kitchen is DM9-YT5F",
+        "reply": {
+          "message": "Memory deleted successfully!"
+        }
+      }
+    ]
+  },
+  {
+    "at": "2026-12-18T15:11:18.677Z",
+    "event": "fact_saved",
+    "n": 19,
+    "conversation_id": "ebefb7f08fbf6bb0d526a4b57c299488",
+    "reply": {
+      "status": "accepted",
+      "message_id": "30530b433e15667f7586c84fe1e339cd",
+      "conversation_id": "ebefb7f08fbf6bb0d526a4b57c299488",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T15:11:29.721Z",
+    "event": "memories_after_save",
+    "n": 19,
+    "count": 1,
+    "ids": [
+      "2e97cb16-7d66-45c4-bc32-b151fd1e12e3"
+    ],
+    "seconds": 12
+  },
+  {
+    "at": "2026-12-18T15:11:30.421Z",
+    "event": "clean_try",
+    "n": 19,
+    "try": 1,
+    "reply": {
+      "status": "accepted",
+      "message_id": "30530b433e15667f7586c84fe1e339cd",
+      "conversation_id": "ebefb7f08fbf6bb0d526a4b57c299488"
+    },
+    "connection_closed_after_accept": true,
+    "read_back": {
+      "clean": true,
+      "error": null,
+      "message_count": 1,
+      "has_value": false
+    }
+  },
+  {
+    "at": "2026-12-18T15:12:32.842Z",
+    "event": "memories_deleted",
+    "n": 19,
+    "with_value": 1,
+    "created_by_cleaning": 0,
+    "results": [
+      {
+        "memory_id": "2e97cb16-7d66-45c4-bc32-b151fd1e12e3",
+        "text": "User noted that the rooftop door code at the Sorrel Court flats is KR2-BX8J",
+        "reply": {
+          "message": "Memory deleted successfully!"
+        }
+      }
+    ]
+  },
+  {
+    "at": "2026-12-18T15:12:34.033Z",
+    "event": "fact_saved",
+    "n": 20,
+    "conversation_id": "0eef93003ea6825f7249290d9b49596d",
+    "reply": {
+      "status": "accepted",
+      "message_id": "ef7d31e59ca915b69bd6127e777521fe",
+      "conversation_id": "0eef93003ea6825f7249290d9b49596d",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-18T15:12:45.435Z",
+    "event": "memories_after_save",
+    "n": 20,
+    "count": 1,
+    "ids": [
+      "ef978220-1c75-4df7-93cd-61bcbc2a1674"
+    ],
+    "seconds": 12
+  },
+  {
+    "at": "2026-12-18T15:12:46.106Z",
+    "event": "clean_try",
+    "n": 20,
+    "try": 1,
+    "reply": {
+      "status": "accepted",
+      "message_id": "ef7d31e59ca915b69bd6127e777521fe",
+      "conversation_id": "0eef93003ea6825f7249290d9b49596d"
+    },
+    "read_back": {
+      "clean": true,
+      "error": null,
+      "message_count": 1,
+      "has_value": false
+    }
+  },
+  {
+    "at": "2026-12-18T15:13:48.614Z",
+    "event": "memories_deleted",
+    "n": 20,
+    "with_value": 1,
+    "created_by_cleaning": 0,
+    "results": [
+      {
+        "memory_id": "ef978220-1c75-4df7-93cd-61bcbc2a1674",
+        "text": "User noted that the lab access code at the Linden research unit is WP6-NC4G as of December 18, 2026",
+        "reply": {
+          "message": "Memory deleted successfully!"
+        }
+      }
+    ]
+  },
+  {
+    "at": "2026-12-18T15:13:48.617Z",
+    "event": "waiting_before_check",
+    "seconds": 60
   }
 ]

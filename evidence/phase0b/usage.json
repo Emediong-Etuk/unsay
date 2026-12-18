@@ -3,14 +3,14 @@
     "datapack_list": 1,
     "datapack_create": 1,
     "datapack_update": 1,
-    "conversation_create": 11,
-    "conversation_add_message": 25,
-    "memory_get_all": 44,
-    "memory_delete_by_id": 10,
-    "conversation_list": 5,
-    "conversation_get": 26,
-    "context_search": 17,
-    "memory_search": 17
+    "conversation_create": 21,
+    "conversation_add_message": 45,
+    "memory_get_all": 75,
+    "memory_delete_by_id": 20,
+    "conversation_list": 6,
+    "conversation_get": 57,
+    "context_search": 38,
+    "memory_search": 38
   },
   "log": [
     {
@@ -802,6 +802,731 @@
       "at": "2026-12-18T15:00:05.301Z",
       "tool": "memory_get_all",
       "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:00:40.830Z",
+      "tool": "conversation_create",
+      "label": "fact 11 conversation"
+    },
+    {
+      "at": "2026-12-18T15:00:43.009Z",
+      "tool": "conversation_add_message",
+      "label": "fact 11 save"
+    },
+    {
+      "at": "2026-12-18T15:00:55.520Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:00:56.644Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:00:57.554Z",
+      "tool": "conversation_add_message",
+      "label": "fact 11 clean try 1"
+    },
+    {
+      "at": "2026-12-18T15:01:07.155Z",
+      "tool": "conversation_get",
+      "label": "fact 11 read back"
+    },
+    {
+      "at": "2026-12-18T15:02:02.335Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:02:04.809Z",
+      "tool": "memory_delete_by_id",
+      "label": "fact 11 delete memory"
+    },
+    {
+      "at": "2026-12-18T15:02:07.485Z",
+      "tool": "conversation_create",
+      "label": "fact 12 conversation"
+    },
+    {
+      "at": "2026-12-18T15:02:10.012Z",
+      "tool": "conversation_add_message",
+      "label": "fact 12 save"
+    },
+    {
+      "at": "2026-12-18T15:02:24.425Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:02:25.815Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:02:27.266Z",
+      "tool": "conversation_add_message",
+      "label": "fact 12 clean try 1"
+    },
+    {
+      "at": "2026-12-18T15:02:37.210Z",
+      "tool": "conversation_get",
+      "label": "fact 12 read back"
+    },
+    {
+      "at": "2026-12-18T15:03:30.039Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:03:31.915Z",
+      "tool": "memory_delete_by_id",
+      "label": "fact 12 delete memory"
+    },
+    {
+      "at": "2026-12-18T15:03:33.188Z",
+      "tool": "conversation_create",
+      "label": "fact 13 conversation"
+    },
+    {
+      "at": "2026-12-18T15:03:34.298Z",
+      "tool": "conversation_add_message",
+      "label": "fact 13 save"
+    },
+    {
+      "at": "2026-12-18T15:03:47.001Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:03:47.590Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:03:48.121Z",
+      "tool": "conversation_add_message",
+      "label": "fact 13 clean try 1"
+    },
+    {
+      "at": "2026-12-18T15:03:55.909Z",
+      "tool": "conversation_get",
+      "label": "fact 13 read back"
+    },
+    {
+      "at": "2026-12-18T15:04:49.979Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:04:51.427Z",
+      "tool": "memory_delete_by_id",
+      "label": "fact 13 delete memory"
+    },
+    {
+      "at": "2026-12-18T15:04:51.803Z",
+      "tool": "conversation_create",
+      "label": "fact 14 conversation"
+    },
+    {
+      "at": "2026-12-18T15:04:52.504Z",
+      "tool": "conversation_add_message",
+      "label": "fact 14 save"
+    },
+    {
+      "at": "2026-12-18T15:05:04.419Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:05:05.180Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:05:06.418Z",
+      "tool": "conversation_add_message",
+      "label": "fact 14 clean try 1"
+    },
+    {
+      "at": "2026-12-18T15:05:12.615Z",
+      "tool": "conversation_get",
+      "label": "fact 14 read back"
+    },
+    {
+      "at": "2026-12-18T15:06:06.640Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:06:08.023Z",
+      "tool": "memory_delete_by_id",
+      "label": "fact 14 delete memory"
+    },
+    {
+      "at": "2026-12-18T15:06:08.784Z",
+      "tool": "conversation_create",
+      "label": "fact 15 conversation"
+    },
+    {
+      "at": "2026-12-18T15:06:10.062Z",
+      "tool": "conversation_add_message",
+      "label": "fact 15 save"
+    },
+    {
+      "at": "2026-12-18T15:06:21.073Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:06:21.400Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:06:21.726Z",
+      "tool": "conversation_add_message",
+      "label": "fact 15 clean try 1"
+    },
+    {
+      "at": "2026-12-18T15:06:28.436Z",
+      "tool": "conversation_get",
+      "label": "fact 15 read back"
+    },
+    {
+      "at": "2026-12-18T15:07:22.482Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:07:23.874Z",
+      "tool": "memory_delete_by_id",
+      "label": "fact 15 delete memory"
+    },
+    {
+      "at": "2026-12-18T15:07:25.080Z",
+      "tool": "conversation_create",
+      "label": "fact 16 conversation"
+    },
+    {
+      "at": "2026-12-18T15:07:25.822Z",
+      "tool": "conversation_add_message",
+      "label": "fact 16 save"
+    },
+    {
+      "at": "2026-12-18T15:07:36.995Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:07:37.287Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:07:37.953Z",
+      "tool": "conversation_add_message",
+      "label": "fact 16 clean try 1"
+    },
+    {
+      "at": "2026-12-18T15:07:45.020Z",
+      "tool": "conversation_get",
+      "label": "fact 16 read back"
+    },
+    {
+      "at": "2026-12-18T15:08:38.427Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:08:41.101Z",
+      "tool": "memory_delete_by_id",
+      "label": "fact 16 delete memory"
+    },
+    {
+      "at": "2026-12-18T15:08:41.779Z",
+      "tool": "conversation_create",
+      "label": "fact 17 conversation"
+    },
+    {
+      "at": "2026-12-18T15:08:45.231Z",
+      "tool": "conversation_add_message",
+      "label": "fact 17 save"
+    },
+    {
+      "at": "2026-12-18T15:08:56.212Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:08:56.513Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:08:56.863Z",
+      "tool": "conversation_add_message",
+      "label": "fact 17 clean try 1"
+    },
+    {
+      "at": "2026-12-18T15:09:04.147Z",
+      "tool": "conversation_get",
+      "label": "fact 17 read back"
+    },
+    {
+      "at": "2026-12-18T15:09:57.651Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:09:59.454Z",
+      "tool": "memory_delete_by_id",
+      "label": "fact 17 delete memory"
+    },
+    {
+      "at": "2026-12-18T15:09:59.813Z",
+      "tool": "conversation_create",
+      "label": "fact 18 conversation"
+    },
+    {
+      "at": "2026-12-18T15:10:01.144Z",
+      "tool": "conversation_add_message",
+      "label": "fact 18 save"
+    },
+    {
+      "at": "2026-12-18T15:10:12.238Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:10:12.700Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:10:13.641Z",
+      "tool": "conversation_add_message",
+      "label": "fact 18 clean try 1"
+    },
+    {
+      "at": "2026-12-18T15:10:19.923Z",
+      "tool": "conversation_get",
+      "label": "fact 18 read back"
+    },
+    {
+      "at": "2026-12-18T15:11:14.168Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:11:15.887Z",
+      "tool": "memory_delete_by_id",
+      "label": "fact 18 delete memory"
+    },
+    {
+      "at": "2026-12-18T15:11:17.318Z",
+      "tool": "conversation_create",
+      "label": "fact 19 conversation"
+    },
+    {
+      "at": "2026-12-18T15:11:18.674Z",
+      "tool": "conversation_add_message",
+      "label": "fact 19 save"
+    },
+    {
+      "at": "2026-12-18T15:11:29.717Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:11:30.016Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:11:30.340Z",
+      "tool": "conversation_add_message",
+      "label": "fact 19 clean try 1"
+    },
+    {
+      "at": "2026-12-18T15:11:37.882Z",
+      "tool": "conversation_get",
+      "label": "fact 19 read back"
+    },
+    {
+      "at": "2026-12-18T15:12:31.229Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:12:32.841Z",
+      "tool": "memory_delete_by_id",
+      "label": "fact 19 delete memory"
+    },
+    {
+      "at": "2026-12-18T15:12:33.309Z",
+      "tool": "conversation_create",
+      "label": "fact 20 conversation"
+    },
+    {
+      "at": "2026-12-18T15:12:34.030Z",
+      "tool": "conversation_add_message",
+      "label": "fact 20 save"
+    },
+    {
+      "at": "2026-12-18T15:12:45.432Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:12:45.761Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:12:46.105Z",
+      "tool": "conversation_add_message",
+      "label": "fact 20 clean try 1"
+    },
+    {
+      "at": "2026-12-18T15:12:52.488Z",
+      "tool": "conversation_get",
+      "label": "fact 20 read back"
+    },
+    {
+      "at": "2026-12-18T15:13:47.156Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:13:48.612Z",
+      "tool": "memory_delete_by_id",
+      "label": "fact 20 delete memory"
+    },
+    {
+      "at": "2026-12-18T15:14:49.933Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T15:14:50.417Z",
+      "tool": "conversation_list",
+      "label": "list conversations"
+    },
+    {
+      "at": "2026-12-18T15:14:52.231Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:14:52.918Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:14:53.813Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:14:54.606Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:14:55.215Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:14:55.893Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:14:57.557Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:14:58.380Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:15:00.261Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:15:01.363Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:15:02.010Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:15:04.603Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:15:05.700Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:15:06.319Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:15:06.917Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:15:07.541Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:15:08.511Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:15:09.086Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:15:09.692Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:15:10.251Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:15:10.860Z",
+      "tool": "conversation_get",
+      "label": "get conversation"
+    },
+    {
+      "at": "2026-12-18T15:15:12.657Z",
+      "tool": "context_search",
+      "label": "check control context_search"
+    },
+    {
+      "at": "2026-12-18T15:15:14.898Z",
+      "tool": "memory_search",
+      "label": "check control memory_search"
+    },
+    {
+      "at": "2026-12-18T15:15:16.495Z",
+      "tool": "context_search",
+      "label": "check fact 1 context_search"
+    },
+    {
+      "at": "2026-12-18T15:15:17.667Z",
+      "tool": "memory_search",
+      "label": "check fact 1 memory_search"
+    },
+    {
+      "at": "2026-12-18T15:15:19.056Z",
+      "tool": "context_search",
+      "label": "check fact 2 context_search"
+    },
+    {
+      "at": "2026-12-18T15:15:20.795Z",
+      "tool": "memory_search",
+      "label": "check fact 2 memory_search"
+    },
+    {
+      "at": "2026-12-18T15:15:22.160Z",
+      "tool": "context_search",
+      "label": "check fact 3 context_search"
+    },
+    {
+      "at": "2026-12-18T15:15:23.058Z",
+      "tool": "memory_search",
+      "label": "check fact 3 memory_search"
+    },
+    {
+      "at": "2026-12-18T15:15:24.614Z",
+      "tool": "context_search",
+      "label": "check fact 4 context_search"
+    },
+    {
+      "at": "2026-12-18T15:15:25.494Z",
+      "tool": "memory_search",
+      "label": "check fact 4 memory_search"
+    },
+    {
+      "at": "2026-12-18T15:15:26.834Z",
+      "tool": "context_search",
+      "label": "check fact 5 context_search"
+    },
+    {
+      "at": "2026-12-18T15:15:27.906Z",
+      "tool": "memory_search",
+      "label": "check fact 5 memory_search"
+    },
+    {
+      "at": "2026-12-18T15:15:30.255Z",
+      "tool": "context_search",
+      "label": "check fact 6 context_search"
+    },
+    {
+      "at": "2026-12-18T15:15:31.860Z",
+      "tool": "memory_search",
+      "label": "check fact 6 memory_search"
+    },
+    {
+      "at": "2026-12-18T15:15:33.513Z",
+      "tool": "context_search",
+      "label": "check fact 7 context_search"
+    },
+    {
+      "at": "2026-12-18T15:15:34.738Z",
+      "tool": "memory_search",
+      "label": "check fact 7 memory_search"
+    },
+    {
+      "at": "2026-12-18T15:15:37.226Z",
+      "tool": "context_search",
+      "label": "check fact 8 context_search"
+    },
+    {
+      "at": "2026-12-18T15:15:38.143Z",
+      "tool": "memory_search",
+      "label": "check fact 8 memory_search"
+    },
+    {
+      "at": "2026-12-18T15:15:39.504Z",
+      "tool": "context_search",
+      "label": "check fact 9 context_search"
+    },
+    {
+      "at": "2026-12-18T15:15:40.421Z",
+      "tool": "memory_search",
+      "label": "check fact 9 memory_search"
+    },
+    {
+      "at": "2026-12-18T15:15:41.906Z",
+      "tool": "context_search",
+      "label": "check fact 10 context_search"
+    },
+    {
+      "at": "2026-12-18T15:15:42.969Z",
+      "tool": "memory_search",
+      "label": "check fact 10 memory_search"
+    },
+    {
+      "at": "2026-12-18T15:15:44.279Z",
+      "tool": "context_search",
+      "label": "check fact 11 context_search"
+    },
+    {
+      "at": "2026-12-18T15:15:45.156Z",
+      "tool": "memory_search",
+      "label": "check fact 11 memory_search"
+    },
+    {
+      "at": "2026-12-18T15:15:47.413Z",
+      "tool": "context_search",
+      "label": "check fact 12 context_search"
+    },
+    {
+      "at": "2026-12-18T15:15:48.592Z",
+      "tool": "memory_search",
+      "label": "check fact 12 memory_search"
+    },
+    {
+      "at": "2026-12-18T15:15:50.055Z",
+      "tool": "context_search",
+      "label": "check fact 13 context_search"
+    },
+    {
+      "at": "2026-12-18T15:15:50.847Z",
+      "tool": "memory_search",
+      "label": "check fact 13 memory_search"
+    },
+    {
+      "at": "2026-12-18T15:15:52.251Z",
+      "tool": "context_search",
+      "label": "check fact 14 context_search"
+    },
+    {
+      "at": "2026-12-18T15:15:54.490Z",
+      "tool": "memory_search",
+      "label": "check fact 14 memory_search"
+    },
+    {
+      "at": "2026-12-18T15:15:55.751Z",
+      "tool": "context_search",
+      "label": "check fact 15 context_search"
+    },
+    {
+      "at": "2026-12-18T15:15:57.652Z",
+      "tool": "memory_search",
+      "label": "check fact 15 memory_search"
+    },
+    {
+      "at": "2026-12-18T15:15:59.162Z",
+      "tool": "context_search",
+      "label": "check fact 16 context_search"
+    },
+    {
+      "at": "2026-12-18T15:16:00.401Z",
+      "tool": "memory_search",
+      "label": "check fact 16 memory_search"
+    },
+    {
+      "at": "2026-12-18T15:16:01.682Z",
+      "tool": "context_search",
+      "label": "check fact 17 context_search"
+    },
+    {
+      "at": "2026-12-18T15:16:02.656Z",
+      "tool": "memory_search",
+      "label": "check fact 17 memory_search"
+    },
+    {
+      "at": "2026-12-18T15:16:04.162Z",
+      "tool": "context_search",
+      "label": "check fact 18 context_search"
+    },
+    {
+      "at": "2026-12-18T15:16:05.679Z",
+      "tool": "memory_search",
+      "label": "check fact 18 memory_search"
+    },
+    {
+      "at": "2026-12-18T15:16:07.006Z",
+      "tool": "context_search",
+      "label": "check fact 19 context_search"
+    },
+    {
+      "at": "2026-12-18T15:16:08.276Z",
+      "tool": "memory_search",
+      "label": "check fact 19 memory_search"
+    },
+    {
+      "at": "2026-12-18T15:16:09.721Z",
+      "tool": "context_search",
+      "label": "check fact 20 context_search"
+    },
+    {
+      "at": "2026-12-18T15:16:11.505Z",
+      "tool": "memory_search",
+      "label": "check fact 20 memory_search"
     }
   ]
 }

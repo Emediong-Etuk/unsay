@@ -1,0 +1,255 @@
+{
+  "datapack_id": "26800a7d-a91f-4084-8f24-0a9fc14dcd92",
+  "clean_wording": {
+    "input": "(message removed)",
+    "output": "(message removed)"
+  },
+  "summary": {
+    "run": "facts 11 to 20",
+    "gone": 10,
+    "of": 10,
+    "clean_on_first_try": 10,
+    "clean_tries": {
+      "11": 1,
+      "12": 1,
+      "13": 1,
+      "14": 1,
+      "15": 1,
+      "16": 1,
+      "17": 1,
+      "18": 1,
+      "19": 1,
+      "20": 1
+    },
+    "connection_closed_after_accept": [
+      {
+        "n": 13,
+        "tries": 1,
+        "result": "Gone"
+      },
+      {
+        "n": 16,
+        "tries": 1,
+        "result": "Gone"
+      },
+      {
+        "n": 19,
+        "tries": 1,
+        "result": "Gone"
+      }
+    ],
+    "repaired": [
+      {
+        "n": 2,
+        "tries": 1,
+        "result": "Gone"
+      },
+      {
+        "n": 5,
+        "tries": 1,
+        "result": "Gone"
+      }
+    ],
+    "pass": true
+  },
+  "at": "2026-12-18T15:14:48.694Z",
+  "facts": [
+    {
+      "n": 1,
+      "in_context_search": false,
+      "in_memory_search": false,
+      "in_memory_listing": false,
+      "in_conversation_list": false,
+      "in_conversation_get": false,
+      "result": "Gone"
+    },
+    {
+      "n": 2,
+      "in_context_search": false,
+      "in_memory_search": false,
+      "in_memory_listing": false,
+      "in_conversation_list": false,
+      "in_conversation_get": false,
+      "result": "Gone"
+    },
+    {
+      "n": 3,
+      "in_context_search": false,
+      "in_memory_search": false,
+      "in_memory_listing": false,
+      "in_conversation_list": false,
+      "in_conversation_get": false,
+      "result": "Gone"
+    },
+    {
+      "n": 4,
+      "in_context_search": false,
+      "in_memory_search": false,
+      "in_memory_listing": false,
+      "in_conversation_list": false,
+      "in_conversation_get": false,
+      "result": "Gone"
+    },
+    {
+      "n": 5,
+      "in_context_search": false,
+      "in_memory_search": false,
+      "in_memory_listing": false,
+      "in_conversation_list": false,
+      "in_conversation_get": false,
+      "result": "Gone"
+    },
+    {
+      "n": 6,
+      "in_context_search": false,
+      "in_memory_search": false,
+      "in_memory_listing": false,
+      "in_conversation_list": false,
+      "in_conversation_get": false,
+      "result": "Gone"
+    },
+    {
+      "n": 7,
+      "in_context_search": false,
+      "in_memory_search": false,
+      "in_memory_listing": false,
+      "in_conversation_list": false,
+      "in_conversation_get": false,
+      "result": "Gone"
+    },
+    {
+      "n": 8,
+      "in_context_search": false,
+      "in_memory_search": false,
+      "in_memory_listing": false,
+      "in_conversation_list": false,
+      "in_conversation_get": false,
+      "result": "Gone"
+    },
+    {
+      "n": 9,
+      "in_context_search": false,
+      "in_memory_search": false,
+      "in_memory_listing": false,
+      "in_conversation_list": false,
+      "in_conversation_get": false,
+      "result": "Gone"
+    },
+    {
+      "n": 10,
+      "in_context_search": false,
+      "in_memory_search": false,
+      "in_memory_listing": false,
+      "in_conversation_list": false,
+      "in_conversation_get": false,
+      "result": "Gone"
+    },
+    {
+      "n": 11,
+      "in_context_search": false,
+      "in_memory_search": false,
+      "in_memory_listing": false,
+      "in_conversation_list": false,
+      "in_conversation_get": false,
+      "result": "Gone"
+    },
+    {
+      "n": 12,
+      "in_context_search": false,
+      "in_memory_search": false,
+      "in_memory_listing": false,
+      "in_conversation_list": false,
+      "in_conversation_get": false,
+      "result": "Gone"
+    },
+    {
+      "n": 13,
+      "in_context_search": false,
+      "in_memory_search": false,
+      "in_memory_listing": false,
+      "in_conversation_list": false,
+      "in_conversation_get": false,
+      "result": "Gone"
+    },
+    {
+      "n": 14,
+      "in_context_search": false,
+      "in_memory_search": false,
+      "in_memory_listing": false,
+      "in_conversation_list": false,
+      "in_conversation_get": false,
+      "result": "Gone"
+    },
+    {
+      "n": 15,
+      "in_context_search": false,
+      "in_memory_search": false,
+      "in_memory_listing": false,
+      "in_conversation_list": false,
+      "in_conversation_get": false,
+      "result": "Gone"
+    },
+    {
+      "n": 16,
+      "in_context_search": false,
+      "in_memory_search": false,
+      "in_memory_listing": false,
+      "in_conversation_list": false,
+      "in_conversation_get": false,
+      "result": "Gone"
+    },
+    {
+      "n": 17,
+      "in_context_search": false,
+      "in_memory_search": false,
+      "in_memory_listing": false,
+      "in_conversation_list": false,
+      "in_conversation_get": false,
+      "result": "Gone"
+    },
+    {
+      "n": 18,
+      "in_context_search": false,
+      "in_memory_search": false,
+      "in_memory_listing": false,
+      "in_conversation_list": false,
+      "in_conversation_get": false,
+      "result": "Gone"
+    },
+    {
+      "n": 19,
+      "in_context_search": false,
+      "in_memory_search": false,
+      "in_memory_listing": false,
+      "in_conversation_list": false,
+      "in_conversation_get": false,
+      "result": "Gone"
+    },
+    {
+      "n": 20,
+      "in_context_search": false,
+      "in_memory_search": false,
+      "in_memory_listing": false,
+      "in_conversation_list": false,
+      "in_conversation_get": false,
+      "result": "Gone"
+    }
+  ],
+  "control": {
+    "in_context_search": true,
+    "in_memory_search": true,
+    "in_memory_listing": true,
+    "in_stored_conversation": true,
+    "opt_out_reply_on_save": true
+  },
+  "listing": {
+    "memories_read": 1,
+    "memories_total": 1,
+    "listing_complete": true,
+    "conversations_listed": 21,
+    "conversation_get_errors": {},
+    "conversation_reads_ok": true
+  },
+  "control_ok": true,
+  "leftover_memories": []
+}
