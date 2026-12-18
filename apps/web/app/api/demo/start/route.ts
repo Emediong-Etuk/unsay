@@ -5,7 +5,7 @@ import { visitorId } from "@/lib/visitor.ts";
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return forbidden();
-  if (!allow(`demo-ip:${ipOf(req)}`, 5, 60 * 60_000)) return tooMany();
+  if (!allow(`demo-ip:${ipOf(req)}`, Number(process.env.UNSAY_DEMO_RUNS_PER_HOUR ?? 5), 60 * 60_000)) return tooMany();
   // For now the live demo runs only for visitors on this computer.
   const host = (req.headers.get("host") ?? "").split(":")[0];
   if (process.env.UNSAY_DEMO_LOCAL_ONLY !== "0" && !["localhost", "127.0.0.1", "[::1]"].includes(host ?? "")) {
