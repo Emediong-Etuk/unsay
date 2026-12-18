@@ -1,4 +1,14 @@
 import { Demo } from "./demo.tsx";
+import { TourOffer } from "@/components/tour.tsx";
+
+const HOW = [
+  { id: "tour-ask", title: "Ask", text: "An agent asks about a fact. Meko answers." },
+  { id: "tour-delete", title: "Delete", text: "Someone deletes it. Meko replies “deleted”." },
+  { id: "tour-ask-again", title: "Ask again", text: "The agent still answers." },
+  { id: "tour-unsay", title: "Unsay", text: "Every copy is found and removed by a route that works." },
+  { id: "tour-receipt", title: "Receipt", text: "A signed receipt anyone can verify." },
+  { id: "tour-why", title: "Why", text: "Every decision in plain words." },
+];
 
 export default function Home() {
   return (
@@ -9,7 +19,20 @@ export default function Home() {
           Your agents share a Meko datapack. Someone deletes a fact, sees “deleted”, and moves on. Agents keep finding it.
           Unsay finds every copy, removes it by a route that works, and proves it with a signed receipt.
         </p>
+        <TourOffer />
         <Demo />
+      </section>
+      <section aria-labelledby="how" className="mt-20 border-t border-rule pt-10">
+        <h2 id="how" className="font-display text-3xl">How it works</h2>
+        <ol className="mt-6 grid gap-4 sm:grid-cols-3">
+          {HOW.map((h, i) => (
+            <li key={h.id} id={h.id} className="border border-rule px-4 py-4">
+              <p className="text-sm text-ink-soft">{i + 1}</p>
+              <h3 className="font-display text-xl">{h.id === "tour-why" ? <a className="underline underline-offset-4" href="/why">{h.title}</a> : h.title}</h3>
+              <p className="mt-1 text-ink-soft">{h.text}</p>
+            </li>
+          ))}
+        </ol>
       </section>
       <section className="mt-20 grid gap-10 border-t border-rule pt-10 sm:grid-cols-3">
         <div>

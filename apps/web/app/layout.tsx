@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
+import { TourButton } from "@/components/tour.tsx";
 
 const display = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", axes: ["opsz", "SOFT"] });
 const text = Source_Sans_3({ subsets: ["latin"], variable: "--font-text" });
@@ -18,10 +19,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-ink focus:px-3 focus:py-2 focus:text-paper">Skip to content</a>
         <header className="mx-auto flex max-w-5xl items-baseline justify-between gap-4 px-5 py-6">
           <a href="/" className="font-display text-2xl font-semibold tracking-tight">Unsay</a>
-          <nav aria-label="Main" className="flex gap-5 text-[15px] text-ink-soft">
+          <nav aria-label="Main" className="flex flex-wrap justify-end gap-x-5 gap-y-1 text-[15px] text-ink-soft">
             <a className="hover:text-ink" href="/connect">Your datapack</a>
             <a className="hover:text-ink" href="/verify">Verify a receipt</a>
             <a className="hover:text-ink" href="/why">Why</a>
+            <TourButton />
           </nav>
         </header>
         <main id="main" className="mx-auto max-w-5xl px-5 pb-24">{children}</main>
