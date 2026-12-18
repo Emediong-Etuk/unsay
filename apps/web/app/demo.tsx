@@ -28,8 +28,10 @@ function leakOf(a: Ans): Leak {
   if (!a.passage) return [];
   const m = /\bis\s+([A-Z0-9][A-Z0-9-]{2,})/.exec(a.passage);
   if (!m) return [];
-  const start = m.index + m[0].length - m[1]!.length;
-  return [{ start, end: start + m[1]!.length }];
+  const code = m[1]!;
+  const out: Leak = [];
+  for (let i = a.passage.indexOf(code); i >= 0; i = a.passage.indexOf(code, i + code.length)) out.push({ start: i, end: i + code.length });
+  return out;
 }
 
 function Marked({ text, leak }: { text: string; leak: Leak }) {
@@ -74,9 +76,10 @@ function Answer({ a, empty }: { a: Ans; empty: string }) {
 type StepState = "done" | "current" | "todo";
 
 function Step({ n, title, state, children }: { n: number; title: string; state: StepState; children: React.ReactNode }) {
+  const last = n === 4;
   return (
     <li id={`step-${n}`} className="relative scroll-mt-24 pb-10 pl-14 last:pb-0" aria-current={state === "current" ? "step" : undefined}>
-      <span aria-hidden className={`absolute left-[19px] top-10 bottom-0 w-[2px] ${state === "done" ? "bg-ink" : "bg-rule"}`} />
+      {!last && <span aria-hidden className={`absolute left-[19px] top-10 bottom-0 w-[2px] ${state === "done" ? "bg-ink" : "bg-rule"}`} />}
       <span
         aria-hidden
         className={`absolute left-0 top-0 grid h-10 w-10 place-items-center rounded-full border-2 font-display text-lg transition-colors duration-500 ${
@@ -214,7 +217,7 @@ export function Demo() {
         </Step>
 
         <Step n={4} title="Ask again" state={stateOf(3)}>
-          {shown?.step4 ? <><Answer a={shown.step4} empty="The agent has nothing to say. The fact is gone." /><ShowCall call={shown.step4.call} /></>
+          {shown?.step4 ? <><Answer a={shown.step4} empty="The agent has nothing to say." /><ShowCall call={shown.step4.call} /></>
             : shown?.step3?.state === "done" && !isRecorded ? <button disabled={busy} onClick={() => act(() => post(`/api/demo/${shown.id}/ask-again`))} className={btn}>{busy ? "Asking…" : "Ask again"}</button>
             : <p className="text-ink-soft">The same question, after Unsay.</p>}
         </Step>

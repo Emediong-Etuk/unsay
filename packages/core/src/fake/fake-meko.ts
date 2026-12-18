@@ -560,11 +560,11 @@ export class FakeMeko {
           }
         }
         if (want("memory") && !fail.has("memory")) {
-          for (const m of dp.memories.values()) {
-            if (m.user !== user) continue;
-            const sc = score(q, m.data);
-            if (sc > 0) results.push({ source: "memory", id: m.id, memory: m.data, score: sc });
-          }
+          // Meko keeps the memory bucket's hybrid-ranked TopK (no relevance floor, per Meko's
+          // server instructions), so it answers with the nearest memories even when none match.
+          const mems = [...dp.memories.values()].filter((m) => m.user === user).map((m) => ({ m, sc: score(q, m.data) }))
+            .sort((x, y) => y.sc - x.sc).slice(0, limit);
+          for (const { m, sc } of mems) results.push({ source: "memory", id: m.id, memory: m.data, score: sc });
         }
         if (want("knowledge_base") && !fail.has("knowledge_base")) {
           // Finding 8: promoted memories are NOT returned here.

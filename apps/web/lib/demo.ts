@@ -15,7 +15,7 @@ import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
-  Matcher, MekoReader, MekoWriter, McpTransport, WordsGuard, UsageMeter, passages, find, quickRoute, check, checkerHelpers,
+  RESULT_WORDS, Matcher, MekoReader, MekoWriter, McpTransport, WordsGuard, UsageMeter, passages, find, quickRoute, check, checkerHelpers,
   buildReceipt, JobRunner, MemoryJobStore, realClock, BudgetExceeded,
 } from "@unsay/core";
 import type { Clock, MekoTransport } from "@unsay/core";
@@ -183,6 +183,7 @@ export function recorded(): DemoRun | null {
 
 /** Where the leaked words sit in a shown passage (end exclusive), so the page can mark them. */
 export type Leak = { start: number; end: number }[];
+const allOf = (text: string, code: string): Leak => { const out: Leak = []; for (let i = text.indexOf(code); i >= 0; i = text.indexOf(code, i + code.length)) out.push({ start: i, end: i + code.length }); return out; };
 
 /** The facts are ours and made up, so the answer is shown, with the leaked words marked. */
 const answerOf = (reply: unknown, subject: string, value?: string) => {
@@ -194,7 +195,7 @@ const answerOf = (reply: unknown, subject: string, value?: string) => {
   else if (passage) {
     // Step 1: the code that follows the subject ("… Thornbury boatyard is K7R-XW3P").
     const m = new RegExp(`${subject.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+is\\s+([A-Z0-9][A-Z0-9-]{2,})`, "i").exec(passage);
-    if (m) { const start = m.index + m[0].length - m[1]!.length; leak = [{ start, end: start + m[1]!.length }]; }
+    if (m) leak = allOf(passage, m[1]!);
   }
   return { answered: !!hit, passage, leak };
 };
@@ -290,7 +291,7 @@ export function step3(run: DemoRun): void {
       s.result = saved.receipt.result;
       s.receiptId = saved.id;
       s.state = "done";
-      note(`Checker result: ${saved.receipt.result}.`);
+      note(`Checker result: ${RESULT_WORDS[saved.receipt.result as keyof typeof RESULT_WORDS] ?? saved.receipt.result}.`);
     } catch (e) {
       s.state = "failed";
       s.error = e instanceof BudgetExceeded ? "Today's live runs are used up." : "The run stopped. Nothing more was changed.";

@@ -20,22 +20,25 @@ const CAPTION: Record<Phase, string> = {
   4: "Gone from all three. A second agent checked.",
 };
 
-function Card({ place, struck, lit }: { place: string; struck: boolean; lit: boolean }) {
+function Card({ place, struck, lit, by = "Deleted" }: { place: string; struck: boolean; lit: boolean; by?: string }) {
   return (
     <div className={`border px-4 py-3 transition-colors duration-500 ${lit ? "border-there bg-there/5" : "border-rule bg-white/40"}`}>
       <p className={`text-xs uppercase tracking-widest ${lit ? "text-there" : "text-ink-soft"}`}>{place}</p>
-      <p className="relative mt-1.5 font-display text-lg leading-snug">
-        <motion.span animate={{ opacity: struck ? 0.3 : 1 }} transition={{ duration: 0.4 }}>{SENTENCE}</motion.span>
+      <p className="mt-1.5 font-display text-lg leading-snug">
+        {/* The strike is a background line on an inline span, so it follows every wrapped line. */}
         <motion.span
-          aria-hidden
-          className="absolute left-0 top-1/2 h-[2px] bg-ink"
+          className="[box-decoration-break:clone] [-webkit-box-decoration-break:clone]"
+          style={{ backgroundImage: "linear-gradient(var(--color-ink), var(--color-ink))", backgroundRepeat: "no-repeat", backgroundPosition: "0 58%" }}
           initial={false}
-          animate={{ width: struck ? "100%" : "0%" }}
+          animate={{ backgroundSize: struck ? "100% 2px" : "0% 2px", opacity: struck ? 0.45 : 1 }}
           transition={{ duration: 0.45, ease: "easeOut" }}
-        />
+        >
+          {struck && <span className="sr-only">Deleted: </span>}
+          {SENTENCE}
+        </motion.span>
       </p>
       <p className={`mt-1.5 text-sm ${lit ? "font-semibold text-there" : "text-ink-soft"}`}>
-        {struck ? "Deleted" : lit ? "Still found" : "Saved"}
+        {struck ? by : lit ? "Still found" : "Saved"}
       </p>
     </div>
   );
@@ -73,8 +76,8 @@ export function HeroPicture() {
     <figure aria-labelledby="hero-pic-cap" className="space-y-3">
       <Card place={PLACES[0]} struck={deleted} lit={false} />
       <Card place={PLACES[1]} struck={deleted} lit={false} />
-      <Card place={PLACES[2]} struck={cleared} lit={deleted && !cleared} />
-      <div className="flex min-h-11 items-center justify-between gap-3">
+      <Card place={PLACES[2]} struck={cleared} lit={deleted && !cleared} by="Taken back by Unsay" />
+      <div className="flex min-h-11 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <figcaption id="hero-pic-cap" aria-live="polite" className="text-ink-soft">{CAPTION[phase]}</figcaption>
         <div className="flex shrink-0 items-center gap-2">
           <span aria-hidden className={`border px-2.5 py-1 text-sm transition-colors ${phase === 1 ? "border-ink bg-ink text-paper" : "border-rule text-ink-soft"}`}>Delete</span>

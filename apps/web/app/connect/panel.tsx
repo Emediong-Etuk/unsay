@@ -69,7 +69,7 @@ export function ConnectPanel() {
                 >
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <span className="font-display text-xl break-all">{d.name}</span>
+                      <span className="font-display text-lg break-words sm:text-xl">{d.name}</span>
                       <span className={`border px-2 py-0.5 text-sm ${HINT_STYLE[d.hint.kind]}`}>{d.hint.label}</span>
                     </span>
                     <span className="mt-1 block text-ink-soft">{d.hint.reason}</span>
