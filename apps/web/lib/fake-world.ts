@@ -25,7 +25,17 @@ async function seed(): Promise<World> {
   const on = ok(await w.datapackCreate("support-desk", "Search on (Meko's default)")).datapack_id;
   await say(on, "s3", "Our refund window for annual plans is 45 days from the renewal date, not 30.", "Understood: annual plan refunds are allowed for 45 days after renewal.");
   await say(on, "s4", "The support rota for the Easter weekend is Priya on Saturday and Tom on Sunday.", "Noted the Easter support rota: Priya Saturday, Tom Sunday.");
+  // The two demo datapacks, as on live Meko (made-up facts).
+  const del = ok(await w.datapackCreate("unsay-phase0-delete-check", "Search on")).datapack_id;
+  const thorn = ok(await w.conversationCreate(del, "team_agent", "Boatyard"));
+  ok(await w.addMessage(del, thorn.id, "team_agent", "t1", "Note for the team: the gate code for the Thornbury boatyard is QX7-4LMR.", "Noted. The gate code for the Thornbury boatyard is QX7-4LMR."));
+  await say(del, "t2", "Note for the team: the voucher code for the Silverbrook museum is VB2-9HTK.", "Noted. The voucher code for the Silverbrook museum is VB2-9HTK.");
+  const b2 = ok(await w.datapackCreate("unsay-phase0b-b2-new", "Search off")).datapack_id;
+  ok(await w.setConversationSearchOptOut(b2, true));
   fake.advance(15_000);
+  ok(await w.memoryAdd(b2, "team_agent", "The community garden water tap is beside the north gate of the allotments."));
+  ok(await w.conversationDelete(del, thorn.id, "team_agent"));
+  fake.advance(3 * 3600_000); // the deleted conversation has left the list, and is still in search (B6)
   ok(await w.memoryAdd(on, "team_agent", "Customers on the starter plan get email support only, with replies within two working days."));
   ok(await w.memoryAdd(off, "team_agent", "The studio printer on the first floor needs A3 paper restocked every Friday afternoon."));
   const clock: Clock = { sleep: async (ms) => { fake.advance(ms); await new Promise((r) => setTimeout(r, Math.min(150, ms / 100))); }, now: () => fake.now };

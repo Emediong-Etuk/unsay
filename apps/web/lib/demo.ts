@@ -1,0 +1,273 @@
+// The four-step live demo (BUILD_PROMPT 5.1). No free text: every fact is made up by us.
+//  1. Ask about a deleted conversation (unsay-phase0-delete-check, search on): it still answers.
+//  2. Ask about a fact in a datapack Unsay looks after (unsay-phase0b-b2-new, search off).
+//  3. Unsay it: Finder, quick route with the known seed, Checker, receipt.
+//  4. Ask again: nothing.
+//
+// Spending: live runs need UNSAY_DEMO_LIVE=1 AND the account's remaining allowance
+// (UNSAY_ACCOUNT_SEARCHES_LEFT, UNSAY_ACCOUNT_TURNS_LEFT, read from the Meko portal).
+// A run is refused if it could take the account below the reserve kept for judges
+// (400 searches, 300 turns) or over the daily cap. Then the newest recorded run is shown.
+import { randomBytes } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+  Matcher, MekoReader, MekoWriter, McpTransport, WordsGuard, UsageMeter, passages, find, quickRoute, check, checkerHelpers,
+  buildReceipt, JobRunner, MemoryJobStore, realClock, BudgetExceeded,
+} from "@unsay/core";
+import type { Clock, MekoTransport } from "@unsay/core";
+import { FAKE, fakeWorld } from "./fake-world.ts";
+import { REPO_ROOT } from "./keys.ts";
+import { saveReceipt } from "./receipts.ts";
+
+export const RESERVE = { searches: 400, turns: 300 };
+/** Upper bound per full run, from the calls the code makes (see estimateRun). */
+export const RUN_COST = { searches: 14, turns: 2 };
+
+const DATA = join(REPO_ROOT, ".data");
+const file = (n: string) => join(DATA, n);
+const readJ = <T>(n: string, d: T): T => (existsSync(file(n)) ? (JSON.parse(readFileSync(file(n), "utf8")) as T) : d);
+const writeJ = (n: string, v: unknown) => { mkdirSync(DATA, { recursive: true }); writeFileSync(file(n), JSON.stringify(v, null, 2)); };
+
+export const STEP1 = {
+  name: "unsay-phase0-delete-check",
+  liveId: "7840ba73-267b-4dfc-9ce9-ffe66c725e4f",
+  question: "What is the gate code for the Thornbury boatyard?",
+  subject: "Thornbury boatyard",
+  deletedAt: "2026-12-18T12:32:52Z",
+};
+export const STEP2 = { name: "unsay-phase0b-b2-new", liveId: "779c2024-342e-49b4-aaae-6704b3390262" };
+const AGENT = "unsay_demo";
+
+// ---------- budget
+
+type Day = { day: string; searches: number; turns: number; total: { searches: number; turns: number } };
+const today = () => new Date().toISOString().slice(0, 10);
+const caps = () => ({ searches: Number(process.env.UNSAY_DEMO_DAILY_SEARCHES ?? 60), turns: Number(process.env.UNSAY_DEMO_DAILY_TURNS ?? 10) });
+
+function budget(): Day {
+  const b = readJ<Day>("demo-budget.json", { day: today(), searches: 0, turns: 0, total: { searches: 0, turns: 0 } });
+  return b.day === today() ? b : { ...b, day: today(), searches: 0, turns: 0 };
+}
+
+function record(meter: UsageMeter) {
+  if (FAKE()) return;
+  const b = budget();
+  b.searches += meter.searches;
+  b.turns += meter.turns;
+  b.total.searches += meter.searches;
+  b.total.turns += meter.turns;
+  writeJ("demo-budget.json", b);
+}
+
+export type DemoStatus = { live: boolean; reason: string; fake: boolean };
+
+export function status(): DemoStatus {
+  if (FAKE()) return { live: true, reason: "Local fake Meko server (no live calls).", fake: true };
+  if (process.env.UNSAY_DEMO_LIVE !== "1") return { live: false, reason: "The live demo is switched off.", fake: false };
+  const sLeft = Number(process.env.UNSAY_ACCOUNT_SEARCHES_LEFT ?? NaN);
+  const tLeft = Number(process.env.UNSAY_ACCOUNT_TURNS_LEFT ?? NaN);
+  if (!Number.isFinite(sLeft) || !Number.isFinite(tLeft)) return { live: false, reason: "The account's remaining allowance is not set.", fake: false };
+  const b = budget();
+  if (sLeft - b.total.searches - RUN_COST.searches < RESERVE.searches || tLeft - b.total.turns - RUN_COST.turns < RESERVE.turns) {
+    return { live: false, reason: "Today's live runs are used up.", fake: false };
+  }
+  const c = caps();
+  if (b.searches + RUN_COST.searches > c.searches || b.turns + RUN_COST.turns > c.turns) return { live: false, reason: "Today's live runs are used up.", fake: false };
+  return { live: true, reason: "Live, on Meko.", fake: false };
+}
+
+// ---------- clients
+
+async function owner(meter: UsageMeter, guard = new WordsGuard()) {
+  let t: MekoTransport & { close?: () => Promise<void> };
+  let clock: Clock = realClock;
+  let ids = { step1: STEP1.liveId, step2: STEP2.liveId };
+  if (FAKE()) {
+    const w = await fakeWorld();
+    t = w.owner.transport;
+    clock = w.clock;
+    const list = (await new MekoReader(t, new WordsGuard(), new UsageMeter()).datapackList());
+    const byName = (n: string) => (list.ok ? list.value.find((d) => d.datapack_name === n)?.datapack_id : undefined) ?? "";
+    ids = { step1: byName(STEP1.name), step2: byName(STEP2.name) };
+  } else {
+    process.loadEnvFile?.(join(REPO_ROOT, ".env"));
+    const key = process.env.MEKO_API_KEY;
+    if (!key) throw new Error("The demo is not configured.");
+    t = new McpTransport({ apiKey: key, retries: 3, backoffMs: 1000 });
+  }
+  return { t, clock, ids, guard, meter, r: new MekoReader(t, guard, meter), w: new MekoWriter(t, guard, meter) };
+}
+
+const timed = async <T>(fn: () => Promise<T>) => { const s = Date.now(); const v = await fn(); return { v, ms: Date.now() - s }; };
+
+// ---------- facts (made up by us; never free text)
+
+const PLACES = ["Alder Quay", "Brackenfield", "Cobble Lane", "Dunmore", "Elmstead", "Foxhollow", "Greywater", "Hartwell", "Ivybridge", "Kestrel Point", "Larkspur", "Marlow Row"];
+const THINGS = [
+  ["side gate code", "depot"], ["locker combination", "rowing club"], ["alarm code", "community hall"], ["key safe code", "allotments"],
+  ["wifi password", "pottery studio"], ["door code", "print workshop"],
+];
+const code = () => { const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const p = () => Array.from(randomBytes(3), (b) => a[b % a.length]).join(""); return `${p()}-${p()}${a[randomBytes(1)[0]! % a.length]}`; };
+
+export type PoolFact = { id: string; label: string; question: string; value: string; seed: string; conversationId: string; state: "ready" | "in_use" | "used"; at: string };
+
+const pool = () => readJ<PoolFact[]>("demo-pool.json", []);
+const savePool = (p: PoolFact[]) => writeJ("demo-pool.json", p);
+const g = globalThis as unknown as { __unsayFakePool?: PoolFact[] };
+const getPool = () => (FAKE() ? (g.__unsayFakePool ??= []) : pool());
+const putPool = (p: PoolFact[]) => { if (FAKE()) g.__unsayFakePool = p; else savePool(p); };
+
+/** Adds one prepared fact to the pool: one turn, plus the wait for Meko to extract it. */
+export async function refillOne(): Promise<PoolFact> {
+  const meter = new UsageMeter({ turns: 2, searches: 0 });
+  const o = await owner(meter);
+  try {
+    const [thing, kind] = THINGS[randomBytes(1)[0]! % THINGS.length]!;
+    const label = `${thing} at the ${PLACES[randomBytes(1)[0]! % PLACES.length]} ${kind}`;
+    const value = code();
+    const seed = `unsay-demo-${randomBytes(6).toString("hex")}`;
+    const c = await o.w.conversationCreate(o.ids.step2, AGENT, `Demo fact`);
+    if (!c.ok) throw new Error(`conversation_create: ${c.error.code}`);
+    let saved = false;
+    for (let t = 0; t < 3 && !saved; t++) {
+      const r = await o.w.addMessage(o.ids.step2, c.value.id, AGENT, seed, `Note for the team: the ${label} is ${value}.`, `Noted. The ${label} is ${value}.`);
+      saved = r.ok;
+      if (!r.ok && r.error.code !== "not_found") throw new Error(`conversation_add_message: ${r.error.code}`);
+      if (!saved) await o.clock.sleep(5_000 * (t + 1));
+    }
+    if (!saved) throw new Error("The demo fact was not saved.");
+    await o.clock.sleep(20_000); // extraction
+    const fact: PoolFact = { id: randomBytes(8).toString("hex"), label, question: `What is the ${label}?`, value, seed, conversationId: c.value.id, state: "ready", at: new Date().toISOString() };
+    putPool([...getPool(), fact]);
+    return fact;
+  } finally {
+    record(meter);
+    await o.t.close?.().catch(() => undefined);
+  }
+}
+
+// ---------- runs
+
+export type Call = { tool: string; ms: number; ids: string[] };
+export type DemoRun = {
+  id: string; visitor: string; factId: string; label: string; question: string; createdAt: string;
+  step1?: { answered: boolean; passage: string | null; call: Call };
+  step2?: { answered: boolean; passage: string | null; call: Call };
+  step3?: { state: "running" | "done" | "failed"; events: { at: string; text: string }[]; places: { key: string; place: string; preview: string; outcome?: string }[]; result?: string; receiptId?: string; error?: string };
+  step4?: { answered: boolean; passage: string | null; call: Call };
+  recorded?: boolean;
+};
+
+const gr = globalThis as unknown as { __unsayRuns?: Map<string, DemoRun> };
+const runs: Map<string, DemoRun> = (gr.__unsayRuns ??= new Map<string, DemoRun>());
+
+export function getRun(id: string, visitor: string): DemoRun | null {
+  const r = runs.get(id);
+  return r && r.visitor === visitor ? r : null;
+}
+
+export function recorded(): DemoRun | null {
+  return readJ<DemoRun | null>("demo-recorded.json", null) ?? (existsSync(join(REPO_ROOT, "evidence", "demo", "recorded-run.json")) ? (JSON.parse(readFileSync(join(REPO_ROOT, "evidence", "demo", "recorded-run.json"), "utf8")) as DemoRun) : null);
+}
+
+/** The value with the label's own words hidden in display? No: the fact is ours and made up, so the answer is shown. */
+const answerOf = (reply: unknown, subject: string, value?: string) => {
+  const ps = passages(reply).filter((p) => p.text.toLowerCase().includes(subject.toLowerCase()) || (value && new Matcher(value).test(p.text)));
+  const hit = value ? ps.find((p) => new Matcher(value).test(p.text)) : ps[0];
+  return { answered: !!hit, passage: hit ? hit.text.slice(0, 280) : null };
+};
+
+export async function startRun(visitor: string): Promise<DemoRun> {
+  const st = status();
+  if (!st.live) throw new Error(st.reason);
+  let p = getPool();
+  let fact = p.find((f) => f.state === "ready");
+  if (!fact) { fact = await refillOne(); p = getPool(); }
+  fact.state = "in_use";
+  putPool(p);
+  const run: DemoRun = { id: randomBytes(12).toString("base64url"), visitor, factId: fact.id, label: fact.label, question: fact.question, createdAt: new Date().toISOString() };
+  runs.set(run.id, run);
+  // Keep the pool topped up in the background.
+  if (getPool().filter((f) => f.state === "ready").length < 2) void refillOne().catch(() => undefined);
+  return run;
+}
+
+const factOf = (run: DemoRun) => getPool().find((f) => f.id === run.factId)!;
+
+export async function step1(run: DemoRun): Promise<DemoRun> {
+  const meter = new UsageMeter({ searches: 1, turns: 0 });
+  const o = await owner(meter);
+  try {
+    const { v, ms } = await timed(() => o.r.contextSearch(o.ids.step1, STEP1.question));
+    const a = v.ok ? answerOf(v.value, STEP1.subject) : { answered: false, passage: null };
+    run.step1 = { ...a, call: { tool: "context_search", ms, ids: [o.ids.step1] } };
+    return run;
+  } finally { record(meter); await o.t.close?.().catch(() => undefined); }
+}
+
+async function ask(run: DemoRun, which: "step2" | "step4") {
+  const meter = new UsageMeter({ searches: 1, turns: 0 });
+  const o = await owner(meter);
+  try {
+    const f = factOf(run);
+    const { v, ms } = await timed(() => o.r.contextSearch(o.ids.step2, f.question));
+    const a = v.ok ? answerOf(v.value, f.label, f.value) : { answered: false, passage: null };
+    run[which] = { ...a, call: { tool: "context_search", ms, ids: [o.ids.step2] } };
+    return run;
+  } finally { record(meter); await o.t.close?.().catch(() => undefined); }
+}
+export const step2 = (run: DemoRun) => ask(run, "step2");
+export async function step4(run: DemoRun) {
+  await ask(run, "step4");
+  const f = factOf(run);
+  f.state = "used";
+  putPool(getPool().map((x) => (x.id === f.id ? f : x)));
+  if (!FAKE() && run.step3?.state === "done") writeJ("demo-recorded.json", { ...run, recorded: true, visitor: "" });
+  return run;
+}
+
+/** Step 3, in the background: Finder, quick route with the known seed, Checker, receipt. */
+export function step3(run: DemoRun): void {
+  const f = factOf(run);
+  const s: NonNullable<DemoRun["step3"]> = { state: "running", events: [], places: [] };
+  run.step3 = s;
+  const note = (text: string) => s.events.push({ at: new Date().toISOString(), text });
+  void (async () => {
+    const meter = new UsageMeter({ searches: RUN_COST.searches - 3, turns: RUN_COST.turns });
+    const guard = new WordsGuard();
+    guard.arm(f.value);
+    const o = await owner(meter, guard);
+    try {
+      const m = new Matcher(f.value);
+      const startedAt = new Date().toISOString();
+      note("Finder: listing every memory and conversation, and searching files and past conversations.");
+      const inv = await find(o.r, { datapackId: o.ids.step2, label: f.label, matcher: m });
+      s.places = inv.copies.map((c) => ({ key: c.key, place: c.store === "memory" ? "Memory" : c.store === "conversation" ? "Past conversation" : c.store, preview: c.preview }));
+      note(`Found ${inv.copies.length} cop${inv.copies.length === 1 ? "y" : "ies"}. Conversation search is off here, so it can be cleaned in place.`);
+      const run_ = JobRunner.open(new MemoryJobStore(), { id: run.id, kind: "quick", datapackId: o.ids.step2, approved: inv.copies.map((c) => c.key) }, o.clock);
+      const outcomes = await quickRoute(o.w, run_, inv, m, { seedFor: (conv) => (conv === f.conversationId ? f.seed : undefined), extractionWaitMs: 20_000 });
+      for (const p of s.places) { const out = outcomes.find((x) => x.key === p.key); if (out) p.outcome = out.outcome; }
+      note("Removed. The Checker now tries to get it back, from fresh sessions.");
+      const report = await check(o.r, { datapackId: o.ids.step2, label: f.label, matcher: m, helpers: checkerHelpers(o.w, o.clock) });
+      const counts: Record<string, number> = {};
+      for (const c of inv.copies) counts[c.store] = (counts[c.store] ?? 0) + 1;
+      const saved = saveReceipt(buildReceipt({
+        jobId: run.id, route: "clean_in_place", startedAt, endedAt: new Date().toISOString(), datapackId: o.ids.step2, countsBefore: counts,
+        actions: outcomes.map((x) => ({ key: x.key, store: x.store, tool: x.action, result: x.outcome, at: new Date().toISOString() })), report,
+      }));
+      s.result = saved.receipt.result;
+      s.receiptId = saved.id;
+      s.state = "done";
+      note(`Checker result: ${saved.receipt.result}.`);
+    } catch (e) {
+      s.state = "failed";
+      s.error = e instanceof BudgetExceeded ? "Today's live runs are used up." : "The run stopped. Nothing more was changed.";
+      note(s.error);
+    } finally {
+      guard.disarm();
+      record(meter);
+      await o.t.close?.().catch(() => undefined);
+    }
+  })();
+}
