@@ -1,0 +1,5 @@
+{
+  "alg": "Ed25519",
+  "key_id": "affeae69d896a2a9",
+  "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAZMnbA/SqZEKgXl3STo/jxNKoksoPefYrDO9J6IRX7fs=\n-----END PUBLIC KEY-----\n"
+}
