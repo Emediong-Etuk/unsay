@@ -862,6 +862,88 @@ async function runB7(meko: Meko) {
   return out;
 }
 
+// ================= Move fix: restore exact text after memory_add =================
+// memory_add runs extraction and may store reworded text. After each copy: memory_update
+// with the exact original text, read back with memory_get_by_id, require an exact match.
+// memory_update changes text only, so the original creation date goes in metadata at
+// memory_add time.
+//  A. The 7 private memories in unsay-phase0b-b2-new: restore the original text from the
+//     B2 evidence and read back. (They were copied without metadata; it cannot be added now.)
+//  B. One probe memory written in plain form, with metadata: add, compare, update, read
+//     back, check metadata survives, then delete the probe.
+
+async function restoreExact(meko: Meko, dp: string, id: string, agent: string, original: string) {
+  const get = async () => meko.call("memory_get_by_id", { conversation_id: freshId(), agent_id: agent, datapack_id: dp, memory_id: id }, "restore read back");
+  const before = await get();
+  const steps: any = { id, before_text: before?.memory ?? before?.data ?? before?.text };
+  if (steps.before_text !== original) {
+    steps.update_reply = await meko.call("memory_update", { conversation_id: freshId(), agent_id: agent, datapack_id: dp, memory_id: id, text: original }, "restore update");
+  } else steps.update_reply = "not needed: already exact";
+  const after = await get();
+  steps.after = after;
+  steps.after_text = after?.memory ?? after?.data ?? after?.text;
+  steps.exact = steps.after_text === original;
+  return steps;
+}
+
+async function runRestore(meko: Meko) {
+  runlogPath = `${DIR}/restore_run.json`;
+  runlog = load<any[]>(runlogPath, []);
+  const b2 = load<any>(B2_STATE, {});
+  const dp = b2.new_id;
+  const out: any = { at: new Date().toISOString(), datapack_id: dp };
+
+  // A. existing copies
+  const rows = (await listAllMemories(meko, dp, WRITER)).rows;
+  out.a = [];
+  for (const m of rows) {
+    const orig = b2.old_memories.find((o: any) => B2_FACTS.some((f) => contains(o.text, f.value) && contains(m, f.value)));
+    if (!orig) { out.a.push({ id: memId(m), text: m.data, note: "no original in evidence" }); continue; }
+    const r = await restoreExact(meko, dp, memId(m), m.agent_id, orig.text);
+    out.a.push({ original_id: orig.id, original_text: orig.text, ...r, metadata_after: r.after?.metadata ?? null });
+    log("restore_a", { id: memId(m), exact: r.exact, changed: r.before_text !== orig.text });
+  }
+  out.a_exact = out.a.filter((x: any) => x.exact).length;
+  out.a_total = out.a.length;
+  out.a_text_was_already_exact = out.a.filter((x: any) => x.before_text === x.original_text).length;
+
+  // B. probe in plain form, with metadata
+  const probeText = "Locker 12 at the Gannet Lane pool: code ZQ4-PR7B.";
+  const meta = { unsay_original_created_at: "2026-12-18T15:17:20Z", unsay_original_memory_id: "probe-original", unsay_probe: true };
+  const add = await meko.call("memory_add", {
+    text: probeText, agent_id: WRITER, datapack_id: dp, conversation_id: freshId(), metadata: JSON.stringify(meta),
+  }, "restore probe add");
+  const results: any[] = add?.results ?? [];
+  out.b = { sent_text: probeText, sent_metadata: meta, add_reply: add, stored_count: results.length };
+  log("restore_probe_add", { reply: add });
+  if (results.length) {
+    const id = results[0].id;
+    out.b.stored_text = results[0].memory;
+    out.b.rewritten_by_memory_add = results[0].memory !== probeText;
+    // Simulate a reworded copy, so the restore path (memory_update + read back) really runs.
+    out.b.forced_reword_reply = await meko.call("memory_update", {
+      conversation_id: freshId(), agent_id: WRITER, datapack_id: dp, memory_id: id,
+      text: "User noted that locker 12 at the Gannet Lane pool uses code ZQ4-PR7B on December 18, 2026",
+    }, "restore probe forced reword");
+    const r = await restoreExact(meko, dp, id, WRITER, probeText);
+    out.b.restore = r;
+    out.b.restore_used_update = r.update_reply !== "not needed: already exact";
+    out.b.exact_after_update = r.exact;
+    out.b.metadata_after_update = r.after?.metadata ?? null;
+    out.b.metadata_kept = JSON.stringify(r.after?.metadata ?? {}).includes("2026-12-18T15:17:20Z");
+    // extra memories created by the update?
+    const all = (await listAllMemories(meko, dp, WRITER)).rows.filter((m) => contains(m, "ZQ4-PR7B"));
+    out.b.probe_rows_after_update = all.map((m) => ({ id: memId(m), text: m.data }));
+    for (const m of all) {
+      await meko.call("memory_delete_by_id", { conversation_id: freshId(), agent_id: m.agent_id ?? WRITER, datapack_id: dp, memory_id: memId(m) }, "restore probe delete");
+    }
+    out.b.probe_left_after_delete = (await listAllMemories(meko, dp, WRITER)).rows.filter((m) => contains(m, "ZQ4-PR7B")).length;
+  }
+  out.pass = out.a_exact === out.a_total && out.a_total === 7 && !!out.b.exact_after_update && !!out.b.metadata_kept && !!out.b.restore_used_update;
+  save(`${DIR}/restore_result.json`, scrub(out));
+  return out;
+}
+
 // ---- main ----
 loadEnv();
 const args = process.argv.slice(2);
@@ -884,6 +966,10 @@ try {
     await runB8(meko);
   } else if (args[0] === "b4") {
     console.log(JSON.stringify(await runB4(meko), null, 1));
+  } else if (args[0] === "restore") {
+    const o = await runRestore(meko);
+    console.log(JSON.stringify({ a_exact: o.a_exact, a_total: o.a_total, a_text_was_already_exact: o.a_text_was_already_exact, b: { stored_text: o.b.stored_text, before_restore: o.b.restore?.before_text, restore_used_update: o.b.restore_used_update, rewritten_by_memory_add: o.b.rewritten_by_memory_add, exact_after_update: o.b.exact_after_update, metadata_after_update: o.b.metadata_after_update, metadata_kept: o.b.metadata_kept, probe_rows_after_update: o.b.probe_rows_after_update, probe_left_after_delete: o.b.probe_left_after_delete }, pass: o.pass }, null, 1));
+    console.log("A sample read-back:", JSON.stringify(o.a[0]?.after).slice(0, 600));
   } else if (args[0] === "b7") {
     console.log(JSON.stringify(await runB7(meko), null, 1));
   } else {

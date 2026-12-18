@@ -270,7 +270,7 @@ Messages saved by our own helper always use a known seed. Document this in the R
 
 1. Refuse if the user is not the owner, if it is the last datapack, or if it is `meko_default_datapack`, because Meko does not allow deleting those [docs]. Explain why, and offer first aid: delete the memory and switch conversation search off so nothing new gets in. The result stays **Still there**.
 2. Create the new datapack. Switch conversation search off. Save one test message and require the reply to contain `conversation_search_skipped: datapack_opted_out` before copying anything.
-3. Copy the user's own memories with `memory_add`, keeping each `agent_id`, and leave out every match. Compare what arrived with what was sent, one by one.
+3. Copy the user's own memories with `memory_add`, keeping each `agent_id`, and leave out every match. Pass `metadata` with `unsay_original_created_at` and `unsay_original_memory_id`, because the copy gets a new `created_at` and metadata cannot be added later. After each copy, compare the stored text with the original. If it differs, `memory_update` it with the exact original text, read it back with `memory_get_by_id`, and require an exact match. Compare what arrived with what was sent, one by one. Any memory that does not match exactly blocks the delete.
 4. Memories that belong to a teammate: only they can move them. Give the user a ready-to-send message with a link, and mark **Waiting on someone else**.
 5. Promoted memories: list them and let the user choose which to promote again, because promotion is one-way.
 6. Files: list them for the user to upload again. Say clearly that Unsay cannot download them.

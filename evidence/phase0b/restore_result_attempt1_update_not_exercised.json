@@ -1,0 +1,261 @@
+{
+  "at": "2026-12-18T16:10:58.785Z",
+  "datapack_id": "779c2024-342e-49b4-aaae-6704b3390262",
+  "a": [
+    {
+      "original_id": "f33801ec-93e3-4c53-a243-ba4960900a82",
+      "original_text": "User noted that the alarm code at the Bracken Hill warehouse is HT3-ZL8C on December 18, 2026",
+      "id": "ef3b32ab-601d-414b-a19f-54a1ed0b9653",
+      "before_text": "User noted that the alarm code at the Bracken Hill warehouse is HT3-ZL8C on December 18, 2026",
+      "update_reply": "not needed: already exact",
+      "after": {
+        "id": "ef3b32ab-601d-414b-a19f-54a1ed0b9653",
+        "memory": "User noted that the alarm code at the Bracken Hill warehouse is HT3-ZL8C on December 18, 2026",
+        "hash": "6c04bf3117bd040031750f4106121e84",
+        "metadata": {
+          "meko_datapack_id": "779c2024-342e-49b4-aaae-6704b3390262"
+        },
+        "score": null,
+        "created_at": "2026-12-18T15:36:35.620434+00:00",
+        "updated_at": "2026-12-18T15:36:35.620434+00:00",
+        "user_id": "6116723a-bc08-4bf6-a953-667fee8aff25",
+        "agent_id": "unsay_phase0b_writer",
+        "run_id": "d395b5a576398ed236cc0e89e3875dc0",
+        "role": "user"
+      },
+      "after_text": "User noted that the alarm code at the Bracken Hill warehouse is HT3-ZL8C on December 18, 2026",
+      "exact": true,
+      "metadata_after": {
+        "meko_datapack_id": "779c2024-342e-49b4-aaae-6704b3390262"
+      }
+    },
+    {
+      "original_id": "4d8710e9-bf21-438d-9f20-1e242dd9dd6f",
+      "original_text": "User noted that the lift override PIN at the Gorse Court building is NE7-FQ5Y on December 18, 2026",
+      "id": "aca8d0e0-d7fe-4215-847d-d37eb9815db4",
+      "before_text": "User noted that the lift override PIN at the Gorse Court building is NE7-FQ5Y on December 18, 2026",
+      "update_reply": "not needed: already exact",
+      "after": {
+        "id": "aca8d0e0-d7fe-4215-847d-d37eb9815db4",
+        "memory": "User noted that the lift override PIN at the Gorse Court building is NE7-FQ5Y on December 18, 2026",
+        "hash": "fe7895645799ef41c10d78608bdd203a",
+        "metadata": {
+          "meko_datapack_id": "779c2024-342e-49b4-aaae-6704b3390262"
+        },
+        "score": null,
+        "created_at": "2026-12-18T15:36:35.085999+00:00",
+        "updated_at": "2026-12-18T15:36:35.085999+00:00",
+        "user_id": "6116723a-bc08-4bf6-a953-667fee8aff25",
+        "agent_id": "unsay_phase0b_writer",
+        "run_id": "05ae24fab45d61b20dc938e3ba9de158",
+        "role": "user"
+      },
+      "after_text": "User noted that the lift override PIN at the Gorse Court building is NE7-FQ5Y on December 18, 2026",
+      "exact": true,
+      "metadata_after": {
+        "meko_datapack_id": "779c2024-342e-49b4-aaae-6704b3390262"
+      }
+    },
+    {
+      "original_id": "00b3e9cd-85d7-45ac-8e5b-e68e87bc599f",
+      "original_text": "User noted that the visitor badge number at the Willowbank lab is RG2-MU9S on December 18, 2026",
+      "id": "47696072-7b6c-49e1-807b-fbe1c0e5ed0d",
+      "before_text": "User noted that the visitor badge number at the Willowbank lab is RG2-MU9S on December 18, 2026",
+      "update_reply": "not needed: already exact",
+      "after": {
+        "id": "47696072-7b6c-49e1-807b-fbe1c0e5ed0d",
+        "memory": "User noted that the visitor badge number at the Willowbank lab is RG2-MU9S on December 18, 2026",
+        "hash": "b68aa0f14e402daf25796fef7c33388b",
+        "metadata": {
+          "meko_datapack_id": "779c2024-342e-49b4-aaae-6704b3390262"
+        },
+        "score": null,
+        "created_at": "2026-12-18T15:36:34.562494+00:00",
+        "updated_at": "2026-12-18T15:36:34.562494+00:00",
+        "user_id": "6116723a-bc08-4bf6-a953-667fee8aff25",
+        "agent_id": "unsay_phase0b_writer",
+        "run_id": "e60f4c79fe4c270bfefe4f9deeb7e254",
+        "role": "user"
+      },
+      "after_text": "User noted that the visitor badge number at the Willowbank lab is RG2-MU9S on December 18, 2026",
+      "exact": true,
+      "metadata_after": {
+        "meko_datapack_id": "779c2024-342e-49b4-aaae-6704b3390262"
+      }
+    },
+    {
+      "original_id": "8e1bbf0b-048e-40fe-af53-955064d627fe",
+      "original_text": "User noted that the bike shed code at the Clover Lane school is UZ8-XC4K on December 18, 2026",
+      "id": "1338ccd6-0961-4927-a28c-6c00b3a12b08",
+      "before_text": "User noted that the bike shed code at the Clover Lane school is UZ8-XC4K on December 18, 2026",
+      "update_reply": "not needed: already exact",
+      "after": {
+        "id": "1338ccd6-0961-4927-a28c-6c00b3a12b08",
+        "memory": "User noted that the bike shed code at the Clover Lane school is UZ8-XC4K on December 18, 2026",
+        "hash": "098e5ea8d9f59500e95c1a4b1a2d98d4",
+        "metadata": {
+          "meko_datapack_id": "779c2024-342e-49b4-aaae-6704b3390262"
+        },
+        "score": null,
+        "created_at": "2026-12-18T15:36:34.085611+00:00",
+        "updated_at": "2026-12-18T15:36:34.085611+00:00",
+        "user_id": "6116723a-bc08-4bf6-a953-667fee8aff25",
+        "agent_id": "unsay_phase0b_writer",
+        "run_id": "9be0176640a9a1eab6a239eccb4d0100",
+        "role": "user"
+      },
+      "after_text": "User noted that the bike shed code at the Clover Lane school is UZ8-XC4K on December 18, 2026",
+      "exact": true,
+      "metadata_after": {
+        "meko_datapack_id": "779c2024-342e-49b4-aaae-6704b3390262"
+      }
+    },
+    {
+      "original_id": "93329204-1aba-4fab-a852-76d259652eb6",
+      "original_text": "User noted that the storage unit PIN at the Teasel Road depot is CY5-HN6W on December 18, 2026",
+      "id": "b715b847-0e35-4e5f-a110-31555d4bdce4",
+      "before_text": "User noted that the storage unit PIN at the Teasel Road depot is CY5-HN6W on December 18, 2026",
+      "update_reply": "not needed: already exact",
+      "after": {
+        "id": "b715b847-0e35-4e5f-a110-31555d4bdce4",
+        "memory": "User noted that the storage unit PIN at the Teasel Road depot is CY5-HN6W on December 18, 2026",
+        "hash": "8a0a598add5519baf4747da8a9a781d2",
+        "metadata": {
+          "meko_datapack_id": "779c2024-342e-49b4-aaae-6704b3390262"
+        },
+        "score": null,
+        "created_at": "2026-12-18T15:36:33.564302+00:00",
+        "updated_at": "2026-12-18T15:36:33.564302+00:00",
+        "user_id": "6116723a-bc08-4bf6-a953-667fee8aff25",
+        "agent_id": "unsay_phase0b_writer",
+        "run_id": "ba6297812489a9f9e1070ea2965f6079",
+        "role": "user"
+      },
+      "after_text": "User noted that the storage unit PIN at the Teasel Road depot is CY5-HN6W on December 18, 2026",
+      "exact": true,
+      "metadata_after": {
+        "meko_datapack_id": "779c2024-342e-49b4-aaae-6704b3390262"
+      }
+    },
+    {
+      "original_id": "8a861633-f741-4787-b370-aa45a8fcb2d5",
+      "original_text": "User noted that the account reference at the Bluebell florist is LD3-VR7P on December 18, 2026",
+      "id": "298f0535-eb70-4ce6-a6b4-71206a387fb5",
+      "before_text": "User noted that the account reference at the Bluebell florist is LD3-VR7P on December 18, 2026",
+      "update_reply": "not needed: already exact",
+      "after": {
+        "id": "298f0535-eb70-4ce6-a6b4-71206a387fb5",
+        "memory": "User noted that the account reference at the Bluebell florist is LD3-VR7P on December 18, 2026",
+        "hash": "35e6a1beb2fa8bde6d67dbf03aaef818",
+        "metadata": {
+          "meko_datapack_id": "779c2024-342e-49b4-aaae-6704b3390262"
+        },
+        "score": null,
+        "created_at": "2026-12-18T15:36:32.954084+00:00",
+        "updated_at": "2026-12-18T15:36:32.954084+00:00",
+        "user_id": "6116723a-bc08-4bf6-a953-667fee8aff25",
+        "agent_id": "unsay_phase0b_writer",
+        "run_id": "b57e1fc9d261eaa9836823fb18fafac9",
+        "role": "user"
+      },
+      "after_text": "User noted that the account reference at the Bluebell florist is LD3-VR7P on December 18, 2026",
+      "exact": true,
+      "metadata_after": {
+        "meko_datapack_id": "779c2024-342e-49b4-aaae-6704b3390262"
+      }
+    },
+    {
+      "original_id": "4c1d33ae-9058-404f-b637-efaa32c60086",
+      "original_text": "User noted that the cabinet code in the Nettle Street archive is PF9-JA2T on December 18, 2026",
+      "id": "5deb9694-5abf-450a-8c19-cddeaca1b1c3",
+      "before_text": "User noted that the cabinet code in the Nettle Street archive is PF9-JA2T on December 18, 2026",
+      "update_reply": "not needed: already exact",
+      "after": {
+        "id": "5deb9694-5abf-450a-8c19-cddeaca1b1c3",
+        "memory": "User noted that the cabinet code in the Nettle Street archive is PF9-JA2T on December 18, 2026",
+        "hash": "651830bd6ddf93ab52f5f7cc4ad84630",
+        "metadata": {
+          "meko_datapack_id": "779c2024-342e-49b4-aaae-6704b3390262"
+        },
+        "score": null,
+        "created_at": "2026-12-18T15:36:32.405143+00:00",
+        "updated_at": "2026-12-18T15:36:32.405143+00:00",
+        "user_id": "6116723a-bc08-4bf6-a953-667fee8aff25",
+        "agent_id": "unsay_phase0b_writer",
+        "run_id": "225ff04b3628ea384774e4a78701b414",
+        "role": "user"
+      },
+      "after_text": "User noted that the cabinet code in the Nettle Street archive is PF9-JA2T on December 18, 2026",
+      "exact": true,
+      "metadata_after": {
+        "meko_datapack_id": "779c2024-342e-49b4-aaae-6704b3390262"
+      }
+    }
+  ],
+  "a_exact": 7,
+  "a_total": 7,
+  "a_text_was_already_exact": 7,
+  "b": {
+    "sent_text": "Locker 12 at the Gannet Lane pool: code ZQ4-PR7B.",
+    "sent_metadata": {
+      "unsay_original_created_at": "2026-12-18T15:17:20Z",
+      "unsay_original_memory_id": "probe-original",
+      "unsay_probe": true
+    },
+    "add_reply": {
+      "results": [
+        {
+          "id": "1fde79e4-7774-42f1-a92a-ea0e6d7201db",
+          "memory": "Locker 12 at the Gannet Lane pool: code ZQ4-PR7B.",
+          "event": "ADD",
+          "actor_id": null,
+          "role": "user"
+        }
+      ]
+    },
+    "stored_count": 1,
+    "stored_text": "Locker 12 at the Gannet Lane pool: code ZQ4-PR7B.",
+    "rewritten_by_memory_add": false,
+    "restore": {
+      "id": "1fde79e4-7774-42f1-a92a-ea0e6d7201db",
+      "before_text": "Locker 12 at the Gannet Lane pool: code ZQ4-PR7B.",
+      "update_reply": "not needed: already exact",
+      "after": {
+        "id": "1fde79e4-7774-42f1-a92a-ea0e6d7201db",
+        "memory": "Locker 12 at the Gannet Lane pool: code ZQ4-PR7B.",
+        "hash": "bc059d04c1bb774544a3c2156738328f",
+        "metadata": {
+          "unsay_probe": true,
+          "meko_datapack_id": "779c2024-342e-49b4-aaae-6704b3390262",
+          "unsay_original_memory_id": "probe-original",
+          "unsay_original_created_at": "2026-12-18T15:17:20Z"
+        },
+        "score": null,
+        "created_at": "2026-12-18T16:11:13.352643+00:00",
+        "updated_at": "2026-12-18T16:11:13.352643+00:00",
+        "user_id": "6116723a-bc08-4bf6-a953-667fee8aff25",
+        "agent_id": "unsay_phase0b_writer",
+        "run_id": "7d68456fd625d85acc5bbf80ca425c3e",
+        "role": "user"
+      },
+      "after_text": "Locker 12 at the Gannet Lane pool: code ZQ4-PR7B.",
+      "exact": true
+    },
+    "exact_after_update": true,
+    "metadata_after_update": {
+      "unsay_probe": true,
+      "meko_datapack_id": "779c2024-342e-49b4-aaae-6704b3390262",
+      "unsay_original_memory_id": "probe-original",
+      "unsay_original_created_at": "2026-12-18T15:17:20Z"
+    },
+    "metadata_kept": true,
+    "probe_rows_after_update": [
+      {
+        "id": "1fde79e4-7774-42f1-a92a-ea0e6d7201db",
+        "text": "Locker 12 at the Gannet Lane pool: code ZQ4-PR7B."
+      }
+    ],
+    "probe_left_after_delete": 0
+  },
+  "pass": true
+}

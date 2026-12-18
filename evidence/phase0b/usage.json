@@ -5,21 +5,23 @@
     "datapack_update": 2,
     "conversation_create": 33,
     "conversation_add_message": 64,
-    "memory_get_all": 94,
-    "memory_delete_by_id": 23,
-    "conversation_list": 9,
+    "memory_get_all": 101,
+    "memory_delete_by_id": 25,
+    "conversation_list": 10,
     "conversation_get": 60,
     "context_search": 46,
     "memory_search": 39,
     "datapack_delete": 2,
     "datapack_describe": 4,
-    "memory_add": 9,
+    "memory_add": 11,
     "memory_promote": 1,
     "REST DELETE /promoted-memories/{id}": 1,
     "knowledgebase_search": 4,
     "conversation_delete": 1,
     "REST GET /auth/me/usage": 1,
-    "REST GET /billing/summary": 1
+    "REST GET /billing/summary": 1,
+    "memory_get_by_id": 32,
+    "memory_update": 2
   },
   "log": [
     {
@@ -2016,6 +2018,236 @@
       "at": "2026-12-18T15:42:54.116Z",
       "tool": "REST GET /billing/summary",
       "label": "b7 billing summary"
+    },
+    {
+      "at": "2026-12-18T16:10:59.235Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T16:11:00.075Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:00.959Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:01.983Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:03.224Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:04.098Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:04.872Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:05.637Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:06.421Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:07.252Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:08.023Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:08.793Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:09.662Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:10.457Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:11.248Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:11.951Z",
+      "tool": "memory_add",
+      "label": "restore probe add"
+    },
+    {
+      "at": "2026-12-18T16:11:12.847Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:13.656Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:13.993Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T16:11:15.434Z",
+      "tool": "memory_delete_by_id",
+      "label": "restore probe delete"
+    },
+    {
+      "at": "2026-12-18T16:11:15.909Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T16:11:36.384Z",
+      "tool": "conversation_list",
+      "label": "b8 list conversations"
+    },
+    {
+      "at": "2026-12-18T16:11:37.210Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T16:11:37.538Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T16:11:38.146Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:39.132Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:40.260Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:41.052Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:41.868Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:42.741Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:44.089Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:44.894Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:45.704Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:46.490Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:47.303Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:48.110Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:48.896Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:49.740Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:11:50.604Z",
+      "tool": "memory_add",
+      "label": "restore probe add"
+    },
+    {
+      "at": "2026-12-18T16:11:54.535Z",
+      "tool": "memory_update",
+      "label": "restore probe forced reword"
+    },
+    {
+      "at": "2026-12-18T16:11:55.309Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:12:00.192Z",
+      "tool": "memory_update",
+      "label": "restore update"
+    },
+    {
+      "at": "2026-12-18T16:12:00.980Z",
+      "tool": "memory_get_by_id",
+      "label": "restore read back"
+    },
+    {
+      "at": "2026-12-18T16:12:01.328Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T16:12:02.689Z",
+      "tool": "memory_delete_by_id",
+      "label": "restore probe delete"
+    },
+    {
+      "at": "2026-12-18T16:12:03.008Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
     }
   ]
 }

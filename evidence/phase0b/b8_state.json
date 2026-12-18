@@ -12,6 +12,19 @@
       "value_in_get": true,
       "value_in_memories": false,
       "stored_copy_gone": false
+    },
+    {
+      "at": "2026-12-18T16:11:37.542Z",
+      "minutes_after_delete": 30,
+      "listed": true,
+      "value_in_list": true,
+      "get_reply": {
+        "returned_value": true,
+        "message_count": 1
+      },
+      "value_in_get": true,
+      "value_in_memories": false,
+      "stored_copy_gone": false
     }
   ],
   "datapack_id": "26800a7d-a91f-4084-8f24-0a9fc14dcd92",
