@@ -4,10 +4,12 @@
 //  3. Unsay it: Finder, quick route with the known seed, Checker, receipt.
 //  4. Ask again: nothing.
 //
-// Spending: live runs need UNSAY_DEMO_LIVE=1 AND the account's remaining allowance
-// (UNSAY_ACCOUNT_SEARCHES_LEFT, UNSAY_ACCOUNT_TURNS_LEFT, read from the Meko portal).
-// A run is refused if it could take the account below the reserve kept for judges
-// (400 searches, 300 turns) or over the daily cap. Then the newest recorded run is shown.
+// Spending: live runs need UNSAY_DEMO_LIVE=1 and the account's remaining allowance, read
+// from the Meko portal: UNSAY_ACCOUNT_SEARCHES_LEFT (memory searches; context_search is
+// counted here too, to be safe), UNSAY_ACCOUNT_KB_SEARCHES_LEFT, UNSAY_ACCOUNT_TURNS_LEFT.
+// The 400 searches / 300 turns reserve is FOR judges: the demo may use it, and switches to
+// the recorded run when 30 searches or 10 turns are left. A full run uses at most 8
+// searches (step 1 is shared between visitors for 30 minutes).
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -20,9 +22,10 @@ import { FAKE, fakeWorld } from "./fake-world.ts";
 import { REPO_ROOT } from "./keys.ts";
 import { saveReceipt } from "./receipts.ts";
 
-export const RESERVE = { searches: 400, turns: 300 };
-/** Upper bound per full run, from the calls the code makes (see estimateRun). */
-export const RUN_COST = { searches: 14, turns: 2 };
+export const FLOOR = { searches: 30, turns: 10 };
+/** Upper bound per full run: steps 2 and 4 (2), Checker lean plan (6); step 1 shared. Turns: clean, setting probe, one pool refill. */
+export const RUN_COST = { searches: 8, kbSearches: 2, turns: 3 };
+export const STEP1_SHARE_MS = 30 * 60_000;
 
 const DATA = join(REPO_ROOT, ".data");
 const file = (n: string) => join(DATA, n);
@@ -41,23 +44,24 @@ const AGENT = "unsay_demo";
 
 // ---------- budget
 
-type Day = { day: string; searches: number; turns: number; total: { searches: number; turns: number } };
-const today = () => new Date().toISOString().slice(0, 10);
-const caps = () => ({ searches: Number(process.env.UNSAY_DEMO_DAILY_SEARCHES ?? 60), turns: Number(process.env.UNSAY_DEMO_DAILY_TURNS ?? 10) });
+/** Calls the demo made since the portal numbers were set, by tool. */
+type Used = { since: string; calls: Record<string, number> };
+const used = () => readJ<Used>("demo-usage.json", { since: new Date().toISOString(), calls: {} });
 
-function budget(): Day {
-  const b = readJ<Day>("demo-budget.json", { day: today(), searches: 0, turns: 0, total: { searches: 0, turns: 0 } });
-  return b.day === today() ? b : { ...b, day: today(), searches: 0, turns: 0 };
+function record(meter: UsageMeter, run?: DemoRun) {
+  if (run) for (const [k, v] of Object.entries(meter.counts)) run.calls[k] = (run.calls[k] ?? 0) + v;
+  if (FAKE()) return;
+  const u = used();
+  for (const [k, v] of Object.entries(meter.counts)) u.calls[k] = (u.calls[k] ?? 0) + v;
+  writeJ("demo-usage.json", u);
 }
 
-function record(meter: UsageMeter) {
-  if (FAKE()) return;
-  const b = budget();
-  b.searches += meter.searches;
-  b.turns += meter.turns;
-  b.total.searches += meter.searches;
-  b.total.turns += meter.turns;
-  writeJ("demo-budget.json", b);
+export function left(): { searches: number; kbSearches: number; turns: number } | null {
+  const n = (k: string) => Number(process.env[k] ?? NaN);
+  const s = n("UNSAY_ACCOUNT_SEARCHES_LEFT"), k = n("UNSAY_ACCOUNT_KB_SEARCHES_LEFT"), t = n("UNSAY_ACCOUNT_TURNS_LEFT");
+  if (![s, k, t].every(Number.isFinite)) return null;
+  const c = used().calls;
+  return { searches: s - (c["context_search"] ?? 0) - (c["memory_search"] ?? 0), kbSearches: k - (c["knowledgebase_search"] ?? 0), turns: t - (c["conversation_add_message"] ?? 0) };
 }
 
 export type DemoStatus = { live: boolean; reason: string; fake: boolean };
@@ -65,15 +69,11 @@ export type DemoStatus = { live: boolean; reason: string; fake: boolean };
 export function status(): DemoStatus {
   if (FAKE()) return { live: true, reason: "Local fake Meko server (no live calls).", fake: true };
   if (process.env.UNSAY_DEMO_LIVE !== "1") return { live: false, reason: "The live demo is switched off.", fake: false };
-  const sLeft = Number(process.env.UNSAY_ACCOUNT_SEARCHES_LEFT ?? NaN);
-  const tLeft = Number(process.env.UNSAY_ACCOUNT_TURNS_LEFT ?? NaN);
-  if (!Number.isFinite(sLeft) || !Number.isFinite(tLeft)) return { live: false, reason: "The account's remaining allowance is not set.", fake: false };
-  const b = budget();
-  if (sLeft - b.total.searches - RUN_COST.searches < RESERVE.searches || tLeft - b.total.turns - RUN_COST.turns < RESERVE.turns) {
-    return { live: false, reason: "Today's live runs are used up.", fake: false };
+  const l = left();
+  if (!l) return { live: false, reason: "The account's remaining allowance is not set.", fake: false };
+  if (l.searches - RUN_COST.searches < FLOOR.searches || l.kbSearches - RUN_COST.kbSearches < FLOOR.searches || l.turns - RUN_COST.turns < FLOOR.turns) {
+    return { live: false, reason: "The live demo's allowance is used up.", fake: false };
   }
-  const c = caps();
-  if (b.searches + RUN_COST.searches > c.searches || b.turns + RUN_COST.turns > c.turns) return { live: false, reason: "Today's live runs are used up.", fake: false };
   return { live: true, reason: "Live, on Meko.", fake: false };
 }
 
@@ -120,6 +120,10 @@ const putPool = (p: PoolFact[]) => { if (FAKE()) g.__unsayFakePool = p; else sav
 
 /** Adds one prepared fact to the pool: one turn, plus the wait for Meko to extract it. */
 export async function refillOne(): Promise<PoolFact> {
+  return (await refillOneCounted()).fact;
+}
+
+async function refillOneCounted(): Promise<{ fact: PoolFact; calls: Record<string, number> }> {
   const meter = new UsageMeter({ turns: 2, searches: 0 });
   const o = await owner(meter);
   try {
@@ -140,7 +144,7 @@ export async function refillOne(): Promise<PoolFact> {
     await o.clock.sleep(20_000); // extraction
     const fact: PoolFact = { id: randomBytes(8).toString("hex"), label, question: `What is the ${label}?`, value, seed, conversationId: c.value.id, state: "ready", at: new Date().toISOString() };
     putPool([...getPool(), fact]);
-    return fact;
+    return { fact, calls: { ...meter.counts } };
   } finally {
     record(meter);
     await o.t.close?.().catch(() => undefined);
@@ -152,7 +156,11 @@ export async function refillOne(): Promise<PoolFact> {
 export type Call = { tool: string; ms: number; ids: string[] };
 export type DemoRun = {
   id: string; visitor: string; factId: string; label: string; question: string; createdAt: string;
-  step1?: { answered: boolean; passage: string | null; call: Call };
+  step1?: { answered: boolean; passage: string | null; call: Call; checkedAt: string; shared: boolean };
+  /** Meko calls this run made, by tool (step 1 only when it was not shared). */
+  calls: Record<string, number>;
+  /** Calls spent preparing this run's fact, when the pool was empty. */
+  refillCalls?: Record<string, number>;
   step2?: { answered: boolean; passage: string | null; call: Call };
   step3?: { state: "running" | "done" | "failed"; events: { at: string; text: string }[]; places: { key: string; place: string; preview: string; outcome?: string }[]; result?: string; receiptId?: string; error?: string };
   step4?: { answered: boolean; passage: string | null; call: Call };
@@ -183,10 +191,12 @@ export async function startRun(visitor: string): Promise<DemoRun> {
   if (!st.live) throw new Error(st.reason);
   let p = getPool();
   let fact = p.find((f) => f.state === "ready");
-  if (!fact) { fact = await refillOne(); p = getPool(); }
+  let refilled: Record<string, number> | null = null;
+  if (!fact) { const r = await refillOneCounted(); fact = r.fact; refilled = r.calls; p = getPool(); }
   fact.state = "in_use";
   putPool(p);
-  const run: DemoRun = { id: randomBytes(12).toString("base64url"), visitor, factId: fact.id, label: fact.label, question: fact.question, createdAt: new Date().toISOString() };
+  const run: DemoRun = { id: randomBytes(12).toString("base64url"), visitor, factId: fact.id, label: fact.label, question: fact.question, createdAt: new Date().toISOString(), calls: {} };
+  if (refilled) run.refillCalls = refilled;
   runs.set(run.id, run);
   // Keep the pool topped up in the background.
   if (getPool().filter((f) => f.state === "ready").length < 2) void refillOne().catch(() => undefined);
@@ -195,15 +205,21 @@ export async function startRun(visitor: string): Promise<DemoRun> {
 
 const factOf = (run: DemoRun) => getPool().find((f) => f.id === run.factId)!;
 
+const g1 = globalThis as unknown as { __unsayStep1?: NonNullable<DemoRun["step1"]> };
+
+/** Step 1 is shared between visitors for 30 minutes, with the time it was checked. */
 export async function step1(run: DemoRun): Promise<DemoRun> {
+  const cached = g1.__unsayStep1;
+  if (cached && Date.now() - Date.parse(cached.checkedAt) < STEP1_SHARE_MS) { run.step1 = { ...cached, shared: true }; return run; }
   const meter = new UsageMeter({ searches: 1, turns: 0 });
   const o = await owner(meter);
   try {
     const { v, ms } = await timed(() => o.r.contextSearch(o.ids.step1, STEP1.question));
     const a = v.ok ? answerOf(v.value, STEP1.subject) : { answered: false, passage: null };
-    run.step1 = { ...a, call: { tool: "context_search", ms, ids: [o.ids.step1] } };
+    run.step1 = { ...a, call: { tool: "context_search", ms, ids: [o.ids.step1] }, checkedAt: new Date().toISOString(), shared: false };
+    if (v.ok) g1.__unsayStep1 = run.step1;
     return run;
-  } finally { record(meter); await o.t.close?.().catch(() => undefined); }
+  } finally { record(meter, run); await o.t.close?.().catch(() => undefined); }
 }
 
 async function ask(run: DemoRun, which: "step2" | "step4") {
@@ -215,7 +231,7 @@ async function ask(run: DemoRun, which: "step2" | "step4") {
     const a = v.ok ? answerOf(v.value, f.label, f.value) : { answered: false, passage: null };
     run[which] = { ...a, call: { tool: "context_search", ms, ids: [o.ids.step2] } };
     return run;
-  } finally { record(meter); await o.t.close?.().catch(() => undefined); }
+  } finally { record(meter, run); await o.t.close?.().catch(() => undefined); }
 }
 export const step2 = (run: DemoRun) => ask(run, "step2");
 export async function step4(run: DemoRun) {
@@ -234,22 +250,23 @@ export function step3(run: DemoRun): void {
   run.step3 = s;
   const note = (text: string) => s.events.push({ at: new Date().toISOString(), text });
   void (async () => {
-    const meter = new UsageMeter({ searches: RUN_COST.searches - 3, turns: RUN_COST.turns });
+    const meter = new UsageMeter({ searches: RUN_COST.searches - 2, turns: 2 });
     const guard = new WordsGuard();
     guard.arm(f.value);
     const o = await owner(meter, guard);
     try {
       const m = new Matcher(f.value);
       const startedAt = new Date().toISOString();
-      note("Finder: listing every memory and conversation, and searching files and past conversations.");
-      const inv = await find(o.r, { datapackId: o.ids.step2, label: f.label, matcher: m });
+      note("Finder: listing every memory and conversation in the datapack.");
+      // List only: the Checker's searches below cover the same places.
+      const inv = await find(o.r, { datapackId: o.ids.step2, label: f.label, matcher: m, searches: false });
       s.places = inv.copies.map((c) => ({ key: c.key, place: c.store === "memory" ? "Memory" : c.store === "conversation" ? "Past conversation" : c.store, preview: c.preview }));
       note(`Found ${inv.copies.length} cop${inv.copies.length === 1 ? "y" : "ies"}. Conversation search is off here, so it can be cleaned in place.`);
       const run_ = JobRunner.open(new MemoryJobStore(), { id: run.id, kind: "quick", datapackId: o.ids.step2, approved: inv.copies.map((c) => c.key) }, o.clock);
       const outcomes = await quickRoute(o.w, run_, inv, m, { seedFor: (conv) => (conv === f.conversationId ? f.seed : undefined), extractionWaitMs: 20_000 });
       for (const p of s.places) { const out = outcomes.find((x) => x.key === p.key); if (out) p.outcome = out.outcome; }
       note("Removed. The Checker now tries to get it back, from fresh sessions.");
-      const report = await check(o.r, { datapackId: o.ids.step2, label: f.label, matcher: m, helpers: checkerHelpers(o.w, o.clock) });
+      const report = await check(o.r, { datapackId: o.ids.step2, label: f.label, matcher: m, plan: "lean", helpers: checkerHelpers(o.w, o.clock) });
       const counts: Record<string, number> = {};
       for (const c of inv.copies) counts[c.store] = (counts[c.store] ?? 0) + 1;
       const saved = saveReceipt(buildReceipt({
@@ -266,7 +283,7 @@ export function step3(run: DemoRun): void {
       note(s.error);
     } finally {
       guard.disarm();
-      record(meter);
+      record(meter, run);
       await o.t.close?.().catch(() => undefined);
     }
   })();

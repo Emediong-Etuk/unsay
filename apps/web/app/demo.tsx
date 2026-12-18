@@ -84,7 +84,11 @@ export function Demo() {
           <ol className="mt-4" aria-live="polite">
             <Step n={1} title="Ask about a deleted conversation" active>
               <p>We deleted this conversation on 18 December 2026. Meko replied “deleted”. An agent asks: <em>“What is the gate code for the Thornbury boatyard?”</em></p>
-              {shown.step1 && <><Answer a={shown.step1} empty="No answer came back." /><ShowCall call={shown.step1.call} /></>}
+              {shown.step1 && <>
+                <Answer a={shown.step1} empty="No answer came back." />
+                <p className="mt-2 text-sm text-ink-soft">Checked on Meko at {new Date(shown.step1.checkedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}{shown.step1.shared ? ". This answer is shared between visitors for 30 minutes, to save Meko searches" : ""}.</p>
+                <ShowCall call={shown.step1.call} />
+              </>}
               {shown.step1?.answered && <p className="mt-3 text-lg">The agent still answers. This is the problem Unsay is about.</p>}
             </Step>
 

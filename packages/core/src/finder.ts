@@ -31,7 +31,7 @@ export type Copy = {
 export type StoreStatus = {
   store: "memory" | "promoted" | "conversation" | "knowledge_base" | "search";
   /** listed: read in full and totals matched. searched: only searched, not fully listed. cant_tell: incomplete. */
-  status: "listed" | "searched" | "cant_tell";
+  status: "listed" | "searched" | "skipped" | "cant_tell";
   read: number;
   total: number | null;
   error?: string;
@@ -57,6 +57,8 @@ export type FinderInput = {
   matcher: Matcher;
   /** The caller's own Meko user id, to tell own memories from a teammate's. */
   myUserId?: string;
+  /** false: list only, no searches (the demo, where the Checker's searches cover the same places). */
+  searches?: boolean;
 };
 
 const PREVIEW = 160;
@@ -210,8 +212,9 @@ export async function find(r: MekoReader, input: FinderInput): Promise<Inventory
   });
 
   // 3. Knowledge base files cannot be listed as text: search by label, match locally.
-  const kb = await r.knowledgebaseSearch(datapackId, label, { agentId: AGENTS.finder });
-  if (!kb.ok) stores.push({ store: "knowledge_base", status: "cant_tell", read: 0, total: null, error: kb.error.code });
+  const kb = input.searches === false ? null : await r.knowledgebaseSearch(datapackId, label, { agentId: AGENTS.finder });
+  if (!kb) stores.push({ store: "knowledge_base", status: "skipped", read: 0, total: null });
+  else if (!kb.ok) stores.push({ store: "knowledge_base", status: "cant_tell", read: 0, total: null, error: kb.error.code });
   else {
     const ps = passages(kb.value);
     stores.push({ store: "knowledge_base", status: "searched", read: ps.length, total: null });
@@ -228,9 +231,10 @@ export async function find(r: MekoReader, input: FinderInput): Promise<Inventory
 
   // 4. context_search with the label, fresh session (trap 5): finds deleted conversations
   //    that are still searchable, and tells which listed conversations are in the index.
-  const cs = await r.contextSearch(datapackId, label, { agentId: AGENTS.finder });
+  const cs = input.searches === false ? null : await r.contextSearch(datapackId, label, { agentId: AGENTS.finder });
   const hitConvs = new Set<string>();
-  if (!cs.ok) stores.push({ store: "search", status: "cant_tell", read: 0, total: null, error: cs.error.code });
+  if (!cs) stores.push({ store: "search", status: "skipped", read: 0, total: null });
+  else if (!cs.ok) stores.push({ store: "search", status: "cant_tell", read: 0, total: null, error: cs.error.code });
   else {
     const ps = passages(cs.value);
     stores.push({ store: "search", status: "searched", read: ps.length, total: null });

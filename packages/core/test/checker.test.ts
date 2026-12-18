@@ -169,3 +169,40 @@ test("decide follows the table in 6.5", () => {
   assert.ok(questionsFor(LABEL).every((q) => q.includes(LABEL) && !has(q)));
   assert.equal(new Set(questionsFor(LABEL)).size, 3);
 });
+
+test("lean plan (demo): 6 searches with a promoted control, and the same results as the full plan", async () => {
+  const s = await setup();
+  const rows = val(await s.r.memoryPage(s.dp, 1)).rows;
+  val(await s.w.memoryPromote(s.dp, [rows.find((x) => x.data === KEEP[1])!.id], WRITER)); // promoted control
+  const searches = () => s.meter.searches;
+  const leanBefore = await check(s.r, s.input({ plan: "lean" }));
+  assert.equal(leanBefore.overall, "still_there");
+  await clean(s);
+  const n0 = searches();
+  const lean = await check(s.r, s.input({ plan: "lean" }));
+  assert.equal(searches() - n0, 6, "3 context_search + 1 memory_search + 2 knowledgebase_search");
+  const full = await check(s.r, s.input());
+  assert.deepEqual(lean.stores.map((x) => [x.store, x.result]), full.stores.map((x) => [x.store, x.result]));
+  assert.equal(lean.overall, "gone");
+  assert.ok(lean.stores.every((x) => x.control.found));
+});
+
+test("lean plan: a promoted copy is still found, and a failing memory store is Can't tell", async () => {
+  const s = await setup();
+  const rows = val(await s.r.memoryPage(s.dp, 1)).rows;
+  val(await s.w.memoryPromote(s.dp, [rows.find((x) => has(x.data))!.id, rows.find((x) => x.data === KEEP[0])!.id], WRITER));
+  assert.equal(result(await check(s.r, s.input({ plan: "lean" })), "promoted"), "still_there");
+  const t = await setup();
+  await clean(t);
+  t.fake.faults.silentStoreFailure.add("memory");
+  assert.equal(result(await check(t.r, t.input({ plan: "lean" })), "memory"), "cant_tell");
+});
+
+test("Finder with searches off makes no search calls and marks those stores skipped", async () => {
+  const s = await setup();
+  const n0 = s.meter.searches;
+  const inv = await find(s.r, { datapackId: s.dp, label: LABEL, matcher: s.m, myUserId: s.owner.userId, searches: false });
+  assert.equal(s.meter.searches - n0, 0);
+  assert.ok(inv.copies.some((c) => c.store === "memory") && inv.copies.some((c) => c.store === "conversation"));
+  assert.deepEqual(inv.stores.filter((x) => x.status === "skipped").map((x) => x.store), ["knowledge_base", "search"]);
+});

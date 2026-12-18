@@ -78,6 +78,16 @@ export type CheckInput = {
   myUserId?: string;
   /** Stores to check besides memory and conversation, e.g. where the Finder found copies. */
   alsoCheck?: StoreName[];
+  /**
+   * full (default): every question also through memory_search and knowledgebase_search.
+   * lean (the demo, to stay within 8 searches a run): the three questions go through
+   * context_search only, which covers memories, conversations and files; memory_search is
+   * used once, for the memory control, which also reports errors; promoted memories get one
+   * knowledgebase_search question plus their control. The control rule and full listings
+   * are unchanged, and the memory control also requires context_search's memory bucket to
+   * have answered.
+   */
+  plan?: "full" | "lean";
   helpers?: CheckerHelpers;
   /** For tests: the clock. */
   now?: () => number;
@@ -166,11 +176,14 @@ export async function check(r: MekoReader, input: CheckInput): Promise<CheckRepo
 
   // ---- 3. Questions. context_search covers every bucket; memory_search and
   //      knowledgebase_search confirm their buckets and report errors.
+  const lean = input.plan === "lean";
   const searchedConvs = new Set<string>();
+  let ctxMemoryAnswered = 0;
   for (const q of qs) {
     const cs = await r.contextSearch(dp, q, opt);
     if (!cs.ok) { for (const s of stores.values()) s.errors.push(`context_search: ${cs.error.code}`); continue; }
     for (const p of passages(cs.value)) {
+      if (p.source === "memory") ctxMemoryAnswered++;
       if (!m.test(p.text)) continue;
       const bucket: StoreName = p.source === "conversation" ? "conversation" : p.source === "memory" ? "memory" : "knowledge_base";
       const s = get(bucket);
@@ -180,8 +193,9 @@ export async function check(r: MekoReader, input: CheckInput): Promise<CheckRepo
     }
   }
   for (const s of stores.values()) s.questions = qs.length;
+  if (lean && stores.has("promoted")) get("promoted").questions = 1;
 
-  for (const q of qs) {
+  for (const q of lean ? [] : qs) {
     const ms = await r.memorySearch(dp, q, opt);
     const s = get("memory");
     if (!ms.ok) { s.errors.push(`memory_search: ${ms.error.code}`); s.listing.complete = false; continue; }
@@ -190,8 +204,9 @@ export async function check(r: MekoReader, input: CheckInput): Promise<CheckRepo
 
   const kbNeeded = stores.has("knowledge_base") || stores.has("promoted");
   let kbControl: { query: string; id: string } | null = null;
+  const kbQs = lean ? qs.slice(0, 1) : qs;
   if (kbNeeded) {
-    for (const q of qs) {
+    for (const q of kbQs) {
       const ks = await r.knowledgebaseSearch(dp, q, opt);
       if (!ks.ok) { for (const n of ["knowledge_base", "promoted"] as const) stores.get(n)?.errors.push(`knowledgebase_search: ${ks.error.code}`); continue; }
       for (const p of passages(ks.value)) {
@@ -218,7 +233,14 @@ export async function check(r: MekoReader, input: CheckInput): Promise<CheckRepo
     if (ctl) {
       const t = ctl.text;
       const res = await r.memorySearch(dp, words(t), opt);
-      const found = res.ok && passages(res.value).some((p) => p.id === ctl!.id || p.text === t);
+      let found = res.ok && passages(res.value).some((p) => p.id === ctl!.id || p.text === t);
+      if (!res.ok) s.errors.push(`memory_search: ${res.error.code}`);
+      if (res.ok) for (const p of passages(res.value)) if (m.test(p.text)) { s.found.bySearch++; s.where.push(`memory:${p.id ?? "search"}`); }
+      if (lean) {
+        // The questions only went through context_search: its memory bucket must have answered too.
+        found &&= ctxMemoryAnswered > 0;
+        kind += ", memory_search, and context_search's memory bucket answered";
+      }
       s.control = { kind, found };
       if (ctl.remove) await ctl.remove();
     } else s.control = { kind: "none: no memory to use as a control", found: false };

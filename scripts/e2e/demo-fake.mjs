@@ -22,6 +22,7 @@ for (let i = 0; i < 120 && r.body.step3?.state === "running"; i++) { await new P
 console.log("step 3:", r.body.step3.state, "| result:", r.body.step3.result, "| outcomes:", r.body.step3.places.map((p) => p.outcome).join(","));
 r = await call(`/api/demo/${id}/ask-again`, true);
 console.log("step 4 answered:", r.body.step4.answered);
+console.log("calls this run:", JSON.stringify(r.body.calls), "| pool refill in this run:", JSON.stringify(r.body.refillCalls ?? {}), "| step 1 shared:", r.body.step1.shared, "checked", r.body.step1.checkedAt);
 const other = await fetch(`${base}/api/demo/${id}/poll`);
 console.log("another visitor reading this run:", other.status);
 const cross = await fetch(`${base}/api/demo/start`, { method: "POST", headers: { origin: "https://evil.example" } });
