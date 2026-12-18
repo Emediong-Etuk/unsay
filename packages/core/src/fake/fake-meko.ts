@@ -34,7 +34,7 @@ type Store = "conversation" | "memory" | "knowledge_base";
 type Msg = { message_id: string; input: string; output: string; created_at: number; seed?: string };
 type Conv = {
   id: string; agent_id: string; user: string; title: string | null; created_at: number; visible_at: number;
-  messages: Map<string, Msg>; deleted_at?: number;
+  messages: Map<string, Msg>; deleted_at?: number; deleted_while_opted_out?: boolean;
 };
 type Mem = {
   id: string; data: string; agent_id: string | null; user: string; metadata: Record<string, unknown>;
@@ -57,8 +57,10 @@ export type FakeOptions = {
   minIndexChars?: number;
   /** A deleted conversation leaves conversation_list after this long (B6: >54 min, <~3 h). */
   listHideAfterDeleteMs?: number;
-  /** A deleted conversation's stored copy goes after this long. Default: never (B8 open). */
+  /** With search on, a deleted conversation's stored copy goes after this long. Default: never (not measured). */
   storedCopyRemovedAfterDeleteMs?: number;
+  /** With search off, a deleted conversation leaves the list and its stored copy goes after this long (B8: >30, <=60 min). */
+  optedOutRemovedAfterDeleteMs?: number;
   /** A deleted conversation leaves the search index after this long. Default: never (T4, B6). */
   indexRemovedAfterDeleteMs?: number;
   /** A save within this long of conversation_create answers not_found (finding 10). */
@@ -147,6 +149,7 @@ export class FakeMeko {
       minIndexChars: opts.minIndexChars ?? 40,
       listHideAfterDeleteMs: opts.listHideAfterDeleteMs ?? 2 * 3600_000,
       storedCopyRemovedAfterDeleteMs: opts.storedCopyRemovedAfterDeleteMs ?? Infinity,
+      optedOutRemovedAfterDeleteMs: opts.optedOutRemovedAfterDeleteMs ?? 45 * 60_000,
       indexRemovedAfterDeleteMs: opts.indexRemovedAfterDeleteMs ?? Infinity,
       createLagMs: opts.createLagMs ?? 0,
       datapackLimit: opts.datapackLimit ?? 10,
@@ -251,10 +254,14 @@ export class FakeMeko {
   }
 
   #listed(c: Conv): boolean {
-    return c.deleted_at === undefined || this.now - c.deleted_at < this.opts.listHideAfterDeleteMs;
+    if (c.deleted_at === undefined) return true;
+    const after = c.deleted_while_opted_out ? Math.min(this.opts.listHideAfterDeleteMs, this.opts.optedOutRemovedAfterDeleteMs) : this.opts.listHideAfterDeleteMs;
+    return this.now - c.deleted_at < after;
   }
   #stored(c: Conv): boolean {
-    return c.deleted_at === undefined || this.now - c.deleted_at < this.opts.storedCopyRemovedAfterDeleteMs;
+    if (c.deleted_at === undefined) return true;
+    const after = c.deleted_while_opted_out ? this.opts.optedOutRemovedAfterDeleteMs : this.opts.storedCopyRemovedAfterDeleteMs;
+    return this.now - c.deleted_at < after;
   }
   #indexed(dp: DP, e: IndexEntry): boolean {
     const c = dp.conversations.get(e.conversation_id);
@@ -423,7 +430,7 @@ export class FakeMeko {
         if (!c) return err("not_found");
         if ((s("agent_id") ?? "meko_agent") !== c.agent_id) return err("agent_id_mismatch");
         if (!this.faults.deletedWithoutDeleting) {
-          const apply = () => { c.deleted_at = this.now; };
+          const apply = () => { c.deleted_at = this.now; c.deleted_while_opted_out = dp.optOut; };
           if (this.faults.deleteDelayMs > 0) this.#at(this.now + this.faults.deleteDelayMs, apply);
           else apply();
         }

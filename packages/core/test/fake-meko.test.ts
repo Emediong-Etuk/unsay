@@ -348,3 +348,18 @@ test("the default datapack cannot be deleted", async () => {
   const del = (id: string) => a.transport.callTool("datapack_delete", { datapack_id: id }) as Promise<{ error?: string }>;
   assert.equal((await del(a.defaultDatapack)).error, "DEFAULT_DATAPACK");
 });
+
+test("finding 15 (B8): with search off, a deleted conversation is still listed and readable at 30 min, gone from both at 60", async () => {
+  const { world: w, datapack: mk, plant: put, val: ok, has: hit } = await import("./helpers.ts");
+  const { r, w: wr, fake } = w();
+  const dp = await mk(wr, "b8", true);
+  const f = await put(wr, dp, "b8");
+  ok(await wr.conversationDelete(dp, f.conv, WRITER));
+  fake.advance(30 * 60_000);
+  assert.ok(ok(await r.conversationList(dp)).conversations.some((c) => c.id === f.conv));
+  assert.ok(hit(ok(await r.conversationGet(dp, f.conv, WRITER))));
+  fake.advance(30 * 60_000);
+  assert.ok(!ok(await r.conversationList(dp)).conversations.some((c) => c.id === f.conv));
+  const got = await r.conversationGet(dp, f.conv, WRITER);
+  assert.equal(got.ok ? "ok" : got.error.code, "not_found");
+});
