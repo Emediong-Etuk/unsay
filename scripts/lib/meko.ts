@@ -57,24 +57,45 @@ export class Meko {
   usage: Usage;
   guardWords: string[] = [];
 
-  constructor(client: Client, usage: Usage) {
+  keyVar: string;
+
+  constructor(client: Client, usage: Usage, keyVar: string) {
     this.client = client;
     this.usage = usage;
+    this.keyVar = keyVar;
   }
 
-  static async connect(usage: Usage, keyVar = "MEKO_API_KEY"): Promise<Meko> {
+  static async open(keyVar: string): Promise<Client> {
     const key = process.env[keyVar];
     const headers: Record<string, string> = { "User-Agent": "unsay-phase0b/0.1" };
     if (key) headers["Authorization"] = `Bearer ${key}`;
     else if (process.env.CLAUDE_CODE_REMOTE !== "true") {
       throw new Error(`${keyVar} is not set. Add it to .env and run again.`);
     }
-    const transport = new StreamableHTTPClientTransport(new URL(MCP_URL), {
-      requestInit: { headers },
-    });
-    const client = new Client({ name: "unsay-phase0b", version: "0.1.0" });
-    await client.connect(transport);
-    return new Meko(client, usage);
+    for (let attempt = 1; ; attempt++) {
+      const transport = new StreamableHTTPClientTransport(new URL(MCP_URL), {
+        requestInit: { headers },
+      });
+      const client = new Client({ name: "unsay-phase0b", version: "0.1.0" });
+      try {
+        await client.connect(transport);
+        return client;
+      } catch (e: any) {
+        if (attempt >= 10 || !String(e?.message).includes("fetch failed")) throw e;
+        console.error(`network error while connecting (${e?.cause?.code ?? e?.message}), retry ${attempt}`);
+        await sleep(Math.min(30000, 5000 * attempt));
+      }
+    }
+  }
+
+  static async connect(usage: Usage, keyVar = "MEKO_API_KEY"): Promise<Meko> {
+    return new Meko(await Meko.open(keyVar), usage, keyVar);
+  }
+
+  // Drop the current connection at once and open a new one.
+  async reconnect(): Promise<void> {
+    await this.client.close().catch(() => {});
+    this.client = await Meko.open(this.keyVar);
   }
 
   // Raw call. Returns parsed JSON when the tool returns JSON text, else the text.

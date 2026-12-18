@@ -90,7 +90,48 @@
         }
       ],
       "deleted": true,
-      "seconds_total": 64
+      "seconds_total": 64,
+      "repair": {
+        "before_read": {
+          "clean": false,
+          "error": null,
+          "message_count": 1,
+          "has_value": true
+        },
+        "memory_ids_before_clean": [
+          "e7369160-6870-469b-bf74-4498f94788e4"
+        ],
+        "cleaned_at": "2026-12-18T14:57:58.715Z",
+        "clean": {
+          "ok": true,
+          "tries": 1,
+          "first_try_clean": true,
+          "detail": [
+            {
+              "try": 1,
+              "at": "2026-12-18T14:57:59.305Z",
+              "reply": {
+                "status": "accepted",
+                "message_id": "242c99767202511f752d954b90464867",
+                "conversation_id": "c10ad92fbc0e90c7cda2debee5105745"
+              },
+              "read_back": {
+                "clean": true,
+                "error": null,
+                "message_count": 1,
+                "has_value": false
+              }
+            }
+          ]
+        },
+        "cleaned": true,
+        "deletion": {
+          "with_value": 0,
+          "created_by_cleaning": [],
+          "results": []
+        },
+        "deleted": true
+      }
     },
     "3": {
       "n": 3,
@@ -213,7 +254,48 @@
         }
       ],
       "deleted": true,
-      "seconds_total": 64
+      "seconds_total": 64,
+      "repair": {
+        "before_read": {
+          "clean": false,
+          "error": null,
+          "message_count": 1,
+          "has_value": true
+        },
+        "memory_ids_before_clean": [
+          "e7369160-6870-469b-bf74-4498f94788e4"
+        ],
+        "cleaned_at": "2026-12-18T14:59:02.484Z",
+        "clean": {
+          "ok": true,
+          "tries": 1,
+          "first_try_clean": true,
+          "detail": [
+            {
+              "try": 1,
+              "at": "2026-12-18T14:59:03.392Z",
+              "reply": {
+                "status": "accepted",
+                "message_id": "a00d68167ef36d0635d9f0c90b735d29",
+                "conversation_id": "ff6194c5fd9c1de402811af650f6d325"
+              },
+              "read_back": {
+                "clean": true,
+                "error": null,
+                "message_count": 1,
+                "has_value": false
+              }
+            }
+          ]
+        },
+        "cleaned": true,
+        "deletion": {
+          "with_value": 0,
+          "created_by_cleaning": [],
+          "results": []
+        },
+        "deleted": true
+      }
     },
     "6": {
       "n": 6,

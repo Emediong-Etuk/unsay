@@ -659,5 +659,77 @@
     "at": "2026-12-18T14:02:23.173Z",
     "event": "waiting_before_check",
     "seconds": 60
+  },
+  {
+    "at": "2026-12-18T14:57:58.288Z",
+    "event": "repair_before",
+    "n": 2,
+    "read_back": {
+      "clean": false,
+      "error": null,
+      "message_count": 1,
+      "has_value": true
+    }
+  },
+  {
+    "at": "2026-12-18T14:57:59.305Z",
+    "event": "clean_try",
+    "n": 2,
+    "try": 1,
+    "reply": {
+      "status": "accepted",
+      "message_id": "242c99767202511f752d954b90464867",
+      "conversation_id": "c10ad92fbc0e90c7cda2debee5105745"
+    },
+    "read_back": {
+      "clean": true,
+      "error": null,
+      "message_count": 1,
+      "has_value": false
+    }
+  },
+  {
+    "at": "2026-12-18T14:59:00.261Z",
+    "event": "memories_deleted",
+    "n": 2,
+    "with_value": 0,
+    "created_by_cleaning": 0,
+    "results": []
+  },
+  {
+    "at": "2026-12-18T14:59:01.572Z",
+    "event": "repair_before",
+    "n": 5,
+    "read_back": {
+      "clean": false,
+      "error": null,
+      "message_count": 1,
+      "has_value": true
+    }
+  },
+  {
+    "at": "2026-12-18T14:59:03.392Z",
+    "event": "clean_try",
+    "n": 5,
+    "try": 1,
+    "reply": {
+      "status": "accepted",
+      "message_id": "a00d68167ef36d0635d9f0c90b735d29",
+      "conversation_id": "ff6194c5fd9c1de402811af650f6d325"
+    },
+    "read_back": {
+      "clean": true,
+      "error": null,
+      "message_count": 1,
+      "has_value": false
+    }
+  },
+  {
+    "at": "2026-12-18T15:00:05.303Z",
+    "event": "memories_deleted",
+    "n": 5,
+    "with_value": 0,
+    "created_by_cleaning": 0,
+    "results": []
   }
 ]

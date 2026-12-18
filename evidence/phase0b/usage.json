@@ -4,11 +4,11 @@
     "datapack_create": 1,
     "datapack_update": 1,
     "conversation_create": 11,
-    "conversation_add_message": 23,
-    "memory_get_all": 40,
+    "conversation_add_message": 25,
+    "memory_get_all": 44,
     "memory_delete_by_id": 10,
     "conversation_list": 5,
-    "conversation_get": 20,
+    "conversation_get": 26,
     "context_search": 17,
     "memory_search": 17
   },
@@ -742,6 +742,66 @@
       "at": "2026-12-18T14:04:19.994Z",
       "tool": "conversation_get",
       "label": "probe conversation_get"
+    },
+    {
+      "at": "2026-12-18T14:54:48.139Z",
+      "tool": "conversation_get",
+      "label": "probe conversation_get"
+    },
+    {
+      "at": "2026-12-18T14:54:51.589Z",
+      "tool": "conversation_get",
+      "label": "probe conversation_get"
+    },
+    {
+      "at": "2026-12-18T14:57:58.285Z",
+      "tool": "conversation_get",
+      "label": "fact 2 read back"
+    },
+    {
+      "at": "2026-12-18T14:57:58.713Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T14:57:59.303Z",
+      "tool": "conversation_add_message",
+      "label": "fact 2 clean try 1"
+    },
+    {
+      "at": "2026-12-18T14:58:06.966Z",
+      "tool": "conversation_get",
+      "label": "fact 2 read back"
+    },
+    {
+      "at": "2026-12-18T14:59:00.259Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T14:59:01.409Z",
+      "tool": "conversation_get",
+      "label": "fact 5 read back"
+    },
+    {
+      "at": "2026-12-18T14:59:02.405Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-18T14:59:03.390Z",
+      "tool": "conversation_add_message",
+      "label": "fact 5 clean try 1"
+    },
+    {
+      "at": "2026-12-18T14:59:10.966Z",
+      "tool": "conversation_get",
+      "label": "fact 5 read back"
+    },
+    {
+      "at": "2026-12-18T15:00:05.301Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
     }
   ]
 }

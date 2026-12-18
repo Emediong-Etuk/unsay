@@ -71,6 +71,7 @@ Labels: **[tested]** measured by us on Meko Cloud on 18 December 2026, see `evid
 7. **Looking for it writes it back.** Every `context_search` query is stored in the search log for 30 days [docs]. Searching for a leaked key saves the key again.
 8. **Switching search off later does not help.** The setting affects future messages only [docs]. It must be on before the first message is saved.
 9. **It can come back.** Client capture hooks can send an open session again [docs] [check].
+10. **"Accepted" does not prove a save happened, so always read it back.** `conversation_add_message` answers `accepted` and writes in the background. After every cleaning save, read the conversation with `conversation_get` (passing the writer's `agent_id`) and repeat the save until the cleaned text shows, at most 5 times, waiting longer each time. If it is still not clean, the result is **Hidden, not erased**, never Gone. Also: a resumed job must never repeat a step that writes the original text. [precaution: in B1 the only lost cleanings were caused by our own resume bug, see `docs/MEKO_FINDINGS.md`]
 
 **What does work [tested]:** in a datapack where conversation search was switched off first, we cleaned the message and deleted its memory, and no search, memory or stored conversation contained the value any more (1 of 1). Deleting a datapack ended access at once: search and read both returned `datapack_access_denied` (1 of 1).
 
@@ -137,7 +138,7 @@ I ran these through the Meko connector in Claude. The files are in `evidence/pha
 
 Use made-up facts only, in new datapacks whose names start with `unsay-phase0b`. Write `scripts/phase0b.ts`.
 
-**Spending limit:** stop and tell me at 80 `context_search` calls or 60 turns. Count every call by tool name in `evidence/phase0b/usage.json`.
+**Spending limit:** stop and tell me at 80 `context_search` calls or 100 turns. Count every call by tool name in `evidence/phase0b/usage.json`.
 
 | Test | What to do | Pass |
 |---|---|---|
