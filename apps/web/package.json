@@ -1,0 +1,26 @@
+{
+  "name": "@unsay/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "typecheck": "tsc -p . --noEmit"
+  },
+  "dependencies": {
+    "@unsay/core": "*",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "motion": "15.0.3",
+    "driver.js": "1.14.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "tailwindcss": "4.3.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19"
+  }
+}

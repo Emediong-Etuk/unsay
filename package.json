@@ -3,12 +3,14 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "scripts": {
     "phase0b": "node scripts/phase0b.ts",
-    "typecheck": "tsc -p packages/core",
-    "test": "node --test \"packages/core/test/**/*.test.ts\""
+    "typecheck": "tsc -p packages/core && tsc -p apps/web --noEmit",
+    "test": "node --test \"packages/core/test/**/*.test.ts\"",
+    "web": "npm run dev -w @unsay/web"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3"

@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f6f1e7;
+  --color-paper-deep: #ece4d4;
+  --color-ink: #1b1a17;
+  --color-ink-soft: #57534e;
+  --color-rule: #d6ccb8;
+  --color-there: #b42318;      /* the one accent: only for "still there" */
+  --color-gone: #3f5f4a;       /* quiet, never the only signal */
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-text), system-ui, sans-serif;
+}
+
+html { background: var(--color-paper); color: var(--color-ink); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; border-radius: 2px; }
+::selection { background: var(--color-ink); color: var(--color-paper); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
