@@ -6,15 +6,22 @@ Two rules hold all the way through:
 
 - **No value is ever written here, or typed where others can see it.** Each value has a source: a
   file in the repo folder and a key name. `npm run copy-secret` puts it on the clipboard without
-  showing it:
+  showing it.
+
+  **Before the first copy, turn off Windows clipboard history:** open Settings, then System, then
+  Clipboard, and switch **Clipboard history** off. With it on, Windows keeps every copied value in
+  a list (Windows key + V) after the clipboard itself is cleared. If it was on, click **Clear**
+  on that page when you have finished.
 
   ```
   npm run copy-secret -- .env.live DATABASE_URL     one key's value from an env file
   npm run copy-secret -- .keys/unsay-signing.pem    a whole file, line breaks kept
   ```
 
-  It prints only how many characters it copied. Paste with Ctrl+V, then copy something else to
-  clear the clipboard. It works in CMD, PowerShell and bash.
+  It prints only how many characters it copied. Paste with Ctrl+V, then go back to the window
+  where it runs and press Enter: it clears the clipboard and prints "Clipboard cleared." If you
+  don't press Enter, it clears the clipboard after 60 seconds anyway. It works in CMD, PowerShell
+  and bash.
 - **Nothing that spends the account's allowance goes on here.** The live demo stays off, and the
   re-checks stay off. The order for switching things on is at the end, and every step in it
   waits for your OK.
@@ -115,8 +122,8 @@ Open these in a browser. Nothing here makes a Meko call.
 
 Known costs of the free plan (`docs/HOSTING.md`):
 - it sleeps after 15 quiet minutes;
-- its disk is wiped on every restart: everything that matters is in the database, but the Meko
-  sign-in client registers itself again after a restart (one Meko call, not a search);
+- its disk is wiped on every restart, but everything that matters is in the database, the Meko
+  sign-in registration included: a restart reuses it, and registers nothing new;
 - 750 free hours a month per workspace.
 
 ## Part 2. GitHub: what `recheck.yml` needs

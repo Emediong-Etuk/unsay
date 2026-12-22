@@ -1,7 +1,11 @@
 // Meko sign-in: OAuth authorization code with PKCE (S256) and dynamic client registration
-// (B7). The client is registered once per site address and kept in .keys/.
+// (B7). The client is registered once per site address and kept in the store.
 import { createHash, randomBytes } from "node:crypto";
-import { readJson, writeJson } from "./keys.ts";
+import { readJson } from "./keys.ts";
+import { store } from "./store/index.ts";
+import type { AppStore } from "./store/types.ts";
+
+const CLIENT_KEY = "oauth-client";
 
 export const ISSUER = "https://mcp.mekodata.ai";
 export const AUTHORIZE = `${ISSUER}/authorize`;
@@ -17,11 +21,31 @@ type Client = { client_id: string; client_secret: string; redirect_uri: string }
 export const siteOrigin = () => process.env.UNSAY_ORIGIN ?? "http://localhost:3000";
 export const redirectUri = () => `${siteOrigin()}/api/auth/callback`;
 
-export async function ensureClient(): Promise<Client> {
-  const file = "oauth-client.json";
-  const saved = readJson<Client>(file);
+type Deps = { store: () => Promise<Pick<AppStore, "getValue" | "putValue">>; fetch: typeof fetch; legacy: () => Client | null };
+const defaults: Deps = { store, fetch: (...a) => fetch(...a), legacy: () => readJson<Client>("oauth-client.json") };
+let pending: Promise<Client> | null = null;
+
+/**
+ * The sign-in client, registered once per site address and kept in the store (Postgres in
+ * production), so a restart, or a free host waking up with a wiped disk, reuses it. One
+ * registration at a time: visitors who arrive together wait for the same one.
+ */
+export function ensureClient(deps: Deps = defaults): Promise<Client> {
+  pending ??= registerOnce(deps).finally(() => { pending = null; });
+  return pending;
+}
+
+/** Forgets the in-process copy, as a restart does: for tests. */
+export const forgetClientCache = () => { pending = null; };
+
+async function registerOnce(deps: Deps): Promise<Client> {
+  const st = await deps.store();
+  const saved = await st.getValue<Client | null>(CLIENT_KEY, null);
   if (saved && saved.redirect_uri === redirectUri()) return saved;
-  const res = await fetch(REGISTER, {
+  // A client from before the store held it (.keys/oauth-client.json) is moved over, not registered again.
+  const old = deps.legacy();
+  if (old && old.redirect_uri === redirectUri()) { await st.putValue(CLIENT_KEY, old); return old; }
+  const res = await deps.fetch(REGISTER, {
     method: "POST",
     headers: { "content-type": "application/json", ...UA },
     body: JSON.stringify({
@@ -33,7 +57,7 @@ export async function ensureClient(): Promise<Client> {
   const body = (await res.json()) as { client_id: string; client_secret?: string };
   if (!body.client_secret) throw new Error("Meko registered the sign-in without a client secret, which its token endpoint requires.");
   const client = { client_id: body.client_id, client_secret: body.client_secret, redirect_uri: redirectUri() };
-  writeJson(file, client);
+  await st.putValue(CLIENT_KEY, client);
   return client;
 }
 

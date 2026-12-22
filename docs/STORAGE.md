@@ -9,6 +9,7 @@ Everything the site keeps between requests goes through one interface, `AppStore
 | Job page: counts, masked previews, events | `job-pages/<id>.json` | `unsay_jobs.page`, `session_hash` |
 | Signed receipts | `receipts/<id>.json` | `unsay_receipts` |
 | The one tally of the hackathon account's Meko calls | `demo-usage.json` | `unsay_demo_tally`, plus totals in `unsay_demo_budget` |
+| The Meko sign-in registration (client id and secret), one per site address | `oauth-client.json` | `unsay_values`, key `oauth-client` |
 | Every addition to it, with its time and source | `usage-log.jsonl` | `unsay_usage_log` |
 | The portal reading (allowance left, and when it was read) | `allowance.json`, `allowance-readings.jsonl` | `unsay_demo_budget.allow_*`, `unsay_allowance_readings` |
 | Demo reservations | `demo-reservations.json` | `unsay_demo_reservations`, plus totals in `unsay_demo_budget` |

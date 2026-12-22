@@ -13,6 +13,7 @@ import { FileStore } from "../lib/store/files.ts";
 import { PgStore, TABLES } from "../lib/store/postgres.ts";
 import type { AppStore } from "../lib/store/types.ts";
 import { FLOOR, RUN_COST } from "../lib/demo-budget.ts";
+import { ensureClient, forgetClientCache } from "../lib/oauth.ts";
 
 const WORDS = "4471-KX";
 /** Room for exactly 3 runs above the floor. */
@@ -134,6 +135,38 @@ function shared(name: string, open: () => Promise<{ make: () => Promise<AppStore
         assert.deepEqual(r.used, { searches: 0, kbSearches: 0, turns: 0 }, "the 9 searches are in the new reading already");
         assert.equal((await s.allowance())?.searches, 480);
         await s.close();
+      } finally { await done(); }
+    });
+
+    test("Meko sign-in: a second start reuses the first registration, and visitors arriving together share one", async () => {
+      const { make, done } = await open();
+      let registrations = 0;
+      const fakeFetch = (async () => {
+        registrations++;
+        await new Promise((r) => setTimeout(r, 20));
+        return new Response(JSON.stringify({ client_id: `client-${registrations}`, client_secret: "s3cret" }), { status: 201 });
+      }) as typeof fetch;
+      try {
+        const s1 = await make();
+        const deps = (st: AppStore) => ({ store: async () => st, fetch: fakeFetch, legacy: () => null });
+        const first = await Promise.all(Array.from({ length: 5 }, () => ensureClient(deps(s1))));
+        assert.equal(registrations, 1, "five visitors at once: one registration");
+        assert.ok(first.every((c) => c.client_id === "client-1"));
+        await s1.close();
+        forgetClientCache(); // a restart: nothing kept in memory
+        const s2 = await make();
+        const again = await ensureClient(deps(s2));
+        assert.equal(registrations, 1, "the restarted site registered nothing");
+        assert.equal(again.client_id, "client-1");
+        // A new site address does need its own registration.
+        forgetClientCache();
+        const before = process.env.UNSAY_ORIGIN;
+        process.env.UNSAY_ORIGIN = "https://elsewhere.example";
+        try { assert.equal((await ensureClient(deps(s2))).client_id, "client-2"); } finally {
+          if (before === undefined) delete process.env.UNSAY_ORIGIN; else process.env.UNSAY_ORIGIN = before;
+        }
+        await s2.close();
+        forgetClientCache();
       } finally { await done(); }
     });
 
