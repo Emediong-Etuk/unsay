@@ -1,0 +1,14 @@
+{
+  "at": "2026-12-22T15:01:13.110Z",
+  "visitors": 25,
+  "wall_seconds": 2.802,
+  "finished": 25,
+  "errors": [],
+  "results": {
+    "gone": 25
+  },
+  "receipts": 25,
+  "distinct_run_ids": 25,
+  "cross_reads_refused": "25 of 25",
+  "slowest_seconds": 2.786
+}

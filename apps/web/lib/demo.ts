@@ -23,9 +23,8 @@ import { FAKE, fakeWorld } from "./fake-world.ts";
 import { REPO_ROOT } from "./keys.ts";
 import { saveReceipt } from "./receipts.ts";
 
-export const FLOOR = { searches: 30, turns: 10 };
-/** Upper bound per full run: step 1 (1, unless shared), steps 2 and 4 (2), Checker lean plan (6). Turns: clean, setting probe, one pool refill. */
-export const RUN_COST = { searches: 9, kbSearches: 2, turns: 3 };
+import { FLOOR, RUN_COST, budgetAllows, inFlightCount } from "./demo-budget.ts";
+export { FLOOR, RUN_COST };
 const STEP3_SEARCHES = 6;
 export const STEP1_SHARE_MS = 30 * 60_000;
 
@@ -73,7 +72,7 @@ export function status(): DemoStatus {
   if (process.env.UNSAY_DEMO_LIVE !== "1") return { live: false, reason: "The live demo is switched off.", fake: false };
   const l = left();
   if (!l) return { live: false, reason: "The account's remaining allowance is not set.", fake: false };
-  if (l.searches - RUN_COST.searches < FLOOR.searches || l.kbSearches - RUN_COST.kbSearches < FLOOR.searches || l.turns - RUN_COST.turns < FLOOR.turns) {
+  if (!budgetAllows(l, inFlightCount(runs.values(), pending.size))) {
     return { live: false, reason: "The live demo's allowance is used up.", fake: false };
   }
   return { live: true, reason: "Live, on Meko.", fake: false };
@@ -171,6 +170,9 @@ export type DemoRun = {
 
 const gr = globalThis as unknown as { __unsayRuns?: Map<string, DemoRun> };
 const runs: Map<string, DemoRun> = (gr.__unsayRuns ??= new Map<string, DemoRun>());
+const gp = globalThis as unknown as { __unsayPending?: Set<string> };
+/** Runs that passed the budget check and are still starting. */
+const pending: Set<string> = (gp.__unsayPending ??= new Set<string>());
 
 export function getRun(id: string, visitor: string): DemoRun | null {
   const r = runs.get(id);
@@ -203,6 +205,13 @@ const answerOf = (reply: unknown, subject: string, value?: string) => {
 export async function startRun(visitor: string): Promise<DemoRun> {
   const st = status();
   if (!st.live) throw new Error(st.reason);
+  // Reserve this run's cost before the first await, so runs starting together are all counted.
+  const token = randomBytes(8).toString("hex");
+  pending.add(token);
+  try { return await startReserved(visitor); } finally { pending.delete(token); }
+}
+
+async function startReserved(visitor: string): Promise<DemoRun> {
   let p = getPool();
   let fact = p.find((f) => f.state === "ready");
   let refilled: Record<string, number> | null = null;

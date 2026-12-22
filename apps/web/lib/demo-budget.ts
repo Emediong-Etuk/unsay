@@ -1,0 +1,26 @@
+// The demo's spending rule, kept pure so it can be tested without a server.
+// A run reserves its full cost when it starts, so visitors who start at the same moment
+// cannot together go below the floor (the judges' reserve).
+
+export const FLOOR = { searches: 30, turns: 10 };
+/** Upper bound per full run: step 1 (1, unless shared), steps 2 and 4 (2), Checker lean plan (6). Turns: clean, setting probe, one pool refill. */
+export const RUN_COST = { searches: 9, kbSearches: 2, turns: 3 };
+/** A run that has not finished within this time no longer holds a reservation. */
+export const RESERVATION_MS = 30 * 60_000;
+
+export type Left = { searches: number; kbSearches: number; turns: number };
+
+/** True if one more run fits above the floor while `inFlight` runs still hold their full cost. */
+export function budgetAllows(l: Left, inFlight: number): boolean {
+  const n = inFlight + 1;
+  return l.searches - n * RUN_COST.searches >= FLOOR.searches
+    && l.kbSearches - n * RUN_COST.kbSearches >= FLOOR.searches
+    && l.turns - n * RUN_COST.turns >= FLOOR.turns;
+}
+
+/** Runs still holding a reservation: not finished (no step 4) and younger than RESERVATION_MS. */
+export function inFlightCount(runs: Iterable<{ createdAt: string; step4?: unknown }>, pending: number, now = Date.now()): number {
+  let n = pending;
+  for (const r of runs) if (!r.step4 && now - Date.parse(r.createdAt) < RESERVATION_MS) n++;
+  return n;
+}
