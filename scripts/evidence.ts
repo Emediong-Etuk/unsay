@@ -47,6 +47,28 @@ claim("B8 timings", "under 1 minute, by 15 minutes twice, between 30 and 60 minu
 const rs = j("evidence/phase0b/restore_result.json");
 claim("move exact", `${rs.a_exact} of ${rs.a_total} copies matched the original text exactly`);
 
+// Tests: the newest "All tests" row of the test report, and the load files.
+const report = readFileSync("evidence/TEST_REPORT.md", "utf8");
+const tot = /\| \*\*All tests\*\* \| \*\*(\d+) passed, 0 failed, 0 skipped\*\* \((\d+) Node, (\d+) browser: 16 each/.exec(report);
+if (!tot || Number(tot[1]) !== Number(tot[2]) + Number(tot[3]) || Number(tot[3]) !== 48) throw new Error("TEST_REPORT: the All tests row does not add up");
+claim("Node tests", `${tot[2]} Node tests passed`);
+claim("browser tests", "16 of 16 browser tests in each of Chrome, Firefox and WebKit; 0 failed");
+const lf = j("evidence/load/load-fake.json");
+if (lf.results.gone !== lf.visitors || lf.cross_reads_refused !== `${lf.visitors} of ${lf.visitors}`) throw new Error("load: not every visitor was Gone and isolated");
+for (const n of ["load-fake-budget", "load-pg-budget"]) {
+  const b = j(`evidence/load/${n}.json`);
+  if (b.finished !== 3 || b.visitors - b.finished !== 22) throw new Error(`${n}: not 3 started and 22 refused`);
+}
+const pgb = j("evidence/load/load-pg-budget.json");
+if (pgb.floor_held !== true || pgb.reservations_still_open !== 0) throw new Error("load-pg-budget: the floor did not hold");
+claim("load", `${lf.visitors} visitors at once`);
+claim("load budgeted", `3 started, 22 refused, and the judges' floor held, on files and on Postgres`);
+
+const slides = readFileSync("docs/SLIDES.md", "utf8").replace(/\s+/g, " ");
+const slideClaim = `${tot[1]} tests passed, 0 failed (${tot[2]} Node`;
+console.log(`${slides.includes(slideClaim) ? "ok  " : "FAIL"} SLIDES tests: "${slideClaim}"`);
+if (!slides.includes(slideClaim)) { console.error("SLIDES.md's test number differs from the test report."); process.exit(1); }
+
 let bad = 0;
 for (const c of claims) {
   const ok = readme.includes(c.text);

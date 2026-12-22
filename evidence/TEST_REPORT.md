@@ -22,7 +22,11 @@ Times are UTC. Commits are on `master` at https://github.com/Emediong-Etuk/unsay
 | Postgres store (Neon, `test` branch) | **4 of 4 passed**: restart, 25 reservations at once over two servers, nothing stored holds the words, every table made | 22 Dec 2026, run 10 | `npm test` (reads `DATABASE_URL_TEST` from `.env`) | Run 10 below |
 | Load with a budget, 25 at once, on Postgres | **3 of 25 started, 22 refused, floor held**; 0 reservations left open, 3 receipts in the database. A restarted server on the same database still refused new runs | 22 Dec 2026, run 10 | `node scripts/e2e/load-fake.mjs 25 <base> load-pg-budget` | `evidence/load/load-pg-budget.json` |
 | Browser suite and leak test on Postgres (Chrome) | **16 of 16 passed**; the leak test scanned every table in the database, and the words were in none | 22 Dec 2026, run 10 | `npx playwright test --project=chrome --workers=1` with `UNSAY_E2E_DATABASE_URL` | Run 10 below |
-| **All tests** | **175 passed, 0 failed, 0 skipped** (127 Node, 48 browser: 16 each in Chrome, Firefox and WebKit); the load runs and the Chrome rerun on Postgres are not counted again | 22 Dec 2026, run 10 | | |
+| Node, all, with Postgres (fake Meko; Neon `test` branch) | **140 passed, 0 failed, 0 skipped**; the Postgres store tests: 9 of 9 | 22 Dec 2026, run 11, `ca6b69c` | `npm test` | Run 11 below |
+| Browsers again: Chrome, Firefox, WebKit (fake Meko) | **16 of 16 in each, 48 passed, 0 failed**, one at a time, 1 worker, a fresh server for each | 22 Dec 2026, run 11, `ca6b69c` | `npx playwright test --project=<browser> --workers=1` | Run 11 below |
+| Load again: 25 at once; with a budget on files; with a budget on Postgres | **25 of 25 Gone** (2.2 s); with room for 3: **3 started, 22 refused** on files and on Postgres, floor held | 22 Dec 2026, run 11, `ca6b69c` | `node scripts/e2e/load-fake.mjs 25 <base> <name>` | `evidence/load/load-fake.json`, `load-fake-budget.json`, `load-pg-budget.json` |
+| **All tests** | **188 passed, 0 failed, 0 skipped** (140 Node, 48 browser: 16 each in Chrome, Firefox and WebKit); the load runs are not counted again | 22 Dec 2026, run 11, `ca6b69c` | | |
+| *Earlier total* | *175 passed, 0 failed, 0 skipped (127 Node, 48 browser)* | *22 Dec 2026, run 10* | | |
 | *Earlier total* | *170 passed, 0 failed, 1 skipped (122 Node, 48 browser)* | *22 Dec 2026, run 9, `1a85ef0`* | | |
 | *Earlier total* | *134 passed, 0 failed (118 Node, 16 Playwright in Chrome)* | *22 Dec 2026, run 8* | | |
 
@@ -285,4 +289,38 @@ stopped and the tests run again on the new build: all passed.
      server log.
 - **Note:** pg warns that the addresses' `sslmode=require` is treated as `verify-full` today, but will
   mean less in pg 9 (`docs/STORAGE.md`).
+
+## Run 11: after one count, set-allowance and the sign-in registration in the store
+
+- **Date:** 22 December 2026
+- **Commit:** `ca6b69c` (built once, then each run against that build). No live Meko call.
+- **What changed since run 10:** one tally for the hackathon account with a usage log, `npm run
+  set-allowance`, `npm run live`, the signing key read from a Secret File, the Meko sign-in
+  registration kept in the store, `copy-secret`.
+- **Commands and results:**
+  1. `npm test`: **140 passed, 0 failed, 0 skipped.** The Postgres store tests on the `test` branch:
+     9 of 9. New since run 10:
+     - the tally counts only calls at or after the portal reading;
+     - the reading survives a restart and wins over a larger env fallback, and with neither nothing
+       is reserved;
+     - a new reading replaces the last;
+     - 20 calls arriving while set-allowance runs are each counted exactly once;
+     - a second start reuses the first sign-in registration, five visitors at once share one, and a
+       new site address gets its own;
+     - a command-line run's calls are counted once;
+     - a receipt is signed with the key from `UNSAY_SIGNING_KEY_FILE`.
+  2. Browsers, one at a time, 1 worker, a fresh fake-mode server for each: **Chrome 16 of 16,
+     Firefox 16 of 16, WebKit 16 of 16.**
+  3. Load, 25 visitors at once, each on a fresh server and data folder:
+     - files, no budget: **25 of 25 Gone with a receipt**, 25 of 25 cross-reads refused, 2.2 s
+       (`evidence/load/load-fake.json`);
+     - files, room for exactly 3 runs (`UNSAY_ACCOUNT_SEARCHES_LEFT=57`, `_KB_SEARCHES_LEFT=36`,
+       `_TURNS_LEFT=22`): **3 started, 22 refused** (`evidence/load/load-fake-budget.json`);
+     - Postgres on the `test` branch, its tables dropped first, the same room: **3 started, 22
+       refused.** Read back from the database: 19 searches and 9 turns used, 38 and 13 left, so the
+       floor held; 0 reservations open, 3 receipts (`evidence/load/load-pg-budget.json`).
+  4. `npm run live` in CMD with the live demo off, on the production database (no Meko call):
+     `/api/demo/status` said "The live demo is switched off.", the recorded receipt loaded (Gone,
+     key `affeae69d896a2a9`), and a demo start was refused (503). `npm run live -- --demo-on` refused
+     to start, because no portal reading is stored yet.
 
