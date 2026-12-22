@@ -1,8 +1,10 @@
 // The site's store. File-store tests always run. Postgres tests run only when
-// DATABASE_URL_TEST is set (a database you can write to; each run makes its own schema and drops it).
+// DATABASE_URL_TEST is set, in the environment or in the repo's .env file (only that line is read).
+// It must be a database the tests may write to; each run makes its own schema and drops it.
 import { test, describe, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { parseEnv } from "node:util";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
@@ -81,7 +83,8 @@ shared("file store", async () => {
   return { make: async () => { const s = new FileStore(dir); await s.init(); return s; }, done: async () => rmSync(dir, { recursive: true, force: true }) };
 });
 
-const PG = process.env.DATABASE_URL_TEST;
+const ENV_FILE = join(import.meta.dirname, "..", "..", "..", ".env");
+const PG = process.env.DATABASE_URL_TEST ?? (existsSync(ENV_FILE) ? parseEnv(readFileSync(ENV_FILE, "utf8"))["DATABASE_URL_TEST"] : undefined);
 if (!PG) {
   test("Postgres store", { skip: "DATABASE_URL_TEST is not set" }, () => {});
 } else {
@@ -111,3 +114,24 @@ if (!PG) {
     await s.close();
   });
 }
+
+test("fake mode never uses the database named by UNSAY_ENV_FILE, and only .env files are accepted", async () => {
+  const { databaseUrl } = await import("../lib/store/index.ts");
+  const keep = { ...process.env };
+  try {
+    delete process.env.DATABASE_URL;
+    delete process.env.UNSAY_STORE;
+    process.env.UNSAY_ENV_FILE = ".env.live";
+    process.env.UNSAY_FAKE_MEKO = "1";
+    assert.throws(() => databaseUrl(), /Fake mode does not use/);
+    delete process.env.UNSAY_FAKE_MEKO;
+    process.env.UNSAY_ENV_FILE = "../secrets.txt";
+    assert.throws(() => databaseUrl(), /must be a .env file/);
+    process.env.UNSAY_STORE = "files";
+    assert.equal(databaseUrl(), null, "UNSAY_STORE=files wins");
+  } finally {
+    for (const k of ["DATABASE_URL", "UNSAY_STORE", "UNSAY_ENV_FILE", "UNSAY_FAKE_MEKO"]) {
+      if (keep[k] === undefined) delete process.env[k]; else process.env[k] = keep[k];
+    }
+  }
+});

@@ -19,7 +19,7 @@ services:
       - key: UNSAY_FREE_HOST # shows the line that the first visit after a quiet spell takes about a minute
         value: "1"
       # Set these in the Render dashboard (sync: false keeps them out of this file).
-      - key: DATABASE_URL # Postgres for jobs, receipts and the demo tally (see docs/STORAGE.md)
+      - key: DATABASE_URL # the Neon "production" branch, as in .env.live (see docs/STORAGE.md)
         sync: false
       - key: UNSAY_SIGNING_KEY_PEM # the receipt signing key (key id affeae69d896a2a9), so receipts verify
         sync: false

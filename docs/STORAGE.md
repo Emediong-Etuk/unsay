@@ -20,9 +20,34 @@ the database.
 ## Choosing the backing
 
 - **Files** are the default. They are for local runs and tests, with one server process.
-- **Postgres** is used when `DATABASE_URL` is set, either in the environment or as a line
-  in `.env` in the repo folder. Only that one line of `.env` is read for this.
-  `UNSAY_STORE=files` forces files.
+- **Postgres** is used when `DATABASE_URL` is set: in the environment, as a line in `.env` in
+  the repo folder, or in the file that `UNSAY_ENV_FILE` names (for example `.env.live`). Only that
+  one line of the file is read. `UNSAY_STORE=files` forces files.
+- **Fake mode never uses `UNSAY_ENV_FILE`**, so test data cannot reach the live database. A unit
+  test checks this.
+
+## Our databases
+
+Both are on Neon's free plan. Their addresses are in git-ignored files and are never printed.
+
+| Branch | File and key | Used by |
+|---|---|---|
+| `test` | `.env`, `DATABASE_URL_TEST` | the Postgres store tests (`npm test`), and test servers |
+| `production` | `.env.live`, `DATABASE_URL` | the site with live Meko: `UNSAY_ENV_FILE=.env.live` locally, or `DATABASE_URL` on the host |
+
+On 22 Dec the live demo's state was copied into `production` with `npm run migrate-data -- --env
+.env.live --go`. That copied the tally of Meko calls since 18 Dec (234 calls over 11 tools), the
+fact pool (7 facts), the recorded run, and the 6 receipts on the live demo's datapacks, under the
+same ids. Each value was read back and compared, and each receipt's signature was checked again. It
+left 61 fake-mode test receipts, 12 test jobs and 21 test job pages, all on fake datapacks. `.data/`
+was not changed.
+
+**From now on, run the live demo with `UNSAY_ENV_FILE=.env.live`.** Without it, the live demo would
+count against the old tally in `.data/`, and the two would drift apart.
+
+**TLS:** the addresses use `sslmode=require`. pg 8 treats that as `verify-full` (the certificate is
+checked), but pg 9 will give it libpq's weaker meaning. Changing it to `sslmode=verify-full` keeps
+today's behaviour and silences pg's warning. That is your edit to make, since the files are yours.
 - Tables are created on first start. A Postgres advisory lock makes servers that start
   together take turns.
 
@@ -50,8 +75,9 @@ needs a new scan. Its steps so far stay recorded.
   - that data survives a restart;
   - 25 reservations at once, split over two store instances (exactly 3 fit above the floor);
   - that nothing stored holds the words.
-- The same tests run against Postgres **only when `DATABASE_URL_TEST` is set**. Each run
-  creates its own schema and drops it afterwards.
+- The same tests run against Postgres **only when `DATABASE_URL_TEST` is set**, in the
+  environment or in `.env`. Each run creates its own schema and drops it afterwards. CI has no
+  `.env`, so they are skipped there.
 
 ## What an AMP connection would need, beyond a different `DATABASE_URL`
 

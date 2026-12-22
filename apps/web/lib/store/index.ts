@@ -1,6 +1,8 @@
-// Picks the store: Postgres when DATABASE_URL is set (in the environment, or in the repo's .env
-// file, from which only DATABASE_URL is read), files under .data/ otherwise. UNSAY_STORE=files
-// forces files (the browser tests use it).
+// Picks the store: Postgres when DATABASE_URL is set, files under .data/ otherwise.
+// DATABASE_URL comes from the environment, or else from one file in the repo folder: .env, or
+// the file UNSAY_ENV_FILE names (for example .env.live, which holds the live database). Only that
+// one line of the file is read. UNSAY_STORE=files forces files (the browser tests use it).
+// Fake mode never uses a file named by UNSAY_ENV_FILE, so test data cannot reach the live database.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseEnv } from "node:util";
@@ -14,7 +16,11 @@ export type { AppStore, Cost, Allowance, Floor, Usage } from "./types.ts";
 export function databaseUrl(): string | null {
   if (process.env.UNSAY_STORE === "files") return null;
   if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
-  const f = join(REPO_ROOT, ".env");
+  const named = process.env.UNSAY_ENV_FILE;
+  if (named && process.env.UNSAY_FAKE_MEKO === "1") throw new Error("Fake mode does not use the database in UNSAY_ENV_FILE.");
+  if (named && !/^\.env(\.[a-z0-9-]+)?$/.test(named)) throw new Error("UNSAY_ENV_FILE must be a .env file in the repo folder, such as .env.live.");
+  const f = join(REPO_ROOT, named ?? ".env");
+  if (named && !existsSync(f)) throw new Error(`${named} is not in the repo folder.`);
   if (!existsSync(f)) return null;
   return parseEnv(readFileSync(f, "utf8"))["DATABASE_URL"] ?? null;
 }

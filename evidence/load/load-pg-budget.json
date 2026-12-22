@@ -1,0 +1,63 @@
+{
+  "at": "2026-12-22T18:29:43.986Z",
+  "visitors": 25,
+  "wall_seconds": 6.198,
+  "finished": 3,
+  "errors": [
+    "start 503 The live demo's allowance is used up. (x22)"
+  ],
+  "results": {
+    "gone": 3,
+    "start 503 The live demo's allowance is used up.": 22
+  },
+  "receipts": 3,
+  "distinct_run_ids": 3,
+  "cross_reads_refused": "1 of 1",
+  "slowest_seconds": 6.198,
+  "store": "postgres (Neon, test branch)",
+  "allowance_set_on_server": {
+    "searches": 57,
+    "kbSearches": 36,
+    "turns": 22
+  },
+  "floor": {
+    "searches": 30,
+    "kbSearches": 30,
+    "turns": 10
+  },
+  "run_cost_reserved": {
+    "searches": 9,
+    "kbSearches": 2,
+    "turns": 4
+  },
+  "server_tally_after": {
+    "context_search": 16,
+    "conversation_add_message": 9,
+    "conversation_create": 6,
+    "conversation_delete": 3,
+    "conversation_get": 24,
+    "conversation_list": 6,
+    "datapack_describe": 9,
+    "memory_delete_by_id": 6,
+    "memory_get_all": 21,
+    "memory_search": 3
+  },
+  "used": {
+    "searches": 19,
+    "kbSearches": 0,
+    "turns": 9
+  },
+  "left_after": {
+    "searches": 38,
+    "kbSearches": 36,
+    "turns": 13
+  },
+  "reservations_still_open": 0,
+  "reserved_totals_after": {
+    "searches": 0,
+    "kbSearches": 0,
+    "turns": 0
+  },
+  "receipts_in_database": 3,
+  "floor_held": true
+}

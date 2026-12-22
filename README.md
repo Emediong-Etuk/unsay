@@ -76,8 +76,8 @@ Every run, with its command, date and commit: [`evidence/TEST_REPORT.md`](eviden
 | Live demo on Meko, 18 Dec | 3 of 3 runs Gone, every control answered, every receipt verifies |
 | Delete with search off (B8 and repeat) | Stored copy gone in 4 of 4 samples: under 1 minute, by 15 minutes twice, between 30 and 60 minutes once |
 | Exact-text move | 7 of 7 copies matched the original text exactly |
-| Tests on the fake server | 122 Node tests passed (1 skipped: Postgres, which needs a test database), and 16 of 16 browser tests in each of Chrome, Firefox and WebKit; 0 failed |
-| 25 visitors at once, with room for 3 runs | 3 started, 22 refused, and the judges' floor held |
+| Tests on the fake server | 127 Node tests passed, including the Postgres store on a Neon test branch, and 16 of 16 browser tests in each of Chrome, Firefox and WebKit; 0 failed |
+| 25 visitors at once, with room for 3 runs | 3 started, 22 refused, and the judges' floor held, on files and on Postgres; a restarted server still refused |
 
 The comparison (deleting the memory only, also deleting the conversation, and Unsay, on the same
 20 facts) waits for the live test budget.

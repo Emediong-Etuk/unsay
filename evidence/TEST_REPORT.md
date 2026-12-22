@@ -19,8 +19,11 @@ Times are UTC. Commits are on `master` at https://github.com/Emediong-Etuk/unsay
 | Node, all (fake Meko) | **122 passed, 0 failed, 1 skipped** (the Postgres store tests: `DATABASE_URL_TEST` is not set) | 22 Dec 2026, `1a85ef0` | `npm test` | Run 9 below |
 | Browsers: Chrome, Firefox, WebKit (fake Meko) | **16 of 16 in each, 48 passed, 0 failed**, one browser at a time, 1 worker, a fresh server for each | 22 Dec 2026, `1a85ef0` | `npx playwright test --project=<browser> --workers=1` | Run 9 below |
 | Load with a budget, 25 at once (fake Meko) | **3 of 25 started, 22 refused, floor held**: room was set for exactly 3 runs; afterwards 38 searches and 13 turns were left, above the 30 and 10 floor | 22 Dec 2026, `1a85ef0` | `node scripts/e2e/load-fake.mjs 25 <base> load-fake-budget` | `evidence/load/load-fake-budget.json` |
-| Postgres store, and the 25-at-once test on Postgres | **Not run**: needs `DATABASE_URL_TEST` (a Postgres the tests may write to). Files store: 3 of 3 passed | | `npm test` with `DATABASE_URL_TEST` set | Run 9 below |
-| **All tests** | **170 passed, 0 failed, 1 skipped** (122 Node, 48 browser: 16 each in Chrome, Firefox and WebKit); the load runs are scripts, not counted here | 22 Dec 2026, run 9, `1a85ef0` | | |
+| Postgres store (Neon, `test` branch) | **4 of 4 passed**: restart, 25 reservations at once over two servers, nothing stored holds the words, every table made | 22 Dec 2026, run 10 | `npm test` (reads `DATABASE_URL_TEST` from `.env`) | Run 10 below |
+| Load with a budget, 25 at once, on Postgres | **3 of 25 started, 22 refused, floor held**; 0 reservations left open, 3 receipts in the database. A restarted server on the same database still refused new runs | 22 Dec 2026, run 10 | `node scripts/e2e/load-fake.mjs 25 <base> load-pg-budget` | `evidence/load/load-pg-budget.json` |
+| Browser suite and leak test on Postgres (Chrome) | **16 of 16 passed**; the leak test scanned every table in the database, and the words were in none | 22 Dec 2026, run 10 | `npx playwright test --project=chrome --workers=1` with `UNSAY_E2E_DATABASE_URL` | Run 10 below |
+| **All tests** | **175 passed, 0 failed, 0 skipped** (127 Node, 48 browser: 16 each in Chrome, Firefox and WebKit); the load runs and the Chrome rerun on Postgres are not counted again | 22 Dec 2026, run 10 | | |
+| *Earlier total* | *170 passed, 0 failed, 1 skipped (122 Node, 48 browser)* | *22 Dec 2026, run 9, `1a85ef0`* | | |
 | *Earlier total* | *134 passed, 0 failed (118 Node, 16 Playwright in Chrome)* | *22 Dec 2026, run 8* | | |
 
 ## Run 1: core (Meko client, guard, matcher, fake Meko)
@@ -237,4 +240,49 @@ stopped and the tests run again on the new build: all passed.
    and an inline refill's allows 2 (one save, one retry). Fix: top-ups run one at a time and reserve
    their own cost (2 turns), and a run reserves 4 turns (`RUN_COST` in `apps/web/lib/demo-budget.ts`).
    Rerun: 9 turns used, 13 left.
+
+## Run 10: Postgres (Neon), and the live demo's state moved there
+
+- **Date:** 22 December 2026
+- **Commit:** the commit that adds this section
+- **Databases:** Neon free plan, two branches. `test`: `DATABASE_URL_TEST` in `.env`, direct
+  connection. `production`: `DATABASE_URL` in `.env.live`. Both files are git-ignored. Their
+  contents were never opened or printed; scripts read the one key they need and pass it to the
+  process they start.
+- **Commands and results:**
+  1. `npm test`: **127 passed, 0 failed, 0 skipped.** The Postgres store tests now run: 4 of 4. New:
+     a test that fake mode refuses the database named by `UNSAY_ENV_FILE`.
+  2. On the `test` branch, Unsay's tables dropped first, then a fake-mode server on it with room for
+     exactly 3 runs (`UNSAY_ACCOUNT_SEARCHES_LEFT=57`, `_KB_SEARCHES_LEFT=36`, `_TURNS_LEFT=22`), and
+     `node scripts/e2e/load-fake.mjs 25`: **3 started, 22 refused.** Read back from the database: 19
+     searches and 9 turns used, 38 and 13 left, so the floor held. 0 reservations open, 3 receipts
+     stored (`evidence/load/load-pg-budget.json`).
+  3. The server stopped and started again on the same database: `/api/demo/status` said "The live
+     demo's allowance is used up.", and `/api/demo/start` answered 503. The tally survived the restart.
+  4. Tables dropped again, then the Chrome suite against a fake-mode server on the `test` branch, with
+     `UNSAY_E2E_DATABASE_URL` set: **16 of 16 passed.** The leak test scanned every table in every
+     schema and found the words in none.
+  5. **Migration rehearsal on `test`:** `npm run migrate-data -- --go`, then again.
+     - **First try failed its own check:** the tally compared equal, but the pool, the recorded run
+       and the receipts did not. Postgres `jsonb` stores object keys in its own order, and the check
+       compared JSON text. Receipts are signed over keys sorted at every level (`canonical` in
+       `packages/core/src/receipt.ts`, and the same in `scripts/verify.mjs`), so stored order
+       never mattered to them. Only the check was wrong.
+     - **Fix:** the check now compares in that canonical form, and verifies every copied receipt's
+       signature again. Rerun: every check true. A second `--go` was refused, as it must be.
+  6. **Production:** `npm run migrate-data -- --env .env.live` (dry run: empty and ready), then with
+     `--go`. Copied:
+     - the tally since 18 Dec 2026 20:32 UTC (234 calls over 11 tools);
+     - the fact pool (7 facts);
+     - the recorded run;
+     - the 6 receipts on the live demo's datapacks.
+
+     Read back: tally, pool, recorded run, receipts and signatures all true. Left behind: 61 fake-mode
+     test receipts, 12 test jobs and 21 test job pages, all on fake datapacks.
+  7. The real site (not fake mode, live demo off, so no Meko call) on the production database with
+     `UNSAY_ENV_FILE=.env.live`: `/api/demo/status` showed the recorded run, and its receipt
+     `dQCdxjqH9jvBL3uAXZetoUBW` loaded with result `gone` and key `affeae69d896a2a9`. No error in the
+     server log.
+- **Note:** pg warns that the addresses' `sslmode=require` is treated as `verify-full` today, but will
+  mean less in pg 9 (`docs/STORAGE.md`).
 

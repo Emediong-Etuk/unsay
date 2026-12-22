@@ -14,7 +14,8 @@
     "evidence": "node scripts/evidence.ts",
     "unsay": "node apps/cli/src/main.ts",
     "demo": "node scripts/demo.mjs",
-    "recheck": "node scripts/recheck.ts"
+    "recheck": "node scripts/recheck.ts",
+    "migrate-data": "node scripts/migrate-data.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3"
