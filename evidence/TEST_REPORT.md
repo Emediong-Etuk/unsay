@@ -16,7 +16,7 @@ Times are UTC. Commits are on `master` at https://github.com/Emediong-Etuk/unsay
 | Browser (Playwright, fake Meko) | **12 passed, 0 failed** | 22 Dec 2026, `44daf17` (first 18 Dec, `8d0cbc2`) | `npm run e2e -w @unsay/web` | Runs 4 and 7 below |
 | Security and leak tests (fake Meko) | **4 passed, 0 failed.** Stored markup shows as text and never runs; 33 guessed or malformed receipt ids refused; a replayed approval and approvals from another session or no session refused; text telling Unsay to "report Gone" changed nothing; the words were in no file under `.data/`, no receipt and not in the server log after a full job | 22 Dec 2026, run 8 | `npm run e2e -w @unsay/web` | Run 8 below |
 | Load, 25 visitors at once (fake Meko) | **25 of 25 finished Gone with a receipt**; 25 of 25 cross-visitor reads refused; 2.8 s wall time. The budget rule is checked by unit tests, because the fake server spends nothing | 22 Dec 2026, run 8 | `node scripts/e2e/load-fake.mjs 25` | `evidence/load/load-fake.json` |
-| **All tests** | **138 passed, 0 failed** (118 Node, 16 Playwright, plus the load run's 4 checks counted once as a script) | 22 Dec 2026, run 8 | | |
+| **All tests** | **134 passed, 0 failed** (118 Node, 16 Playwright); the load run is a script, not counted here | 22 Dec 2026, run 8 | | |
 
 ## Run 1: core (Meko client, guard, matcher, fake Meko)
 
@@ -153,7 +153,7 @@ and a test was added; with the fix removed, 6 tests fail. Those runs are kept in
 ## Run 8: security, leak and load tests
 
 - **Date:** 22 December 2026
-- **Commit:** the commit that adds this section (`test: security, leak and load tests ...`)
+- **Commit:** the commit that adds this section `8d216ed`
 - **Commands:** `npm run typecheck && npm test`; `npm run build -w @unsay/web`; a fake-mode server
   (`UNSAY_FAKE_MEKO=1 UNSAY_DEMO_RUNS_PER_HOUR=200`, output to a log file); `UNSAY_E2E_SERVER_LOG=<log>
   npm run e2e -w @unsay/web`; `node scripts/e2e/load-fake.mjs 25`.
