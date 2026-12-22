@@ -135,3 +135,7 @@ re-checks on a GitHub Actions schedule ([`.github/workflows/recheck.yml`](.githu
 which stays off until switched on. **Once it is hosted, the first visit after a quiet spell takes
 about a minute, because the host is free and goes to sleep.** Storage is files locally and Postgres
 when `DATABASE_URL` is set ([`docs/STORAGE.md`](docs/STORAGE.md)).
+
+## License
+
+MIT. Copyright (c) 2026 Emediong Etuk Gregory. See [`LICENSE`](LICENSE).

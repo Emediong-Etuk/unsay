@@ -9,5 +9,6 @@
   },
   "dependencies": {
     "@unsay/core": "*"
-  }
+  },
+  "license": "MIT"
 }
