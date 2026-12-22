@@ -7,14 +7,13 @@
 // two servers cannot both take the last room.
 import pg from "pg";
 import type { JobState, SignedReceipt } from "@unsay/core";
-import type { Allowance, AppStore, Cost, Floor, Usage } from "./types.ts";
-import { RESERVATION_MINUTES } from "./types.ts";
+import type { Allowance, AllowanceReading, AppStore, Cost, Floor, Source, Usage } from "./types.ts";
+import { RESERVATION_MINUTES, costOf, leftOf } from "./types.ts";
 
-const SEARCH_TOOLS = ["context_search", "memory_search"];
-const KB_TOOLS = ["knowledgebase_search"];
-const TURN_TOOLS = ["conversation_add_message"];
-
-export const TABLES = ["unsay_jobs", "unsay_receipts", "unsay_values", "unsay_demo_budget", "unsay_demo_tally", "unsay_demo_reservations"] as const;
+export const TABLES = [
+  "unsay_jobs", "unsay_receipts", "unsay_values", "unsay_demo_budget", "unsay_demo_tally", "unsay_demo_reservations",
+  "unsay_usage_log", "unsay_allowance_readings",
+] as const;
 
 const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS unsay_jobs (
@@ -31,17 +30,30 @@ INSERT INTO unsay_demo_budget (id) VALUES (1) ON CONFLICT DO NOTHING;
 CREATE TABLE IF NOT EXISTS unsay_demo_tally (tool text PRIMARY KEY, n int NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS unsay_demo_reservations (
   run_id text PRIMARY KEY, searches int NOT NULL, kb int NOT NULL, turns int NOT NULL, expires_at timestamptz NOT NULL);
+ALTER TABLE unsay_demo_budget
+  ADD COLUMN IF NOT EXISTS allow_searches int, ADD COLUMN IF NOT EXISTS allow_kb int, ADD COLUMN IF NOT EXISTS allow_turns int,
+  ADD COLUMN IF NOT EXISTS allow_read_at timestamptz, ADD COLUMN IF NOT EXISTS allow_set_at timestamptz;
+CREATE TABLE IF NOT EXISTS unsay_usage_log (
+  id bigserial PRIMARY KEY, at timestamptz NOT NULL DEFAULT now(), source text NOT NULL, calls jsonb NOT NULL);
+CREATE INDEX IF NOT EXISTS unsay_usage_log_at ON unsay_usage_log (at);
+CREATE TABLE IF NOT EXISTS unsay_allowance_readings (
+  id bigserial PRIMARY KEY, read_at timestamptz NOT NULL, set_at timestamptz NOT NULL DEFAULT now(),
+  searches int NOT NULL, kb int NOT NULL, turns int NOT NULL, used_since_read jsonb NOT NULL);
 `;
 
-/** The reservation, as one statement. $1 run, $2-$4 cost, $5-$7 allowance, $8 search floor, $9 turn floor. */
+/**
+ * The reservation, as one statement. $1 run, $2-$4 cost, $5-$7 fallback allowance (used only when
+ * no portal reading is stored; null when there is none), $8 search floor, $9 turn floor. With no
+ * reading and no fallback the comparison is null, so nothing is reserved.
+ */
 export const RESERVE_SQL = `
 WITH b AS (
   UPDATE unsay_demo_budget
      SET res_searches = res_searches + $2, res_kb = res_kb + $3, res_turns = res_turns + $4
    WHERE id = 1
-     AND $5::int - used_searches - res_searches - $2::int >= $8::int
-     AND $6::int - used_kb       - res_kb       - $3::int >= $8::int
-     AND $7::int - used_turns    - res_turns    - $4::int >= $9::int
+     AND coalesce(allow_searches, $5::int) - used_searches - res_searches - $2::int >= $8::int
+     AND coalesce(allow_kb, $6::int)       - used_kb       - res_kb       - $3::int >= $8::int
+     AND coalesce(allow_turns, $7::int)    - used_turns    - res_turns    - $4::int >= $9::int
   RETURNING 1)
 INSERT INTO unsay_demo_reservations (run_id, searches, kb, turns, expires_at)
 SELECT $1, $2, $3, $4, now() + make_interval(mins => ${RESERVATION_MINUTES}) FROM b
@@ -57,8 +69,15 @@ UPDATE unsay_demo_budget
        res_turns    = res_turns    - (SELECT coalesce(sum(turns), 0) FROM gone)
  WHERE id = 1`;
 
+/**
+ * One statement: the log row, the tally by tool, and the totals the reservation compares. The log
+ * time ($8) is the caller's clock, like --read-at in set-allowance, so both come from synced
+ * machine clocks and not one from the database server's.
+ */
 const ADD_USAGE_SQL = `
-WITH t AS (
+WITH l AS (
+  INSERT INTO unsay_usage_log (at, source, calls) VALUES ($8, $6, $7::jsonb)),
+t AS (
   INSERT INTO unsay_demo_tally (tool, n) SELECT * FROM unnest($1::text[], $2::int[])
   ON CONFLICT (tool) DO UPDATE SET n = unsay_demo_tally.n + EXCLUDED.n)
 UPDATE unsay_demo_budget SET used_searches = used_searches + $3, used_kb = used_kb + $4, used_turns = used_turns + $5 WHERE id = 1`;
@@ -72,10 +91,10 @@ export class PgStore implements AppStore {
   #error: unknown = null;
   #ready: Promise<void> | null = null;
 
-  /** schema: tests use their own schema, made and dropped by the test. */
-  constructor(url: string, opts: { schema?: string; max?: number } = {}) {
+  /** schema: tests use their own. exitOnIdle: for scripts, so an idle pool does not keep the process alive. */
+  constructor(url: string, opts: { schema?: string; max?: number; exitOnIdle?: boolean } = {}) {
     this.#schema = opts.schema ?? null;
-    this.pool = new pg.Pool({ connectionString: url, max: opts.max ?? 5 });
+    this.pool = new pg.Pool({ connectionString: url, max: opts.max ?? 5, ...(opts.exitOnIdle ? { allowExitOnIdle: true, idleTimeoutMillis: 1000 } : {}) });
     if (this.#schema) {
       const schema = this.#schema;
       if (!/^[a-z_][a-z0-9_]{0,40}$/.test(schema)) throw new Error("bad schema name");
@@ -135,11 +154,46 @@ export class PgStore implements AppStore {
     return r.rows[0]?.body ?? null;
   }
 
-  async addUsage(calls: Record<string, number>) {
+  async addUsage(calls: Record<string, number>, source: Source = "demo") {
     const tools = Object.keys(calls).filter((k) => calls[k]);
     if (!tools.length) return;
-    const sum = (ts: string[]) => ts.reduce((n, t) => n + (calls[t] ?? 0), 0);
-    await this.pool.query(ADD_USAGE_SQL, [tools, tools.map((t) => calls[t]), sum(SEARCH_TOOLS), sum(KB_TOOLS), sum(TURN_TOOLS)]);
+    const c = costOf(calls);
+    const kept = Object.fromEntries(tools.map((t) => [t, calls[t]]));
+    await this.pool.query(ADD_USAGE_SQL, [tools, tools.map((t) => calls[t]), c.searches, c.kbSearches, c.turns, source, JSON.stringify(kept), new Date()]);
+  }
+
+  async allowance(): Promise<AllowanceReading | null> {
+    const r = await this.pool.query<{ s: number | null; k: number | null; t: number | null; read_at: Date | null; set_at: Date | null }>(
+      "SELECT allow_searches s, allow_kb k, allow_turns t, allow_read_at read_at, allow_set_at set_at FROM unsay_demo_budget WHERE id = 1");
+    const x = r.rows[0];
+    if (!x || x.s === null || x.k === null || x.t === null || !x.read_at) return null;
+    return { searches: x.s, kbSearches: x.k, turns: x.t, readAt: x.read_at.toISOString(), setAt: (x.set_at ?? x.read_at).toISOString() };
+  }
+
+  async setAllowance(a: Allowance, readAt: Date): Promise<{ used: Cost; left: Cost }> {
+    const c = await this.pool.connect();
+    try {
+      await c.query("BEGIN");
+      // Locks the budget row: an addUsage running now waits, and is then counted once, after this.
+      await c.query("SELECT 1 FROM unsay_demo_budget WHERE id = 1 FOR UPDATE");
+      const rows = (await c.query<{ tool: string; n: string }>(
+        "SELECT e.key tool, sum(e.value::int)::text n FROM unsay_usage_log l, jsonb_each_text(l.calls) e WHERE l.at >= $1 GROUP BY e.key", [readAt])).rows;
+      const calls = Object.fromEntries(rows.map((r) => [r.tool, Number(r.n)]));
+      const used = costOf(calls);
+      await c.query("DELETE FROM unsay_demo_tally");
+      if (rows.length) await c.query("INSERT INTO unsay_demo_tally (tool, n) SELECT * FROM unnest($1::text[], $2::int[])", [rows.map((r) => r.tool), rows.map((r) => Number(r.n))]);
+      await c.query(
+        `UPDATE unsay_demo_budget SET allow_searches = $1, allow_kb = $2, allow_turns = $3, allow_read_at = $4, allow_set_at = now(),
+           since = $4, used_searches = $5, used_kb = $6, used_turns = $7 WHERE id = 1`,
+        [a.searches, a.kbSearches, a.turns, readAt, used.searches, used.kbSearches, used.turns]);
+      await c.query("INSERT INTO unsay_allowance_readings (read_at, searches, kb, turns, used_since_read) VALUES ($1, $2, $3, $4, $5)",
+        [readAt, a.searches, a.kbSearches, a.turns, JSON.stringify(calls)]);
+      await c.query("COMMIT");
+      return { used, left: leftOf(a, used) };
+    } catch (e) {
+      await c.query("ROLLBACK").catch(() => undefined);
+      throw e;
+    } finally { c.release(); }
   }
   async usage(): Promise<Usage> {
     const [b, t] = await Promise.all([
@@ -149,8 +203,8 @@ export class PgStore implements AppStore {
     return { since: (b.rows[0]?.since ?? new Date()).toISOString(), calls: Object.fromEntries(t.rows.map((r) => [r.tool, r.n])) };
   }
 
-  async reserve(runId: string, cost: Cost, allowance: Allowance, floor: Floor): Promise<boolean> {
-    const r = await this.pool.query(RESERVE_SQL, [runId, cost.searches, cost.kbSearches, cost.turns, allowance.searches, allowance.kbSearches, allowance.turns, floor.searches, floor.turns]);
+  async reserve(runId: string, cost: Cost, fallback: Allowance | null, floor: Floor): Promise<boolean> {
+    const r = await this.pool.query(RESERVE_SQL, [runId, cost.searches, cost.kbSearches, cost.turns, fallback?.searches ?? null, fallback?.kbSearches ?? null, fallback?.turns ?? null, floor.searches, floor.turns]);
     return r.rowCount === 1;
   }
   async release(runId: string) { await this.pool.query(RELEASE_SQL, [runId]); }

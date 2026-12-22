@@ -23,6 +23,7 @@ import { FAKE, fakeWorld } from "./fake-world.ts";
 import { REPO_ROOT } from "./keys.ts";
 import { saveReceipt } from "./receipts.ts";
 import { store } from "./store/index.ts";
+import { costOf, leftOf } from "./store/types.ts";
 
 import { FLOOR, RUN_COST, budgetAllows } from "./demo-budget.ts";
 export { FLOOR, RUN_COST };
@@ -45,31 +46,38 @@ const AGENT = "unsay_demo";
 // The tally of calls and the reservations live in the store (files, or Postgres when
 // DATABASE_URL is set), so they survive a restart and are shared by every server.
 
-/** The account's allowance as read from the Meko portal when the tally started. */
-export function allowance(): { searches: number; kbSearches: number; turns: number } | null {
+/**
+ * The fallback allowance from UNSAY_ACCOUNT_*_LEFT, used only while no portal reading is stored.
+ * The real one is set with npm run set-allowance and lives in the database (store.allowance()).
+ */
+export function envAllowance(): { searches: number; kbSearches: number; turns: number } | null {
   const n = (k: string) => Number(process.env[k] ?? NaN);
   const s = n("UNSAY_ACCOUNT_SEARCHES_LEFT"), k = n("UNSAY_ACCOUNT_KB_SEARCHES_LEFT"), t = n("UNSAY_ACCOUNT_TURNS_LEFT");
   return [s, k, t].every(Number.isFinite) ? { searches: s, kbSearches: k, turns: t } : null;
 }
-/** Fake mode spends nothing, so it skips the budget unless an allowance is set (the load test sets one). */
-const budgetOn = () => !FAKE() || allowance() !== null;
+/** The stored portal reading, or else the fallback. */
+export async function allowance(): Promise<{ searches: number; kbSearches: number; turns: number } | null> {
+  return (await (await store()).allowance()) ?? envAllowance();
+}
+/** Fake mode spends nothing, so it skips the budget unless a fallback allowance is set (the load test sets one). */
+const budgetOn = () => !FAKE() || envAllowance() !== null;
 
 async function record(meter: UsageMeter, run?: DemoRun) {
   if (run) for (const [k, v] of Object.entries(meter.counts)) run.calls[k] = (run.calls[k] ?? 0) + v;
   if (!budgetOn()) return;
-  await (await store()).addUsage({ ...meter.counts }).catch(() => undefined);
+  await (await store()).addUsage({ ...meter.counts }, "demo").catch(() => undefined);
 }
 
 /** What is left above zero after the tally and the open reservations. */
 export async function left(): Promise<{ searches: number; kbSearches: number; turns: number } | null> {
-  const a = allowance();
+  const a = await allowance();
   if (!a) return null;
   const st = await store();
-  const [u, r] = [(await st.usage()).calls, await st.reserved()];
+  const l = leftOf(a, costOf((await st.usage()).calls), await st.reserved());
   return {
-    searches: a.searches - (u["context_search"] ?? 0) - (u["memory_search"] ?? 0) - r.searches,
-    kbSearches: a.kbSearches - (u["knowledgebase_search"] ?? 0) - r.kbSearches,
-    turns: a.turns - (u["conversation_add_message"] ?? 0) - r.turns,
+    searches: l.searches,
+    kbSearches: l.kbSearches,
+    turns: l.turns,
   };
 }
 
@@ -215,7 +223,7 @@ export async function startRun(visitor: string): Promise<DemoRun> {
   if (budgetOn()) {
     // One atomic reservation of the run's full cost (see lib/store): runs starting together,
     // on one server or several, cannot together go below the floor.
-    const ok = await (await store()).reserve(id, RUN_COST, allowance()!, FLOOR);
+    const ok = await (await store()).reserve(id, RUN_COST, envAllowance(), FLOOR);
     if (!ok) throw new Error("The live demo's allowance is used up.");
   }
   try { return await startReserved(id, visitor); } catch (e) { await release(id); throw e; }
@@ -252,7 +260,7 @@ async function topUp(): Promise<void> {
   gt.__unsayToppingUp = true;
   const id = `refill:${randomBytes(8).toString("hex")}`;
   try {
-    if (budgetOn() && !(await (await store()).reserve(id, REFILL_COST, allowance()!, FLOOR))) return;
+    if (budgetOn() && !(await (await store()).reserve(id, REFILL_COST, envAllowance(), FLOOR))) return;
     await refillOne();
   } catch { /* the next run refills inline */ } finally {
     await release(id);

@@ -15,7 +15,9 @@
     "unsay": "node apps/cli/src/main.ts",
     "demo": "node scripts/demo.mjs",
     "recheck": "node scripts/recheck.ts",
-    "migrate-data": "node scripts/migrate-data.ts"
+    "migrate-data": "node scripts/migrate-data.ts",
+    "live": "node scripts/live.mjs",
+    "set-allowance": "node scripts/set-allowance.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3"

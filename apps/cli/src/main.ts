@@ -69,12 +69,22 @@ const deps: Deps = {
     if (existsSync(envFile)) process.loadEnvFile(envFile);
     const accessToken = process.env["MEKO_ACCESS_TOKEN"];
     let apiKey = process.env["MEKO_API_KEY"];
+    const keyFromEnvFile = !!apiKey && !accessToken;
     if (!apiKey && !accessToken) apiKey = (await term.readWords("Meko API key (hidden, not saved): ")).trim();
     if (!apiKey && !accessToken) throw new Error("No Meko API key. Put MEKO_API_KEY=... in the .env file in the repo folder, or type it at the prompt.");
     const t = new McpTransport(accessToken ? { accessToken } : { apiKey: apiKey! });
     const guard = new WordsGuard();
     const meter = new UsageMeter();
-    return { t, r: new MekoReader(t, guard, meter), w: new MekoWriter(t, guard, meter), guard, meter, clock: realClock };
+    // The owner's .env key is the hackathon account. When .env.live (the production database) is
+    // here too, this run's calls go into the one tally the judges' floor is kept on. A tester's own
+    // key never is: they have no .env.live.
+    const countCalls = keyFromEnvFile && existsSync(join(REPO, ".env.live"))
+      ? async (calls: Record<string, number>) => {
+        const { countOnProduction, closeProductionCount } = await import("../../web/lib/store/count.ts");
+        try { await countOnProduction(calls, "cli"); } finally { await closeProductionCount(); }
+      }
+      : undefined;
+    return { t, r: new MekoReader(t, guard, meter), w: new MekoWriter(t, guard, meter), guard, meter, clock: realClock, ...(countCalls ? { countCalls } : {}) };
   },
   store: new FileJobStore(join(HOME, "jobs")),
   signingKey() {

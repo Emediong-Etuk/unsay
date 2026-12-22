@@ -12,6 +12,7 @@ import type { Inventory, RouteDecision, CopyOutcome, CheckReport, MovePrepared, 
 import { clientsFor, whoAmI } from "./meko.ts";
 import { saveReceipt } from "./receipts.ts";
 import { store } from "./store/index.ts";
+import { STEP2 } from "./demo.ts";
 import type { Session } from "./session.ts";
 
 export const MOVES_ALLOWED = () => process.env.UNSAY_ALLOW_MOVES === "1";
@@ -45,18 +46,32 @@ type Job = JobView & {
   myUserId?: string;
   ownedDatapacks?: number;
   startedAt?: string;
+  /** The visitor is the hackathon account (owns the live demo's datapack): its calls go into the one tally. */
+  hackathon?: boolean;
+  counted?: Record<string, number>;
 };
 
 const g = globalThis as unknown as { __unsayJobs?: Map<string, Job> };
 const jobs: Map<string, Job> = (g.__unsayJobs ??= new Map<string, Job>());
 const now = () => new Date().toISOString();
 const sessionHash = (id: string) => createHash("sha256").update(`unsay-session:${id}`).digest("hex");
-/** Saves the job's page (no words) so it can still be read after a restart. */
-const persist = (j: Job) => { void store().then((s) => s.saveJobPage(j.id, sessionHash(j.sessionId), view(j))).catch(() => undefined); };
+/** Adds the calls made since the last count to the one tally, when the visitor is the hackathon account. */
+function countCalls(j: Job) {
+  if (!j.hackathon || !j.clients) return;
+  const now = { ...j.clients.meter.counts }, before = j.counted ?? {};
+  const delta = Object.fromEntries(Object.entries(now).map(([k, v]) => [k, v - (before[k] ?? 0)]).filter(([, v]) => (v as number) > 0));
+  j.counted = now;
+  if (Object.keys(delta).length) void store().then((s) => s.addUsage(delta, "site-job")).catch(() => undefined);
+}
+/** Saves the job's page (no words) so it can still be read after a restart, and counts its calls so far. */
+const persist = (j: Job) => {
+  countCalls(j);
+  void store().then((s) => s.saveJobPage(j.id, sessionHash(j.sessionId), view(j))).catch(() => undefined);
+};
 const note = (j: Job, text: string) => { j.events.push({ at: now(), text }); persist(j); };
 
 export function view(j: Job): JobView {
-  const { sessionId: _s, matcher: _m, clients: _c, inv: _i, myUserId: _u, ownedDatapacks: _o, startedAt: _st, ...v } = j;
+  const { sessionId: _s, matcher: _m, clients: _c, inv: _i, myUserId: _u, ownedDatapacks: _o, startedAt: _st, hackathon: _h, counted: _n, ...v } = j;
   return v;
 }
 
@@ -105,6 +120,7 @@ export async function startScan(session: Session, datapackId: string, label: str
     route, moveWarnings: MOVE_WARNINGS, movesAllowed: MOVES_ALLOWED(), isOwner: dp.grant === "owner",
     events: [], outcomes: [], matcher, clients, inv, ...(me.userId ? { myUserId: me.userId } : {}),
     ownedDatapacks: me.datapacks.filter((d) => d.grant === "owner").length,
+    hackathon: me.datapacks.some((d) => d.id === STEP2.liveId && d.grant === "owner"),
   };
   note(j, `Found ${inv.copies.length} cop${inv.copies.length === 1 ? "y" : "ies"}. ${route.reason}`);
   jobs.set(id, j);
@@ -114,6 +130,7 @@ export async function startScan(session: Session, datapackId: string, label: str
 }
 
 function forget(j: Job) {
+  countCalls(j);
   j.clients?.guard.disarm();
   void j.clients?.t.close().catch(() => undefined);
   delete j.matcher;

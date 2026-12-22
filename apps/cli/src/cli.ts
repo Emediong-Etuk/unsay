@@ -20,7 +20,11 @@ import type {
   CopyOutcome, SignedReceipt,
 } from "@unsay/core";
 
-export type Clients = { t: MekoTransport; r: MekoReader; w: MekoWriter; guard: WordsGuard; meter: UsageMeter; clock: Clock };
+export type Clients = {
+  t: MekoTransport; r: MekoReader; w: MekoWriter; guard: WordsGuard; meter: UsageMeter; clock: Clock;
+  /** Adds this run's Meko calls to the hackathon account's one tally, when it is that account. */
+  countCalls?: (calls: Record<string, number>) => Promise<void>;
+};
 
 export type IO = {
   out(line: string): void;
@@ -282,6 +286,7 @@ async function cmdCheck(deps: Deps, io: IO, a: Args): Promise<number> {
 
 async function close(ctx: Ctx) {
   ctx.c.guard.disarm();
+  await ctx.c.countCalls?.({ ...ctx.c.meter.counts }).catch(() => undefined);
   await (ctx.c.t as MekoTransport & { close?: () => Promise<void> }).close?.().catch(() => undefined);
 }
 

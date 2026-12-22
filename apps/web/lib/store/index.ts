@@ -18,8 +18,9 @@ export function databaseUrl(): string | null {
   if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
   const named = process.env.UNSAY_ENV_FILE;
   if (named && process.env.UNSAY_FAKE_MEKO === "1") throw new Error("Fake mode does not use the database in UNSAY_ENV_FILE.");
-  if (named && !/^\.env(\.[a-z0-9-]+)?$/.test(named)) throw new Error("UNSAY_ENV_FILE must be a .env file in the repo folder, such as .env.live.");
-  const f = join(REPO_ROOT, named ?? ".env");
+  if (named && named !== ".env" && named !== ".env.live") throw new Error("UNSAY_ENV_FILE must be a .env file in the repo folder: .env or .env.live.");
+  // Fixed paths, so the build's file tracing stays scoped.
+  const f = named === ".env.live" ? join(REPO_ROOT, ".env.live") : join(REPO_ROOT, ".env");
   if (named && !existsSync(f)) throw new Error(`${named} is not in the repo folder.`);
   if (!existsSync(f)) return null;
   return parseEnv(readFileSync(f, "utf8"))["DATABASE_URL"] ?? null;

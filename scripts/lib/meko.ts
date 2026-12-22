@@ -5,6 +5,10 @@ import { dirname } from "node:path";
 import { randomBytes } from "node:crypto";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { countOnProduction, closeProductionCount, productionUrl } from "../../apps/web/lib/store/count.ts";
+
+/** MEKO_API_KEY is the hackathon account: its calls go into the one production tally too. */
+const HACKATHON_KEY = "MEKO_API_KEY";
 
 export const MCP_URL = "https://mcp.mekodata.ai/mcp";
 
@@ -119,6 +123,11 @@ export class Meko {
   }
 
   static async connect(usage: Usage, keyVar = "MEKO_API_KEY"): Promise<Meko> {
+    // A call with the hackathon account that the production tally cannot count would let the
+    // judges' floor be undercut, so such a script stops before its first call.
+    if (keyVar === HACKATHON_KEY && !productionUrl()) {
+      throw new Error("This script uses the hackathon account, but there is no production database to count its calls in (.env.live). Nothing was called.");
+    }
     return new Meko(await Meko.open(keyVar), usage, keyVar);
   }
 
@@ -152,6 +161,7 @@ export class Meko {
         await sleep(Math.min(30000, 5000 * attempt));
       } finally {
         this.usage.record(tool, label);
+        if (this.keyVar === HACKATHON_KEY) await countOnProduction({ [tool]: 1 }, "script");
       }
     }
     const text = (res.content ?? [])
@@ -170,6 +180,7 @@ export class Meko {
 
   async close(): Promise<void> {
     await this.client.close();
+    await closeProductionCount();
   }
 }
 

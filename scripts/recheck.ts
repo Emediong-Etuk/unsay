@@ -16,8 +16,9 @@
 //   npm run recheck            lists what is due; makes no Meko call
 //   npm run recheck -- --live  runs what is due (at most --max, default 3)
 //
-// Needs DATABASE_URL (the site's database), MEKO_API_KEY, UNSAY_SIGNING_KEY_PEM (or .keys/),
-// and UNSAY_ACCOUNT_SEARCHES_LEFT / _KB_SEARCHES_LEFT / _TURNS_LEFT, as for the live demo.
+// Needs DATABASE_URL (the site's database), MEKO_API_KEY and UNSAY_SIGNING_KEY_PEM (or .keys/).
+// The allowance is the portal reading stored with npm run set-allowance; UNSAY_ACCOUNT_*_LEFT are
+// only a fallback. Its calls go into the same tally as the site's, with source "recheck".
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
@@ -32,7 +33,7 @@ const MAX = Number(args[args.indexOf("--max") + 1]) || 3;
 const core = await import("@unsay/core");
 const { store, databaseUrl } = await import("../apps/web/lib/store/index.ts");
 const { saveReceipt } = await import("../apps/web/lib/receipts.ts");
-const { allowance, STEP2 } = await import("../apps/web/lib/demo.ts");
+const { envAllowance, STEP2 } = await import("../apps/web/lib/demo.ts");
 const { FLOOR } = await import("../apps/web/lib/demo-budget.ts");
 type PoolFact = import("../apps/web/lib/demo.ts").PoolFact;
 
@@ -63,8 +64,9 @@ if (!LIVE || !due.length) {
   process.exit(0);
 }
 
-const a = allowance();
-if (!a) { console.log("The account's allowance is not set (UNSAY_ACCOUNT_*), so nothing is spent."); await st.close(); process.exit(1); }
+// The portal reading stored by npm run set-allowance; UNSAY_ACCOUNT_*_LEFT only as a fallback.
+const a = (await st.allowance()) ?? envAllowance();
+if (!a) { console.log("No allowance is stored (npm run set-allowance) or set (UNSAY_ACCOUNT_*), so nothing is spent."); await st.close(); process.exit(1); }
 const key = process.env.MEKO_API_KEY;
 if (!key) { console.log("MEKO_API_KEY is not set."); await st.close(); process.exit(1); }
 
@@ -72,7 +74,7 @@ let ran = 0;
 for (const d of due.slice(0, MAX)) {
   const f = d.fact;
   const id = `recheck:${f.id}:${d.afterMinutes}`;
-  if (!(await st.reserve(id, RECHECK_COST, a, FLOOR))) { console.log("The allowance is down to the floor: stopping."); break; }
+  if (!(await st.reserve(id, RECHECK_COST, envAllowance(), FLOOR))) { console.log("The allowance is down to the floor: stopping."); break; }
   const meter = new core.UsageMeter({ searches: 6, turns: 2 });
   const guard = new core.WordsGuard();
   guard.arm(f.value);
@@ -100,7 +102,7 @@ for (const d of due.slice(0, MAX)) {
   } finally {
     guard.disarm();
     await t.close?.().catch(() => undefined);
-    await st.addUsage({ ...meter.counts });
+    await st.addUsage({ ...meter.counts }, "recheck");
     await st.release(id);
   }
   // Record this one and the missed earlier times, against the latest pool.

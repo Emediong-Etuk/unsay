@@ -55,6 +55,18 @@ from a `.env` file in the repo folder (`MEKO_API_KEY=...`) or asked for in a hid
 put it on the command line. Use `npm run unsay` rather than `npx`: there is no `unsay` package on
 npm, and `npx` would fetch whatever package takes that name.
 
+With live Meko (the owner's setup: the production database's `DATABASE_URL` in `.env.live`):
+
+```
+npm run live                  # live Meko, production database, live demo off
+npm run live -- --demo-on     # the live demo on, which spends the account's allowance
+npm run set-allowance -- --searches N --kb N --turns N   # store a Meko portal reading
+```
+
+Everything that uses the hackathon account adds to one tally in that database, and the judges'
+floor is kept on it ([`docs/STORAGE.md`](docs/STORAGE.md)). Putting it online:
+[`docs/DEPLOY.md`](docs/DEPLOY.md).
+
 ## How each part of Meko is used
 
 | Meko part | How Unsay uses it | Code |

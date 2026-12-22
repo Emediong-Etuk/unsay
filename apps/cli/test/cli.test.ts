@@ -20,7 +20,7 @@ import type { Deps, IO } from "../src/cli.ts";
 
 const KEEP = "The allotment committee meets on the first Tuesday of every month in the church hall.";
 
-function setup(opts: { movesAllowed?: boolean; store?: JobStore; answers?: string[]; words?: string } = {}) {
+function setup(opts: { movesAllowed?: boolean; store?: JobStore; answers?: string[]; words?: string; counted?: Record<string, number>[] } = {}) {
   const wd = world();
   const out: string[] = [];
   const answers = [...(opts.answers ?? [])];
@@ -37,7 +37,10 @@ function setup(opts: { movesAllowed?: boolean; store?: JobStore; answers?: strin
     async connect() {
       const guard = new WordsGuard();
       const meter = new UsageMeter();
-      return { t: wd.owner.transport, r: new MekoReader(wd.owner.transport, guard, meter), w: new MekoWriter(wd.owner.transport, guard, meter), guard, meter, clock: wd.clock };
+      return {
+        t: wd.owner.transport, r: new MekoReader(wd.owner.transport, guard, meter), w: new MekoWriter(wd.owner.transport, guard, meter), guard, meter, clock: wd.clock,
+        ...(opts.counted ? { countCalls: async (c: Record<string, number>) => { opts.counted!.push(c); } } : {}),
+      };
     },
     store,
     signingKey: () => ({ key: kp.privateKey, verifyHint: "unsay verify <file>" }),
@@ -230,3 +233,16 @@ test("the scan summary is safe to paste: counts only, never the words, label, na
     assert.ok(!/[0-9a-f]{8}-[0-9a-f]{4}-|[0-9a-f]{32}/.test(summary), "no IDs");
   }
 });
+
+test("the hackathon account's command-line calls go into the one tally: every call of the run, once", async () => {
+  const counted: Record<string, number>[] = [];
+  const s = setup({ counted });
+  await searchOff(s);
+  assert.equal(await s.run("scan", "--datapack", "studio", "--about", LABEL), 0);
+  assert.equal(counted.length, 1, "counted once, when the run ends");
+  const searches = (counted[0]!["context_search"] ?? 0) + (counted[0]!["memory_search"] ?? 0) + (counted[0]!["knowledgebase_search"] ?? 0);
+  assert.ok(searches > 0, "the scan's searches are in it");
+  const summary = s.out.find((l) => l.startsWith("Meko calls:"))!;
+  assert.equal(summary, `Meko calls: ${searches} searches, ${counted[0]!["conversation_add_message"] ?? 0} turns`, "the same calls the summary reports");
+});
+

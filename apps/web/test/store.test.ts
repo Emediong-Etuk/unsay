@@ -64,6 +64,79 @@ function shared(name: string, open: () => Promise<{ make: () => Promise<AppStore
       } finally { await done(); }
     });
 
+    test("set-allowance: the tally counts from the moment the portal was read, even calls made before the reading was stored", async () => {
+      const { make, done } = await open();
+      try {
+        const s = await make();
+        await s.addUsage({ memory_search: 50, conversation_add_message: 20 }, "demo"); // before the portal was read: in the portal's number already
+        await new Promise((r) => setTimeout(r, 30));
+        const readAt = new Date();
+        await new Promise((r) => setTimeout(r, 30));
+        await s.addUsage({ memory_search: 4, knowledgebase_search: 1, conversation_add_message: 2 }, "recheck"); // after reading, before set-allowance
+        await s.addUsage({ context_search: 3 }, "script");
+        const r = await s.setAllowance({ searches: 900, kbSearches: 950, turns: 800 }, readAt);
+        assert.deepEqual(r.used, { searches: 7, kbSearches: 1, turns: 2 }, "only the calls after the reading count");
+        assert.deepEqual(r.left, { searches: 893, kbSearches: 949, turns: 798 });
+        const u = await s.usage();
+        assert.equal(Date.parse(u.since), readAt.getTime(), "the tally starts at the reading");
+        assert.equal(u.calls["memory_search"], 4);
+        await s.addUsage({ memory_search: 1 }, "site-job");
+        assert.equal((await s.usage()).calls["memory_search"], 5, "and keeps counting after it");
+        const a = await s.allowance();
+        assert.equal(a?.searches, 900);
+        assert.equal(Date.parse(a!.readAt), readAt.getTime());
+        const dump = await s.dumpAll();
+        for (const src of ["demo", "recheck", "script", "site-job"]) assert.ok(dump.includes(src), `the usage log names ${src}`);
+        await s.close();
+        // It survives a restart.
+        const s2 = await make();
+        assert.equal((await s2.allowance())?.turns, 800);
+        await s2.close();
+      } finally { await done(); }
+    });
+
+    test("the reservation uses the stored reading before the env fallback, and with neither reserves nothing", async () => {
+      const { make, done } = await open();
+      try {
+        const s = await make();
+        assert.equal(await s.reserve("none", RUN_COST, null, FLOOR), false, "no reading, no fallback: refused");
+        const huge = { searches: 99999, kbSearches: 99999, turns: 99999 };
+        await s.setAllowance(ROOM3, new Date());
+        const got = await Promise.all(Array.from({ length: 10 }, (_, k) => s.reserve(`r${k}`, RUN_COST, huge, FLOOR)));
+        assert.equal(got.filter(Boolean).length, 3, "the stored reading (room for 3) wins over a larger fallback");
+        await s.close();
+      } finally { await done(); }
+    });
+
+    test("calls that arrive while set-allowance runs are each counted exactly once", async () => {
+      const { make, done } = await open();
+      try {
+        const [s1, s2] = [await make(), await make()];
+        const readAt = new Date(Date.now() - 1000);
+        await Promise.all([
+          ...Array.from({ length: 20 }, (_, k) => (k % 2 ? s1 : s2).addUsage({ memory_search: 1 }, "demo")),
+          s1.setAllowance({ searches: 900, kbSearches: 900, turns: 900 }, readAt),
+        ]);
+        assert.equal((await s2.usage()).calls["memory_search"], 20);
+        assert.equal(await s2.reserve("x", { searches: 900 - 20 - FLOOR.searches, kbSearches: 0, turns: 0 }, null, FLOOR), true, "exactly 20 are held against the reading");
+        await Promise.all([s1.close(), s2.close()]);
+      } finally { await done(); }
+    });
+
+    test("a reading replaces the last one, and the tally restarts from it", async () => {
+      const { make, done } = await open();
+      try {
+        const s = await make();
+        await s.setAllowance({ searches: 500, kbSearches: 500, turns: 500 }, new Date(Date.now() - 60_000));
+        await s.addUsage({ memory_search: 9 }, "demo");
+        await new Promise((r) => setTimeout(r, 30));
+        const r = await s.setAllowance({ searches: 480, kbSearches: 500, turns: 499 }, new Date());
+        assert.deepEqual(r.used, { searches: 0, kbSearches: 0, turns: 0 }, "the 9 searches are in the new reading already");
+        assert.equal((await s.allowance())?.searches, 480);
+        await s.close();
+      } finally { await done(); }
+    });
+
     test("nothing stored holds the words after a job", async () => {
       const { make, done } = await open();
       try {

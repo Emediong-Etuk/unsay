@@ -3,8 +3,9 @@
 # searches from the account's one-time allowance, so that switch waits for the owner's OK.
 #
 # Repository secrets: MEKO_API_KEY, DATABASE_URL (the site's database), UNSAY_SIGNING_KEY_PEM.
-# Repository variables: UNSAY_RECHECKS, UNSAY_ACCOUNT_SEARCHES_LEFT, UNSAY_ACCOUNT_KB_SEARCHES_LEFT,
-# UNSAY_ACCOUNT_TURNS_LEFT (the same numbers the site uses, so both keep the judges' floor).
+# Repository variable: UNSAY_RECHECKS. The allowance is the portal reading stored in the database
+# with npm run set-allowance, the one the site uses, so both keep the judges' floor on one tally.
+# UNSAY_ACCOUNT_SEARCHES_LEFT / _KB_SEARCHES_LEFT / _TURNS_LEFT are an optional fallback only.
 #
 # GitHub runs schedules late, often by 5 to 30 minutes. Each receipt records the real time of its
 # check, and a re-check time that was passed while waiting is recorded as skipped, not run late.
