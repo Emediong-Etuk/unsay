@@ -22,7 +22,7 @@ export async function POST(req: Request, p: P) {
   if (!run) return Response.json({ error: "No such demo run." }, { status: 404 });
   try {
     if (step === "ask" && !run.step2) await step2(run);
-    else if (step === "unsay" && run.step2 && !run.step3) step3(run);
+    else if (step === "unsay" && run.step2 && !run.step3) await step3(run);
     else if (step === "ask-again" && run.step3?.state === "done" && !run.step4) await step4(run);
     else return Response.json({ error: "That step is not available now." }, { status: 409 });
     return Response.json(run);

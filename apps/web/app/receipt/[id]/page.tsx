@@ -12,7 +12,7 @@ const STORE: Record<string, string> = {
 
 export default async function ReceiptPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const r = loadReceipt(id);
+  const r = await loadReceipt(id);
   if (!r) notFound();
   const before = Object.entries(r.counts_before);
   return (

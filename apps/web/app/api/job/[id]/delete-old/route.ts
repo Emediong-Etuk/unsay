@@ -8,7 +8,7 @@ const Body = z.object({ typedName: z.string().max(200) });
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!sameOrigin(req)) return forbidden();
   const s = await getSession();
-  const j = s ? getJob((await params).id, s) : null;
+  const j = s ? await getJob((await params).id, s) : null;
   if (!j) return Response.json({ error: "No such job in this session." }, { status: 404 });
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Type the old datapack's name." }, { status: 400 });

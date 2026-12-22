@@ -25,6 +25,8 @@ export type JobState = {
 export interface JobStore {
   load(id: string): JobState | null;
   save(state: JobState): void;
+  /** For stores that write elsewhere (a database): resolves once every save so far is stored. */
+  flush?(): Promise<void>;
 }
 
 export class MemoryJobStore implements JobStore {
@@ -140,9 +142,11 @@ export class JobRunner {
     const now = () => new Date(this.clock.now()).toISOString();
     this.state.steps[key] = { state: "started", startedAt: now(), tries: (prev?.tries ?? 0) + 1 };
     this.#record();
+    await this.store.flush?.(); // the "started" record is stored before the action runs
     const result = await fn();
     this.state.steps[key] = { ...this.state.steps[key]!, state: "done", endedAt: now(), result: result as unknown };
     this.#record();
+    await this.store.flush?.();
     return result;
   }
 

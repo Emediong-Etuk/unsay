@@ -1,16 +1,17 @@
 // Own-datapack jobs, run inside the web server. The exact words live only in this
-// process's memory for the job and are dropped when it ends. Job files on disk hold only
-// ids, counts and masked previews (the core's job store never holds the words).
-import { randomBytes } from "node:crypto";
-import { join } from "node:path";
+// process's memory for the job and are dropped when it ends. The store (files or Postgres)
+// holds only ids, counts, the approved list and masked previews, never the words. After a
+// restart a job's page can still be read, but a job that had not finished needs a new scan,
+// because the words are gone with the old process.
+import { createHash, randomBytes } from "node:crypto";
 import {
   Matcher, WordsTooShort, looksLikeSecret, find, chooseRoute, probeQuestions, probeIndex, quickRoute, prepareMove, finishMove,
-  placeOf, planFor, check, checkerHelpers, buildReceipt, JobRunner, FileJobStore, MOVE_WARNINGS, DeleteRefused,
+  placeOf, planFor, check, checkerHelpers, buildReceipt, JobRunner, MOVE_WARNINGS, DeleteRefused,
 } from "@unsay/core";
 import type { Inventory, RouteDecision, CopyOutcome, CheckReport, MovePrepared, StoreName } from "@unsay/core";
 import { clientsFor, whoAmI } from "./meko.ts";
 import { saveReceipt } from "./receipts.ts";
-import { REPO_ROOT } from "./keys.ts";
+import { store } from "./store/index.ts";
 import type { Session } from "./session.ts";
 
 export const MOVES_ALLOWED = () => process.env.UNSAY_ALLOW_MOVES === "1";
@@ -48,19 +49,27 @@ type Job = JobView & {
 
 const g = globalThis as unknown as { __unsayJobs?: Map<string, Job> };
 const jobs: Map<string, Job> = (g.__unsayJobs ??= new Map<string, Job>());
-const store = new FileJobStore(join(REPO_ROOT, ".data", "jobs"));
-
 const now = () => new Date().toISOString();
-const note = (j: Job, text: string) => j.events.push({ at: now(), text });
+const sessionHash = (id: string) => createHash("sha256").update(`unsay-session:${id}`).digest("hex");
+/** Saves the job's page (no words) so it can still be read after a restart. */
+const persist = (j: Job) => { void store().then((s) => s.saveJobPage(j.id, sessionHash(j.sessionId), view(j))).catch(() => undefined); };
+const note = (j: Job, text: string) => { j.events.push({ at: now(), text }); persist(j); };
 
 export function view(j: Job): JobView {
   const { sessionId: _s, matcher: _m, clients: _c, inv: _i, myUserId: _u, ownedDatapacks: _o, startedAt: _st, ...v } = j;
   return v;
 }
 
-export function getJob(id: string, session: Session): Job | null {
+export async function getJob(id: string, session: Session): Promise<Job | null> {
   const j = jobs.get(id);
-  return j && j.sessionId === session.id ? j : null;
+  if (j) return j.sessionId === session.id ? j : null;
+  // Not in this process (a restart, or another server): the stored page, read-only.
+  if (!/^[A-Za-z0-9_-]{16}$/.test(id)) return null;
+  const saved = await (await store()).loadJobPage(id);
+  if (!saved || saved.sessionHash !== sessionHash(session.id)) return null;
+  const page = saved.page as JobView;
+  const unfinished = ["scanned", "running", "checking", "awaiting_delete"].includes(page.state);
+  return { ...page, sessionId: session.id, ...(unfinished ? { state: "stopped" as const, error: "The server restarted, so this job stopped. Its steps so far are recorded; scan again to finish." } : {}) };
 }
 
 export async function startScan(session: Session, datapackId: string, label: string, words: string): Promise<JobView> {
@@ -119,7 +128,7 @@ const alsoCheck = (inv: Inventory): StoreName[] => {
 };
 
 /** Starts the approved job in the background. */
-export function approve(j: Job, keys: string[]): void {
+export async function approve(j: Job, keys: string[]): Promise<void> {
   if (j.state !== "scanned") throw new Error("This job has already started.");
   if (!j.matcher || !j.clients || !j.inv) throw new Error("This job expired. Please scan again.");
   const known = new Set(j.copies.map((c) => c.key));
@@ -128,13 +137,15 @@ export function approve(j: Job, keys: string[]): void {
   if (j.route.route === "move" && !MOVES_ALLOWED()) throw new Error("Moves are switched off on this server for now.");
   j.state = "running";
   j.startedAt = now();
-  const runner = JobRunner.open(store, { id: j.id, kind: j.route.route === "move" ? "move" : "quick", datapackId: j.datapackId, approved }, j.clients!.clock);
+  const st = await store();
+  const runner = JobRunner.open(st.jobs, { id: j.id, kind: j.route.route === "move" ? "move" : "quick", datapackId: j.datapackId, approved }, j.clients!.clock);
   void (j.route.route === "move" ? runMove(j, runner) : runQuick(j, runner)).catch((e) => {
     j.state = "failed";
     j.error = e instanceof Error ? e.message : "The job stopped unexpectedly.";
     note(j, `Stopped: ${j.error}`);
     forget(j);
   });
+  persist(j);
 }
 
 async function runCheck(j: Job, datapackId: string): Promise<CheckReport> {
@@ -147,12 +158,12 @@ async function runCheck(j: Job, datapackId: string): Promise<CheckReport> {
   });
 }
 
-function finish(j: Job, report: CheckReport, extra: { route: "clean_in_place" | "move"; datapackId: string; oldDatapackId?: string; oldRefused?: boolean | null }) {
+async function finish(j: Job, report: CheckReport, extra: { route: "clean_in_place" | "move"; datapackId: string; oldDatapackId?: string; oldRefused?: boolean | null }) {
   const counts: Record<string, number> = {};
   for (const c of j.inv!.copies) counts[c.store] = (counts[c.store] ?? 0) + 1;
   const { questionTexts: _q, ...rep } = report;
   j.report = rep;
-  const saved = saveReceipt(buildReceipt({
+  const saved = await saveReceipt(buildReceipt({
     jobId: j.id, route: extra.route, startedAt: j.startedAt ?? j.createdAt, endedAt: now(), datapackId: extra.datapackId,
     oldDatapackId: extra.oldDatapackId ?? null, countsBefore: counts,
     actions: j.outcomes.map((o) => ({ key: o.key, store: o.store, tool: o.action, result: o.outcome, at: now() })),
@@ -171,7 +182,8 @@ async function runQuick(j: Job, runner: JobRunner) {
   note(j, `Done with ${j.outcomes.length} action${j.outcomes.length === 1 ? "" : "s"}.`);
   const report = await runCheck(j, j.datapackId);
   runner.finish();
-  finish(j, report, { route: "clean_in_place", datapackId: j.datapackId });
+  await runner.store.flush?.();
+  await finish(j, report, { route: "clean_in_place", datapackId: j.datapackId });
 }
 
 async function runMove(j: Job, runner: JobRunner) {
@@ -207,7 +219,8 @@ export async function deleteOld(j: Job, typedName: string): Promise<void> {
     const done = await finishMove(x.runner, t, guard, meter, r, typedName);
     note(j, done.oldIdRefused ? "The old datapack is deleted: Meko now refuses its ID." : "Meko said deleted, but the old ID still answers. We will keep checking.");
     x.runner.finish();
-    finish(j, x.pendingReport, { route: "move", datapackId: done.newDatapackId, oldDatapackId: j.datapackId, oldRefused: done.oldIdRefused });
+    await x.runner.store.flush?.();
+    await finish(j, x.pendingReport, { route: "move", datapackId: done.newDatapackId, oldDatapackId: j.datapackId, oldRefused: done.oldIdRefused });
   } catch (e) {
     if (e instanceof DeleteRefused) throw new Error(e.message);
     throw e;

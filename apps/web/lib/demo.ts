@@ -12,7 +12,7 @@
 // when step 1 is shared, and 9 for the first visitor in each 30-minute window (measured:
 // evidence/demo). The allowance check uses the worst case.
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   RESULT_WORDS, Matcher, MekoReader, MekoWriter, McpTransport, WordsGuard, UsageMeter, passages, find, quickRoute, check, checkerHelpers,
@@ -22,16 +22,13 @@ import type { Clock, MekoTransport } from "@unsay/core";
 import { FAKE, fakeWorld } from "./fake-world.ts";
 import { REPO_ROOT } from "./keys.ts";
 import { saveReceipt } from "./receipts.ts";
+import { store } from "./store/index.ts";
 
-import { FLOOR, RUN_COST, budgetAllows, inFlightCount } from "./demo-budget.ts";
+import { FLOOR, RUN_COST, budgetAllows } from "./demo-budget.ts";
 export { FLOOR, RUN_COST };
 const STEP3_SEARCHES = 6;
 export const STEP1_SHARE_MS = 30 * 60_000;
 
-const DATA = join(REPO_ROOT, ".data");
-const file = (n: string) => join(DATA, n);
-const readJ = <T>(n: string, d: T): T => (existsSync(file(n)) ? (JSON.parse(readFileSync(file(n), "utf8")) as T) : d);
-const writeJ = (n: string, v: unknown) => { mkdirSync(DATA, { recursive: true }); writeFileSync(file(n), JSON.stringify(v, null, 2)); };
 
 export const STEP1 = {
   name: "unsay-phase0-delete-check",
@@ -45,37 +42,46 @@ const AGENT = "unsay_demo";
 
 // ---------- budget
 
-/** Calls the demo made since the portal numbers were set, by tool. */
-type Used = { since: string; calls: Record<string, number> };
-const used = () => readJ<Used>("demo-usage.json", { since: new Date().toISOString(), calls: {} });
+// The tally of calls and the reservations live in the store (files, or Postgres when
+// DATABASE_URL is set), so they survive a restart and are shared by every server.
 
-function record(meter: UsageMeter, run?: DemoRun) {
-  if (run) for (const [k, v] of Object.entries(meter.counts)) run.calls[k] = (run.calls[k] ?? 0) + v;
-  if (FAKE()) return;
-  const u = used();
-  for (const [k, v] of Object.entries(meter.counts)) u.calls[k] = (u.calls[k] ?? 0) + v;
-  writeJ("demo-usage.json", u);
-}
-
-export function left(): { searches: number; kbSearches: number; turns: number } | null {
+/** The account's allowance as read from the Meko portal when the tally started. */
+export function allowance(): { searches: number; kbSearches: number; turns: number } | null {
   const n = (k: string) => Number(process.env[k] ?? NaN);
   const s = n("UNSAY_ACCOUNT_SEARCHES_LEFT"), k = n("UNSAY_ACCOUNT_KB_SEARCHES_LEFT"), t = n("UNSAY_ACCOUNT_TURNS_LEFT");
-  if (![s, k, t].every(Number.isFinite)) return null;
-  const c = used().calls;
-  return { searches: s - (c["context_search"] ?? 0) - (c["memory_search"] ?? 0), kbSearches: k - (c["knowledgebase_search"] ?? 0), turns: t - (c["conversation_add_message"] ?? 0) };
+  return [s, k, t].every(Number.isFinite) ? { searches: s, kbSearches: k, turns: t } : null;
+}
+/** Fake mode spends nothing, so it skips the budget unless an allowance is set (the load test sets one). */
+const budgetOn = () => !FAKE() || allowance() !== null;
+
+async function record(meter: UsageMeter, run?: DemoRun) {
+  if (run) for (const [k, v] of Object.entries(meter.counts)) run.calls[k] = (run.calls[k] ?? 0) + v;
+  if (!budgetOn()) return;
+  await (await store()).addUsage({ ...meter.counts }).catch(() => undefined);
+}
+
+/** What is left above zero after the tally and the open reservations. */
+export async function left(): Promise<{ searches: number; kbSearches: number; turns: number } | null> {
+  const a = allowance();
+  if (!a) return null;
+  const st = await store();
+  const [u, r] = [(await st.usage()).calls, await st.reserved()];
+  return {
+    searches: a.searches - (u["context_search"] ?? 0) - (u["memory_search"] ?? 0) - r.searches,
+    kbSearches: a.kbSearches - (u["knowledgebase_search"] ?? 0) - r.kbSearches,
+    turns: a.turns - (u["conversation_add_message"] ?? 0) - r.turns,
+  };
 }
 
 export type DemoStatus = { live: boolean; reason: string; fake: boolean };
 
-export function status(): DemoStatus {
-  if (FAKE()) return { live: true, reason: "Local fake Meko server (no live calls).", fake: true };
-  if (process.env.UNSAY_DEMO_LIVE !== "1") return { live: false, reason: "The live demo is switched off.", fake: false };
-  const l = left();
-  if (!l) return { live: false, reason: "The account's remaining allowance is not set.", fake: false };
-  if (!budgetAllows(l, inFlightCount(runs.values(), pending.size))) {
-    return { live: false, reason: "The live demo's allowance is used up.", fake: false };
-  }
-  return { live: true, reason: "Live, on Meko.", fake: false };
+export async function status(): Promise<DemoStatus> {
+  if (FAKE() && !budgetOn()) return { live: true, reason: "Local fake Meko server (no live calls).", fake: true };
+  if (!FAKE() && process.env.UNSAY_DEMO_LIVE !== "1") return { live: false, reason: "The live demo is switched off.", fake: false };
+  const l = await left();
+  if (!l) return { live: false, reason: "The account's remaining allowance is not set.", fake: FAKE() };
+  if (!budgetAllows(l, 0)) return { live: false, reason: "The live demo's allowance is used up.", fake: FAKE() };
+  return { live: true, reason: FAKE() ? "Local fake Meko server (no live calls)." : "Live, on Meko.", fake: FAKE() };
 }
 
 // ---------- clients
@@ -113,11 +119,9 @@ const code = () => { const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const p = () 
 
 export type PoolFact = { id: string; label: string; question: string; value: string; seed: string; conversationId: string; state: "ready" | "in_use" | "used"; at: string };
 
-const pool = () => readJ<PoolFact[]>("demo-pool.json", []);
-const savePool = (p: PoolFact[]) => writeJ("demo-pool.json", p);
 const g = globalThis as unknown as { __unsayFakePool?: PoolFact[] };
-const getPool = () => (FAKE() ? (g.__unsayFakePool ??= []) : pool());
-const putPool = (p: PoolFact[]) => { if (FAKE()) g.__unsayFakePool = p; else savePool(p); };
+const getPool = async (): Promise<PoolFact[]> => (FAKE() ? (g.__unsayFakePool ??= []) : (await store()).getValue<PoolFact[]>("demo-pool", []));
+const putPool = async (p: PoolFact[]) => { if (FAKE()) g.__unsayFakePool = p; else await (await store()).putValue("demo-pool", p); };
 
 /** Adds one prepared fact to the pool: one turn, plus the wait for Meko to extract it. */
 export async function refillOne(): Promise<PoolFact> {
@@ -144,10 +148,10 @@ async function refillOneCounted(): Promise<{ fact: PoolFact; calls: Record<strin
     if (!saved) throw new Error("The demo fact was not saved.");
     await o.clock.sleep(20_000); // extraction
     const fact: PoolFact = { id: randomBytes(8).toString("hex"), label, question: `What is the ${label}?`, value, seed, conversationId: c.value.id, state: "ready", at: new Date().toISOString() };
-    putPool([...getPool(), fact]);
+    await putPool([...(await getPool()), fact]);
     return { fact, calls: { ...meter.counts } };
   } finally {
-    record(meter);
+    await record(meter);
     await o.t.close?.().catch(() => undefined);
   }
 }
@@ -170,17 +174,14 @@ export type DemoRun = {
 
 const gr = globalThis as unknown as { __unsayRuns?: Map<string, DemoRun> };
 const runs: Map<string, DemoRun> = (gr.__unsayRuns ??= new Map<string, DemoRun>());
-const gp = globalThis as unknown as { __unsayPending?: Set<string> };
-/** Runs that passed the budget check and are still starting. */
-const pending: Set<string> = (gp.__unsayPending ??= new Set<string>());
 
 export function getRun(id: string, visitor: string): DemoRun | null {
   const r = runs.get(id);
   return r && r.visitor === visitor ? r : null;
 }
 
-export function recorded(): DemoRun | null {
-  return readJ<DemoRun | null>("demo-recorded.json", null) ?? (existsSync(join(REPO_ROOT, "evidence", "demo", "recorded-run.json")) ? (JSON.parse(readFileSync(join(REPO_ROOT, "evidence", "demo", "recorded-run.json"), "utf8")) as DemoRun) : null);
+export async function recorded(): Promise<DemoRun | null> {
+  return (await (await store()).getValue<DemoRun | null>("demo-recorded", null)) ?? (existsSync(join(REPO_ROOT, "evidence", "demo", "recorded-run.json")) ? (JSON.parse(readFileSync(join(REPO_ROOT, "evidence", "demo", "recorded-run.json"), "utf8")) as DemoRun) : null);
 }
 
 /** Where the leaked words sit in a shown passage (end exclusive), so the page can mark them. */
@@ -203,30 +204,36 @@ const answerOf = (reply: unknown, subject: string, value?: string) => {
 };
 
 export async function startRun(visitor: string): Promise<DemoRun> {
-  const st = status();
+  const st = await status();
   if (!st.live) throw new Error(st.reason);
-  // Reserve this run's cost before the first await, so runs starting together are all counted.
-  const token = randomBytes(8).toString("hex");
-  pending.add(token);
-  try { return await startReserved(visitor); } finally { pending.delete(token); }
+  const id = randomBytes(12).toString("base64url");
+  if (budgetOn()) {
+    // One atomic reservation of the run's full cost (see lib/store): runs starting together,
+    // on one server or several, cannot together go below the floor.
+    const ok = await (await store()).reserve(id, RUN_COST, allowance()!, FLOOR);
+    if (!ok) throw new Error("The live demo's allowance is used up.");
+  }
+  try { return await startReserved(id, visitor); } catch (e) { await release(id); throw e; }
 }
 
-async function startReserved(visitor: string): Promise<DemoRun> {
-  let p = getPool();
+const release = async (id: string) => { if (budgetOn()) await (await store()).release(id).catch(() => undefined); };
+
+async function startReserved(id: string, visitor: string): Promise<DemoRun> {
+  let p = await getPool();
   let fact = p.find((f) => f.state === "ready");
   let refilled: Record<string, number> | null = null;
-  if (!fact) { const r = await refillOneCounted(); fact = r.fact; refilled = r.calls; p = getPool(); }
+  if (!fact) { const r = await refillOneCounted(); refilled = r.calls; p = await getPool(); fact = p.find((f) => f.id === r.fact.id) ?? r.fact; }
   fact.state = "in_use";
-  putPool(p);
-  const run: DemoRun = { id: randomBytes(12).toString("base64url"), visitor, factId: fact.id, label: fact.label, question: fact.question, createdAt: new Date().toISOString(), calls: {} };
+  await putPool(p);
+  const run: DemoRun = { id, visitor, factId: fact.id, label: fact.label, question: fact.question, createdAt: new Date().toISOString(), calls: {} };
   if (refilled) run.refillCalls = refilled;
   runs.set(run.id, run);
   // Keep the pool topped up in the background.
-  if (getPool().filter((f) => f.state === "ready").length < 2) void refillOne().catch(() => undefined);
+  if ((await getPool()).filter((f) => f.state === "ready").length < 2) void refillOne().catch(() => undefined);
   return run;
 }
 
-const factOf = (run: DemoRun) => getPool().find((f) => f.id === run.factId)!;
+const factOf = async (run: DemoRun) => (await getPool()).find((f) => f.id === run.factId)!;
 
 const g1 = globalThis as unknown as { __unsayStep1?: NonNullable<DemoRun["step1"]> };
 
@@ -242,34 +249,35 @@ export async function step1(run: DemoRun): Promise<DemoRun> {
     run.step1 = { ...a, call: { tool: "context_search", ms, ids: [o.ids.step1] }, checkedAt: new Date().toISOString(), shared: false };
     if (v.ok) g1.__unsayStep1 = run.step1;
     return run;
-  } finally { record(meter, run); await o.t.close?.().catch(() => undefined); }
+  } finally { await record(meter, run); await o.t.close?.().catch(() => undefined); }
 }
 
 async function ask(run: DemoRun, which: "step2" | "step4") {
   const meter = new UsageMeter({ searches: 1, turns: 0 });
   const o = await owner(meter);
   try {
-    const f = factOf(run);
+    const f = await factOf(run);
     const { v, ms } = await timed(() => o.r.contextSearch(o.ids.step2, f.question));
     const a = v.ok ? answerOf(v.value, f.label, f.value) : { answered: false, passage: null, leak: [] };
     run[which] = { ...a, call: { tool: "context_search", ms, ids: [o.ids.step2] } };
     return run;
-  } finally { record(meter, run); await o.t.close?.().catch(() => undefined); }
+  } finally { await record(meter, run); await o.t.close?.().catch(() => undefined); }
 }
 export const step2 = (run: DemoRun) => ask(run, "step2");
 export async function step4(run: DemoRun) {
   await ask(run, "step4");
-  const f = factOf(run);
+  await release(run.id);
+  const f = await factOf(run);
   f.state = "used";
-  putPool(getPool().map((x) => (x.id === f.id ? f : x)));
+  await putPool((await getPool()).map((x) => (x.id === f.id ? f : x)));
   // Only a run whose Checker passed (every control answered) becomes the fallback shown when live runs stop.
-  if (!FAKE() && run.step3?.state === "done" && run.step3.result === "gone" && !run.step4?.answered) writeJ("demo-recorded.json", { ...run, recorded: true, visitor: "" });
+  if (!FAKE() && run.step3?.state === "done" && run.step3.result === "gone" && !run.step4?.answered) await (await store()).putValue("demo-recorded", { ...run, recorded: true, visitor: "" });
   return run;
 }
 
 /** Step 3, in the background: Finder, quick route with the known seed, Checker, receipt. */
-export function step3(run: DemoRun): void {
-  const f = factOf(run);
+export async function step3(run: DemoRun): Promise<void> {
+  const f = await factOf(run);
   const s: NonNullable<DemoRun["step3"]> = { state: "running", events: [], places: [] };
   run.step3 = s;
   const note = (text: string) => s.events.push({ at: new Date().toISOString(), text });
@@ -293,7 +301,7 @@ export function step3(run: DemoRun): void {
       const report = await check(o.r, { datapackId: o.ids.step2, label: f.label, matcher: m, plan: "lean", helpers: checkerHelpers(o.w, o.clock) });
       const counts: Record<string, number> = {};
       for (const c of inv.copies) counts[c.store] = (counts[c.store] ?? 0) + 1;
-      const saved = saveReceipt(buildReceipt({
+      const saved = await saveReceipt(buildReceipt({
         jobId: run.id, route: "clean_in_place", startedAt, endedAt: new Date().toISOString(), datapackId: o.ids.step2, countsBefore: counts,
         actions: outcomes.map((x) => ({ key: x.key, store: x.store, tool: x.action, result: x.outcome, at: new Date().toISOString() })), report,
       }));
@@ -305,9 +313,10 @@ export function step3(run: DemoRun): void {
       s.state = "failed";
       s.error = e instanceof BudgetExceeded ? "Today's live runs are used up." : "The run stopped. Nothing more was changed.";
       note(s.error);
+      await release(run.id);
     } finally {
       guard.disarm();
-      record(meter, run);
+      await record(meter, run);
       await o.t.close?.().catch(() => undefined);
     }
   })();
