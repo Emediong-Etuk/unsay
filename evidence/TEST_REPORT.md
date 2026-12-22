@@ -1,6 +1,19 @@
 # Test report
 
-Every run is listed, newest first. Failures are listed even when fixed.
+Every run is listed in the order it ran. Failures are listed even when fixed.
+Times are UTC. Commits are on `master` at https://github.com/Emediong-Etuk/unsay.
+
+## Results
+
+| Test | Result | Date and commit | Command | Evidence |
+|---|---|---|---|---|
+| Exact-text move (live) | **Passed.** 7 of 7 copies matched the original text exactly (all 7 were already exact before any fix). A copy reworded on purpose was restored exactly by `memory_update`, made no extra memory and kept its metadata. | 18 Dec 2026, 16:11; `5074ad5` | `node scripts/phase0b.ts restore` | `evidence/phase0b/restore_result.json`, finding 12 |
+| B5, a teammate's agent (live) | **Leaks to teammates.** A Viewer's `context_search` returned the Thornbury gate code from a conversation its owner deleted at 12:32:52. It was not in the Viewer's conversation list. The kept Silverbrook fact was found and listed, as expected. 1 of 1 each. | 18 Dec 2026, 16:22; `92c57df` | `node scripts/phase0b-viewer.ts` | `evidence/phase0b/b5_result.json`, finding 13 |
+| B8, delete with search off (live) | **Gone after 30 to 60 minutes.** Deleted 15:41:35. Listed and readable at 0 and 30 minutes, gone from both at 60 minutes (16:41:39). 1 sample. | 18 Dec 2026, 15:41 to 16:41; `1f94779` | `node scripts/phase0b.ts b8` | `evidence/phase0b/b8_state.json`, finding 15 |
+| Live demo, 3 runs (live) | **3 of 3 Gone**, every control answered, every receipt verifies. 9, 8 and 8 searches (2 of each `knowledgebase_search`), 2 turns each. | 18 Dec 2026, 20:44 to 20:50; `40f1d13` | `node scripts/e2e/demo-live-runs.mjs 3` | `evidence/demo/README.md` |
+| Core and command line (fake Meko) | **111 passed, 0 failed** (99 core, 12 command line) | 18 Dec 2026, `2c7c208`; again 22 Dec 2026, same code | `npm test` | Run 5 below |
+| Browser (Playwright, fake Meko) | **12 passed, 0 failed** | 18 Dec 2026, `8d0cbc2` | `npm run e2e -w @unsay/web` | Run 4 below |
+| **All tests** | **123 passed, 0 failed** | 18 Dec 2026, `2c7c208` | | |
 
 ## Run 1: core (Meko client, guard, matcher, fake Meko)
 
@@ -76,3 +89,46 @@ Every run is listed, newest first. Failures are listed even when fixed.
 
 **Failures during development, fixed:**
 - The table test expected 90 combinations; there are 120. `verify.mjs` agreed with core on all of them; only the expected count was wrong.
+
+## Run 4: web app and browser tests (Playwright)
+
+- **Date:** 18 December 2026
+- **Commit:** `8d0cbc2`
+- **Command:** `npm run build -w @unsay/web`, then a fake-mode server in `apps/web`
+  (`UNSAY_FAKE_MEKO=1 UNSAY_DEMO_RUNS_PER_HOUR=100 npx next start --port 3001`), then
+  `npm run e2e -w @unsay/web`. One worker, the installed Chrome. The build and the browser never ran at the same time.
+- **Result:** 12 tests, 12 passed, 0 failed.
+- **What they check:** the home page, the three-places picture and its reduced-motion still, keyboard
+  use, the tour, a full demo through to a receipt that verifies, the datapack page, no sideways
+  scrolling at 360 px, and security (a cross-site POST is refused; another visitor cannot read a run).
+
+**Failures during development, fixed:**
+- The tour test pressed a key before the Next button had focus. The test now waits for focus; the keyboard itself worked.
+- Repeated runs hit the demo's limit of 5 runs per address per hour, and the page showed the right message.
+  The limit is now set by `UNSAY_DEMO_RUNS_PER_HOUR` (default 5), raised only on the test server.
+
+## Run 5: command line
+
+- **Date:** 18 December 2026, repeated 22 December 2026 on the same code
+- **Commit:** `2c7c208`
+- **Command:** `npm test` (Node 26.13.0, Windows 11). Against the fake Meko server only.
+- **Result:** 111 tests, 111 passed, 0 failed: 99 core and 12 command line (`apps/cli/test/cli.test.ts`).
+  `unsay verify evidence/demo/live-run-1-receipt.json` answered OK.
+
+**Failures during development, fixed:**
+- A test conversation title was too short to search with, which forced the move route. The title was lengthened.
+- Remove with no known seed correctly gave "Hidden, not erased" (finding 15). The tests expected Gone; they now expect exit code 2.
+- `verifyReceipt` takes a key object, not a string; the command line now passes one.
+
+## Run 6: live demo on Meko
+
+- **Date:** 18 December 2026, about 20:44 to 20:50 UTC
+- **Commit:** `40f1d13` (code from `5359699`)
+- **Command:** a local server with the live demo on (localhost only), then `node scripts/e2e/demo-live-runs.mjs 3`.
+- **Result:** 3 of 3 runs ended Gone; the memory, conversation and promoted controls all answered;
+  all 3 receipts pass `node scripts/verify.mjs`. Searches per run: 9, 8, 8. Details: `evidence/demo/README.md`.
+
+**Failure, fixed:** the 3 runs before this ended "Can't tell", because the Checker did not read
+`chunk_text` in Meko's live `knowledgebase_search` reply. The parser and the fake server were fixed
+and a test was added; with the fix removed, 6 tests fail. Those runs are kept in
+`evidence/demo/runs-with-kb-parser-bug/`.
