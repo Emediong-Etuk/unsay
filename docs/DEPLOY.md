@@ -1,0 +1,178 @@
+# Deploy: Render (free) and the GitHub re-checks
+
+Step by step, for the owner. No account has been made: you make the Render account.
+
+Two rules hold all the way through:
+
+- **No value is ever written here, or typed where others can see it.** Each value has a source: a
+  file in the repo folder and a key name. `npm run copy-secret` puts it on the clipboard without
+  showing it:
+
+  ```
+  npm run copy-secret -- .env.live DATABASE_URL     one key's value from an env file
+  npm run copy-secret -- .keys/unsay-signing.pem    a whole file, line breaks kept
+  ```
+
+  It prints only how many characters it copied. Paste with Ctrl+V, then copy something else to
+  clear the clipboard. It works in CMD, PowerShell and bash.
+- **Nothing that spends the account's allowance goes on here.** The live demo stays off, and the
+  re-checks stay off. The order for switching things on is at the end, and every step in it
+  waits for your OK.
+
+The Render steps follow Render's docs as read on 22 Dec 2026 ("Infrastructure as code", "Blueprint
+spec", "Environment variables", "Node version", "Free instances"). Where those pages did not say
+what a screen looks like, these steps say so.
+
+## Part 1. Render, from `render.yaml`
+
+### 1.1 Make the Blueprint
+
+1. Sign in to the Render Dashboard with GitHub, so Render can see the repo
+   `Emediong-Etuk/unsay`.
+2. Click **New**, then **Blueprint**.
+3. Click **Connect** next to `Emediong-Etuk/unsay`.
+4. Name the Blueprint `unsay` and choose branch `master`. Leave **Blueprint Path** empty:
+   `render.yaml` is at the repo root.
+5. Render lists what it will make: one web service, `unsay`, on the **Free** plan, in Frankfurt.
+   If it shows errors in the file instead, stop and send me the error text.
+6. Render asks for the values of the settings marked `sync: false`. Its docs say this happens
+   "only when it first creates a service", and that later changes are made on the service's
+   **Environment** page. Fill them in from the table in 1.2.
+7. Click **Deploy Blueprint**.
+
+### 1.2 The settings
+
+**Already in `render.yaml`:** you type nothing for these.
+
+| Key | Value | Why |
+|---|---|---|
+| `NODE_VERSION` | `24` | the Node that CI tests with (Render's docs: this setting comes first) |
+| `UNSAY_FREE_HOST` | `1` | shows the line that the first visit after a quiet spell takes about a minute |
+| `UNSAY_SIGNING_KEY_FILE` | `/etc/secrets/unsay-signing.pem` | where Render puts the Secret File from 1.3 |
+| `UNSAY_DEMO_LIVE` | `0` | the live demo is off |
+
+**Asked for at step 6** (`sync: false`):
+
+| Key | Where the value comes from | Notes |
+|---|---|---|
+| `DATABASE_URL` | `.env.live`, key `DATABASE_URL`: `npm run copy-secret -- .env.live DATABASE_URL` | the Neon `production` branch |
+| `UNSAY_SESSION_SECRET` | the file `.keys/session-secret`: `npm run copy-secret -- .keys/session-secret` | keeps visitors signed in across restarts. Without it, each restart makes a new secret and signs everyone out |
+| `UNSAY_ORIGIN` | the site's own address. Render gives it after the first deploy (1.4). Type `https://unsay.onrender.com` now, and correct it in 1.4 if Render gives another | used for Meko sign-in |
+| `MEKO_API_KEY` | **leave empty for now.** Later: `.env`, key `MEKO_API_KEY` | only the live demo uses it, and it is off |
+
+Settings this deploy must **not** have: `UNSAY_FAKE_MEKO`, `UNSAY_ENV_FILE`, `UNSAY_STORE`,
+`UNSAY_DATA_DIR`, and the `UNSAY_ACCOUNT_*_LEFT` fallbacks. Without those fallbacks, the demo can
+only use a reading stored with `npm run set-allowance`.
+
+### 1.3 The signing key, as a Secret File
+
+The key spans several lines. Render's docs show multi-line values only for a bulk `.env` import,
+and do not say whether a single value box keeps line breaks. So the key goes in as a **Secret
+File**, which Render describes as being for files such as a private key. Render puts it at
+`/etc/secrets/<file name>`.
+
+1. Open the `unsay` service, then **Environment**.
+2. Under **Secret Files**, click **Edit** if it is there, then **Add file**.
+3. File name: `unsay-signing.pem`. That is the name `UNSAY_SIGNING_KEY_FILE` points to.
+4. Run `npm run copy-secret -- .keys/unsay-signing.pem`, click in the contents box, press Ctrl+V,
+   then click **Done**.
+5. Save. If Render offers a choice, pick the option that also redeploys.
+
+This is the same key, id `affeae69d896a2a9`, that signed every receipt so far. So old and new
+receipts verify against the one public key in `keys/unsay-public.json`.
+
+### 1.4 First deploy and the address
+
+1. `render.yaml` sets `autoDeployTrigger: "off"`: Render deploys only when you start a deploy, not
+   on every push. The Blueprint's first creation deploys once by itself.
+2. The build runs `npm ci` and builds the site, and takes a few minutes. Render's docs I read do not
+   say where the service's address and logs appear on screen. They are on the `unsay` service's
+   own page.
+3. The address ends in `.onrender.com`. If it is not `https://unsay.onrender.com`, go to
+   **Environment**, set `UNSAY_ORIGIN` to the real address, save, and redeploy.
+
+### 1.5 Check it worked, with the live demo off
+
+Open these in a browser. Nothing here makes a Meko call.
+
+1. `https://<your address>/`. The first load after a quiet spell can take about a minute: that is
+   the free host waking up. The home page should load, with the line at the bottom: "This site runs
+   on a free host. After a quiet spell it goes to sleep, so the first visit takes about a minute to
+   load."
+2. `https://<your address>/api/demo/status`. It should contain `"live":false` and `"reason":"The
+   live demo is switched off."`, with a `"recorded"` run. That run comes from the production
+   database, so this also shows `DATABASE_URL` works.
+3. `https://<your address>/receipt/dQCdxjqH9jvBL3uAXZetoUBW`. It should show the recorded run's
+   receipt, result **Gone**, key `affeae69d896a2a9`. It too comes from the database.
+4. On the home page, click **Try it yourself**. It should show the recorded run, not start a live
+   one.
+5. `https://<your address>/verify`. Paste the JSON from step 3's link `/api/receipt/dQCdxjqH9jvBL3uAXZetoUBW`:
+   the signature should verify.
+6. To check a new receipt can be signed with the Secret File, sign in with your own Meko key on
+   `/connect` and run a scan. A scan only reads, but it spends a few searches from that account.
+   So **only with your OK**, and only after set-allowance, if that account is the hackathon
+   account. Until then, steps 1 to 5 are enough.
+
+Known costs of the free plan (`docs/HOSTING.md`):
+- it sleeps after 15 quiet minutes;
+- its disk is wiped on every restart: everything that matters is in the database, but the Meko
+  sign-in client registers itself again after a restart (one Meko call, not a search);
+- 750 free hours a month per workspace.
+
+## Part 2. GitHub: what `recheck.yml` needs
+
+Open https://github.com/Emediong-Etuk/unsay, then **Settings**, **Secrets and variables**,
+**Actions**.
+
+### 2.1 Secrets (the **Secrets** tab, **New repository secret**)
+
+| Name | Where the value comes from |
+|---|---|
+| `MEKO_API_KEY` | `.env`, key `MEKO_API_KEY`: `npm run copy-secret -- .env MEKO_API_KEY` |
+| `DATABASE_URL` | `.env.live`, key `DATABASE_URL`: `npm run copy-secret -- .env.live DATABASE_URL` |
+| `UNSAY_SIGNING_KEY_PEM` | the file `.keys/unsay-signing.pem`: `npm run copy-secret -- .keys/unsay-signing.pem`. The secret box keeps line breaks; a key whose breaks became `\n` works too |
+
+For each one, type the name, paste the value, then click **Add secret**. GitHub never shows a secret
+again after it is saved.
+
+### 2.2 Variables (the **Variables** tab)
+
+Add **none yet.** `UNSAY_RECHECKS` switches the re-checks on: it is set to `on` only at step 5 of
+the order below. The `UNSAY_ACCOUNT_*_LEFT` variables are a fallback that is not needed: the
+workflow uses the reading stored with `npm run set-allowance`.
+
+### 2.3 Check the secrets with a dry run (no Meko call)
+
+1. Open the **Actions** tab, choose **recheck** on the left, then click **Run workflow**.
+2. Leave **live** unticked, then click the green **Run workflow**.
+3. Open the run. The step "Re-check what is due" should print `... demo receipt(s) have a re-check
+   due.` That shows `DATABASE_URL` works. While `UNSAY_RECHECKS` is not `on`, the run never calls
+   Meko, even if **live** is ticked.
+
+## Order for going live: each step waits for your OK
+
+Nothing goes live before `set-allowance`.
+
+1. **Live jobs** (`docs/LIVE_JOBS_PLAN.md`: 30 jobs on account 1, in `unsay-phase0b-b1`). They
+   spend searches and turns, and their calls go into the one tally (source `script`). **Waits for
+   your go.**
+2. **Live moves** (`docs/LIVE_MOVES_PLAN.md`: 3 moves on the second account, 6 datapacks, 3 old
+   ones deleted as part of the moves). **Waits for your go, and for the second account's
+   datapack limit.**
+3. **You read the Meko portal** for the hackathon account: memory searches, knowledge searches and
+   turns left, and the time you read them.
+4. **You run set-allowance**, from the repo folder:
+
+   ```
+   npm run set-allowance -- --searches N --kb N --turns N --read-at <the time you read it, e.g. 2026-12-27T10:05:00Z>
+   ```
+
+   It prints what was used since that time and how far above the judges' floor that leaves.
+5. **Then the live demo goes on**, only after step 4, and only with your OK:
+   - locally: `npm run live -- --demo-on`. It refuses to start until a reading is stored;
+   - on Render: **Environment**, set `MEKO_API_KEY` (from `.env`), `UNSAY_DEMO_LIVE` to `1` and
+     `UNSAY_DEMO_LOCAL_ONLY` to `0`, then save and redeploy;
+   - re-checks: on GitHub, **Variables**, **New repository variable**, `UNSAY_RECHECKS` = `on`.
+
+   Each run reserves its full cost against the stored reading, and stops at the judges' floor of
+   30 searches and 10 turns.

@@ -16,6 +16,23 @@ if (!existsSync(join(ROOT, ".env.live"))) {
   process.exit(1);
 }
 const demoOn = args.includes("--demo-on");
+if (demoOn) {
+  // Nothing goes live before a portal reading is stored (docs/DEPLOY.md): the live demo would
+  // otherwise have no allowance to keep the judges' floor on.
+  const { PgStore } = await import("../apps/web/lib/store/postgres.ts");
+  const { parseEnv } = await import("node:util");
+  const { readFileSync } = await import("node:fs");
+  const url = parseEnv(readFileSync(join(ROOT, ".env.live"), "utf8"))["DATABASE_URL"];
+  const st = new PgStore(url, { max: 1, exitOnIdle: true });
+  await st.init();
+  const reading = await st.allowance();
+  await st.close();
+  if (!reading) {
+    console.log("No portal reading is stored yet. Run npm run set-allowance first (docs/DEPLOY.md, step order). The live demo was not switched on.");
+    process.exit(1);
+  }
+  console.log(`Portal reading of ${reading.readAt}: ${reading.searches} searches, ${reading.kbSearches} knowledge searches, ${reading.turns} turns.`);
+}
 launch(args, {
   UNSAY_FAKE_MEKO: undefined,       // never fake mode here
   UNSAY_ENV_FILE: ".env.live",      // the production database; only DATABASE_URL is read from it

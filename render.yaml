@@ -12,7 +12,7 @@ services:
     # The site finds the repo from its own folder, so it is started from apps/web.
     startCommand: cd apps/web && npx next start --port $PORT
     healthCheckPath: /api/demo/status
-    autoDeploy: false
+    autoDeployTrigger: "off" # deploys only when you start one (autoDeploy: false is deprecated)
     envVars:
       - key: NODE_VERSION
         value: "24"
@@ -21,8 +21,10 @@ services:
       # Set these in the Render dashboard (sync: false keeps them out of this file).
       - key: DATABASE_URL # the Neon "production" branch, as in .env.live (see docs/STORAGE.md)
         sync: false
-      - key: UNSAY_SIGNING_KEY_PEM # the receipt signing key (key id affeae69d896a2a9), so receipts verify
-        sync: false
+      # The receipt signing key (key id affeae69d896a2a9), so receipts verify: added in the dashboard
+      # as a Secret File named unsay-signing.pem, which Render puts at this path (docs/DEPLOY.md).
+      - key: UNSAY_SIGNING_KEY_FILE
+        value: /etc/secrets/unsay-signing.pem
       - key: UNSAY_SESSION_SECRET # base64 of 32 random bytes; keeps sessions across restarts
         sync: false
       - key: UNSAY_ORIGIN # the site's own https address, for Meko sign-in

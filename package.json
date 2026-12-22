@@ -17,7 +17,8 @@
     "recheck": "node scripts/recheck.ts",
     "migrate-data": "node scripts/migrate-data.ts",
     "live": "node scripts/live.mjs",
-    "set-allowance": "node scripts/set-allowance.ts"
+    "set-allowance": "node scripts/set-allowance.ts",
+    "copy-secret": "node scripts/copy-secret.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3"

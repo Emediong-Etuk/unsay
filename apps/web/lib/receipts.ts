@@ -12,7 +12,14 @@ import { store } from "./store/index.ts";
 let cached: KeyObject | null = null;
 function signingKey(): KeyObject {
   if (cached) return cached;
-  const pem = process.env.UNSAY_SIGNING_KEY_PEM ?? (existsSync(keyFile("unsay-signing.pem")) ? readFileSync(keyFile("unsay-signing.pem"), "utf8") : null);
+  // In order: a file named by UNSAY_SIGNING_KEY_FILE (on Render, a Secret File under /etc/secrets/),
+  // the PEM text in UNSAY_SIGNING_KEY_PEM (a pasted key whose line breaks became "\n" still works),
+  // then .keys/unsay-signing.pem.
+  const file = process.env.UNSAY_SIGNING_KEY_FILE;
+  const pem = (file && existsSync(file) ? readFileSync(file, "utf8") : null)
+    ?? process.env.UNSAY_SIGNING_KEY_PEM?.replace(/\\n/g, "\n")
+    ?? (existsSync(keyFile("unsay-signing.pem")) ? readFileSync(keyFile("unsay-signing.pem"), "utf8") : null);
+  if (file && !existsSync(file)) throw new Error("UNSAY_SIGNING_KEY_FILE names a file that is not there.");
   if (!pem) throw new Error("No receipt signing key. Run: node scripts/keygen.ts");
   cached = createPrivateKey(pem);
   return cached;

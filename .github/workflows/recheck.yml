@@ -1,6 +1,8 @@
 # Re-checks of the live demo's Gone receipts, on a schedule, so they run while the free host sleeps.
-# It does nothing until the repository variable UNSAY_RECHECKS is set to "on". Re-checks spend
+# Nothing is spent until the repository variable UNSAY_RECHECKS is set to "on": re-checks spend
 # searches from the account's one-time allowance, so that switch waits for the owner's OK.
+# A manual run (Actions > recheck > Run workflow) with "live" unticked is a dry run at any time: it
+# reads the database and lists what is due, and makes no Meko call. Use it to test the secrets.
 #
 # Repository secrets: MEKO_API_KEY, DATABASE_URL (the site's database), UNSAY_SIGNING_KEY_PEM.
 # Repository variable: UNSAY_RECHECKS. The allowance is the portal reading stored in the database
@@ -26,7 +28,8 @@ permissions:
   contents: read
 jobs:
   recheck:
-    if: vars.UNSAY_RECHECKS == 'on'
+    # Scheduled runs only when switched on; a manual run always (a dry run unless live is ticked and switched on).
+    if: github.event_name == 'workflow_dispatch' || vars.UNSAY_RECHECKS == 'on'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -44,7 +47,7 @@ jobs:
           UNSAY_ACCOUNT_KB_SEARCHES_LEFT: ${{ vars.UNSAY_ACCOUNT_KB_SEARCHES_LEFT }}
           UNSAY_ACCOUNT_TURNS_LEFT: ${{ vars.UNSAY_ACCOUNT_TURNS_LEFT }}
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.live }}" = "true" ]; then
+          if [ "${{ vars.UNSAY_RECHECKS }}" = "on" ] && { [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.live }}" = "true" ]; }; then
             npm run recheck -- --live
           else
             npm run recheck
