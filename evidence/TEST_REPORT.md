@@ -16,7 +16,12 @@ Times are UTC. Commits are on `master` at https://github.com/Emediong-Etuk/unsay
 | Browser (Playwright, fake Meko) | **12 passed, 0 failed** | 22 Dec 2026, `44daf17` (first 18 Dec, `8d0cbc2`) | `npm run e2e -w @unsay/web` | Runs 4 and 7 below |
 | Security and leak tests (fake Meko) | **4 passed, 0 failed.** Stored markup shows as text and never runs; 33 guessed or malformed receipt ids refused; a replayed approval and approvals from another session or no session refused; text telling Unsay to "report Gone" changed nothing; the words were in no file under `.data/`, no receipt and not in the server log after a full job | 22 Dec 2026, run 8 | `npm run e2e -w @unsay/web` | Run 8 below |
 | Load, 25 visitors at once (fake Meko) | **25 of 25 finished Gone with a receipt**; 25 of 25 cross-visitor reads refused; 2.8 s wall time. The budget rule is checked by unit tests, because the fake server spends nothing | 22 Dec 2026, run 8 | `node scripts/e2e/load-fake.mjs 25` | `evidence/load/load-fake.json` |
-| **All tests** | **134 passed, 0 failed** (118 Node, 16 Playwright); the load run is a script, not counted here | 22 Dec 2026, run 8 | | |
+| Node, all (fake Meko) | **122 passed, 0 failed, 1 skipped** (the Postgres store tests: `DATABASE_URL_TEST` is not set) | 22 Dec 2026, `1a85ef0` | `npm test` | Run 9 below |
+| Browsers: Chrome, Firefox, WebKit (fake Meko) | **16 of 16 in each, 48 passed, 0 failed**, one browser at a time, 1 worker, a fresh server for each | 22 Dec 2026, `1a85ef0` | `npx playwright test --project=<browser> --workers=1` | Run 9 below |
+| Load with a budget, 25 at once (fake Meko) | **3 of 25 started, 22 refused, floor held**: room was set for exactly 3 runs; afterwards 38 searches and 13 turns were left, above the 30 and 10 floor | 22 Dec 2026, `1a85ef0` | `node scripts/e2e/load-fake.mjs 25 <base> load-fake-budget` | `evidence/load/load-fake-budget.json` |
+| Postgres store, and the 25-at-once test on Postgres | **Not run**: needs `DATABASE_URL_TEST` (a Postgres the tests may write to). Files store: 3 of 3 passed | | `npm test` with `DATABASE_URL_TEST` set | Run 9 below |
+| **All tests** | **170 passed, 0 failed, 1 skipped** (122 Node, 48 browser: 16 each in Chrome, Firefox and WebKit); the load runs are scripts, not counted here | 22 Dec 2026, run 9, `1a85ef0` | | |
+| *Earlier total* | *134 passed, 0 failed (118 Node, 16 Playwright in Chrome)* | *22 Dec 2026, run 8* | | |
 
 ## Run 1: core (Meko client, guard, matcher, fake Meko)
 
@@ -174,3 +179,62 @@ and a test was added; with the fix removed, 6 tests fail. Those runs are kept in
 **Failure during the run, fixed:** the first security run used an old server still listening on port
 3001 (left by an earlier test run), so the new fake data was missing and 2 tests failed. That server was
 stopped and the tests run again on the new build: all passed.
+
+## Run 9: storage, three browsers, budgeted load
+
+- **Date:** 22 December 2026
+- **Commit:** `1a85ef0`
+- **Commands:**
+  - `npm run typecheck` and `npm test`;
+  - `npm run build -w @unsay/web`, with no server running;
+  - for each browser in turn, a fresh fake-mode server
+    (`UNSAY_FAKE_MEKO=1 UNSAY_DEMO_RUNS_PER_HOUR=1000 UNSAY_STORE=files`, output to a log file), then
+    `UNSAY_E2E_SERVER_LOG=<log> npx playwright test --project=<chrome|firefox|webkit> --workers=1`,
+    then the server stopped;
+  - `node scripts/e2e/load-fake.mjs 25`, twice, each on a fresh server with its own data folder
+    (`UNSAY_DATA_DIR`). The second run had an allowance set
+    (`UNSAY_ACCOUNT_SEARCHES_LEFT=57`, `UNSAY_ACCOUNT_KB_SEARCHES_LEFT=36`,
+    `UNSAY_ACCOUNT_TURNS_LEFT=22`): room for exactly 3 runs above the floor.
+- **Result:**
+  - Node: 122 passed, 0 failed, 1 skipped (123 tests). New since run 8: the scan summary test (command
+    line) and the store tests (`apps/web/test/store.test.ts`).
+  - Browsers: 16 of 16 in Chrome, 16 of 16 in Firefox (Playwright's build) and 16 of 16 in WebKit
+    (Playwright's build).
+  - Load: 25 of 25 Gone with a receipt, 25 of 25 cross-reads refused, 2.1 s
+    (`evidence/load/load-fake.json`). With a budget: 3 started, 22 refused with "The live demo's
+    allowance is used up.", and the floor held (`evidence/load/load-fake-budget.json`).
+- **Postgres: not run.** The Postgres store tests run only when `DATABASE_URL_TEST` is set, and it is
+  not set here (there is no Postgres on this computer, and no account was made). They are the same 3
+  store tests: restart, 25 reservations at once split over two servers, and nothing stored holds the
+  words. A fourth checks that every table is made. The leak test also scans every table in the
+  database when `UNSAY_E2E_DATABASE_URL` is set; it was not set here either.
+- **Storage now:** jobs, job pages, receipts, the demo's tally, its reservations, its fact pool and its
+  recorded run all go through one store: files under `.data/`, or Postgres when `DATABASE_URL` is set
+  (`docs/STORAGE.md`). The reservation is one SQL statement.
+
+**Failures during the run, all fixed:**
+
+1. **Firefox, first try: 3 failed** (script injection, approval replay, demo). These ran on the same
+   server Chrome had just used. The fake Meko world lives in the server's memory, and Chrome's run had
+   already removed the copies those tests need. On a fresh server, Firefox passed 16 of 16. Since then
+   each browser gets a fresh server.
+2. **WebKit: 4 failed, on a fresh server.**
+   - **3 were a real bug.** In production mode every cookie was marked `Secure`. WebKit drops Secure
+     cookies on `http://localhost`, where Chrome and Firefox keep them, so WebKit visitors had no session
+     and no visitor id. Fix (`apps/web/lib/cookie-secure.ts`): cookies are Secure always, except on a
+     plain-http localhost address. A hosted site is never localhost, so it always gets Secure cookies.
+     After the fix, 2 still failed:
+   - **The demo test** clicked "Try it yourself" before WebKit had attached the click handler, so
+     the link only scrolled to the demo. The test now waits until the demo has loaded ("0 of 4 steps
+     done"). A real visitor who clicks that early lands on step 1 and presses "Ask Meko".
+   - **The keyboard test:** WebKit's Tab key does not move to links (Safari's default), and this build
+     does not with Alt+Tab either. In WebKit the test now focuses the link directly and checks that
+     Enter starts step 1. Reaching the link by Tab is checked in Chrome and Firefox only.
+3. **Budget bug, found by the budgeted load test.** The reservation held for searches (19 used, 27
+   reserved), but 12 turns were spent against 9 reserved: 7 left, below the 10-turn floor. The cause
+   was background top-ups of the demo's fact pool. Runs starting together each started one, and their
+   turns were not reserved. Also, a run's own worst case is 4 turns, not 3: step 3's meter allows 2,
+   and an inline refill's allows 2 (one save, one retry). Fix: top-ups run one at a time and reserve
+   their own cost (2 turns), and a run reserves 4 turns (`RUN_COST` in `apps/web/lib/demo-budget.ts`).
+   Rerun: 9 turns used, 13 left.
+
