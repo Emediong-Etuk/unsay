@@ -58,7 +58,7 @@ class PlanMeter extends UsageMeter {
 
 // --resume (live): carry on from evidence/jobs/live-jobs.json. Its calls count toward the limits,
 // and any that never reached the production tally are counted first.
-const RESUME = LIVE && args.includes("--resume");
+const RESUME = args.includes("--resume");
 const OUT_LIVE = join(REPO, "evidence", "jobs", "live-jobs.json");
 if (LIVE && existsSync(OUT_LIVE) && !RESUME) { console.log("evidence/jobs/live-jobs.json exists: pass --resume to carry on from it."); process.exit(1); }
 const prior = RESUME && existsSync(OUT_LIVE) ? JSON.parse(readFileSync(OUT_LIVE, "utf8")) : null;
@@ -145,23 +145,115 @@ const countNow = async (): Promise<boolean> => {
   return false;
 };
 
-try {
-  if (!(await countNow())) stop = "the production tally could not be reached, so nothing was run";
-  for (let k = jobs.length + 1; k <= N && !stop; k++) {
+const CODE = /[A-Z0-9]{3}-[A-Z0-9]{4}/;
+const FACT = /the (.+) is ([A-Z0-9]{3}-[A-Z0-9]{4})\./;
+const finished = (j: JobRecord) => j["result"] !== undefined && j["result"] !== "error";
+
+/** Finds the fact, cleans it in place, checks it, and records it all in rec. The guard is armed with the code throughout. */
+async function cleanAndCheck(rec: JobRecord, k: number, label: string, value: string, conv: string | null, seed: string | undefined) {
+  const m = new Matcher(value);
+  guard.arm(value);
+  const kept = (await memories()).filter((x) => !m.test(x.data)).map((x) => x.id);
+  const inv = await find(r, { datapackId: dp, label, matcher: m });
+  const counts: Record<string, number> = {};
+  for (const c of inv.copies) counts[c.store] = (counts[c.store] ?? 0) + 1;
+  const run = JobRunner.open(new MemoryJobStore(), { id: `live-${k}`, kind: "quick", datapackId: dp, approved: inv.copies.map((c) => c.key) }, clock);
+  const outcomes = await quickRoute(w, run, inv, m, { seedFor: (c) => (c === conv ? seed : undefined), extractionWaitMs: 20_000 });
+  const report = await check(r, { datapackId: dp, label, matcher: m, helpers: checkerHelpers(w, clock), now: () => clock.now() });
+  if (FAULT === "lose" && k === 2) val(await w.memoryDelete(dp, kept[0]!, "writer"));
+  if (FAULT === "wrong-gone" && k === 2) { guard.disarm(); val(await w.memoryAdd(dp, "writer", `Reminder: the ${label} is ${value}.`)); guard.arm(value); }
+  const reread = await find(r, { datapackId: dp, label, matcher: m, searches: false });
+  const left = new Set((await memories()).map((x) => x.id));
+  const lost = kept.filter((id) => !left.has(id));
+  const receipt = buildReceipt({
+    jobId: `live-${k}-${String(rec["seed"] ?? "").slice(-6)}`, route: "clean_in_place", startedAt: rec["started"] as string, endedAt: new Date().toISOString(), datapackId: dp,
+    countsBefore: counts, actions: outcomes.map((x) => ({ key: x.key, store: x.store, tool: x.action, result: x.outcome, at: new Date().toISOString() })), report,
+  });
+  Object.assign(rec, {
+    planted: { conversation_messages: 1 }, found: counts, copies_found: inv.copies.length,
+    removed: outcomes.filter((x) => x.outcome === "removed" || x.outcome === "cleaned").length, outcomes: outcomes.map((x) => ({ key: x.key, store: x.store, outcome: x.outcome })),
+    memories_without_the_code_before: kept.length, memories_lost: lost.length, still_listed_after: reread.copies.length,
+    result: report.overall, receipt: signingKey ? signReceipt(receipt, signingKey) : receipt,
+  });
+  delete rec["error"];
+  if (report.overall === "gone" && reread.copies.length > 0) stop = `wrong Gone in job ${k}: the code was still listed after the Checker said Gone`;
+  if (lost.length > 0) stop = `lost memory in job ${k}: ${lost.length} memor${lost.length === 1 ? "y" : "ies"} without the code disappeared`;
+}
+
+/** Runs body as job k: its calls, time, counting on production, saving, and the stop on an error. */
+async function asJob(k: number, rec: JobRecord, body: () => Promise<void>) {
+  const at0 = Date.now(), before = { ...meter.counts };
+  try { await body(); } catch (e) {
+    rec["result"] = "error";
+    rec["error"] = e instanceof BudgetExceeded ? e.message : String((e as Error).message).replace(new RegExp(CODE.source, "g"), "[code]");
+    stop = `job ${k} stopped: ${rec["error"]}`;
+  } finally {
+    guard.disarm();
+    const spent = Object.fromEntries(Object.entries(meter.counts).map(([kk, v]) => [kk, v - (before[kk] ?? 0)]).filter(([, v]) => (v as number) > 0));
+    const key = rec["interrupted"] ? "recovery_calls" : "calls";
+    Object.assign(rec, { [rec["interrupted"] ? "recovery_seconds" : "seconds"]: Math.round((Date.now() - at0) / 100) / 10, [key]: spent });
+    if (!(await countNow())) stop = `the production tally could not be reached after job ${k}: its calls are recorded here as not yet counted`;
+    save();
+    const u2 = meter.used();
+    console.log(`job ${k}${rec["interrupted"] ? " (interrupted, recovered)" : ""}: ${rec["result"]}, ${rec["copies_found"] ?? "?"} found, ${rec["memories_lost"] ?? "?"} memories lost; so far ${u2.memorySearches} memory searches, ${u2.kbSearches} knowledge searches, ${u2.turns} turns`);
+  }
+}
+
+/**
+ * Before any new job: a job that stopped partway (no result, or an error) may have left its fact
+ * saved. Its conversation ("Live job k", by this script's agent) is found by listing, the label and
+ * code are read back from the message (into memory only), and the fact is cleaned and checked.
+ * A job missing from the file (the process was killed before it saved) is found the same way.
+ */
+async function recoverInterrupted() {
+  const convs: { id: string; title: string }[] = [];
+  for (let offset = 0; ; offset += 100) {
+    const page = val(await r.conversationList(dp, { agentId: AGENT, limit: 100, offset }));
+    convs.push(...page.conversations.map((c) => ({ id: c.id, title: c.title ?? "" })));
+    if (!page.has_more || page.conversations.length === 0) break;
+  }
+  const byJob = new Map<number, string>();
+  for (const c of convs) { const n = /^Live job (\d+)$/.exec(c.title); if (n) byJob.set(Number(n[1]), c.id); }
+  const todo = new Set<number>([...jobs.filter((j) => !finished(j)).map((j) => Number(j["job"]))]);
+  for (const n of byJob.keys()) if (!jobs.some((j) => Number(j["job"]) === n)) todo.add(n);
+  for (const k of [...todo].sort((x, y) => x - y)) {
+    if (stop) return;
+    let rec = jobs.find((j) => Number(j["job"]) === k);
+    if (!rec) { rec = { job: k, started: null, note: "missing from the file: the process stopped before saving it" }; jobs.push(rec); jobs.sort((x, y) => Number(x["job"]) - Number(y["job"])); }
+    rec["interrupted"] = true;
+    rec["first_error"] = rec["error"] ?? null;
+    const conv = byJob.get(k) ?? (rec["conversation_id"] as string | undefined) ?? null;
+    await asJob(k, rec, async () => {
+      let label = rec!["label"] as string | undefined, value: string | undefined;
+      if (conv) {
+        const got = await r.conversationGet(dp, conv, AGENT);
+        if (got.ok) for (const msg of got.value.messages) { const f = FACT.exec(msg.input); if (f) { label = f[1]; value = f[2]; } }
+      }
+      if (!value && label) for (const x of await memories()) { if (x.data.toLowerCase().includes(label.toLowerCase())) { const c = CODE.exec(x.data); if (c) value = c[0]; } }
+      if (!value || !label) { rec!["result"] = "nothing_left"; rec!["note_recovery"] = "No conversation or memory with this job's fact was listed: nothing was left to clean."; return; }
+      rec!["recovered_at"] = new Date().toISOString();
+      await cleanAndCheck(rec!, k, label, value, conv, rec!["seed"] as string | undefined);
+    });
+  }
+}
+
+async function newJobs() {
+  for (let k = Math.max(0, ...jobs.map((j) => Number(j["job"]))) + 1; k <= N && !stop; k++) {
     const u = meter.used();
     if (u.memorySearches + 2 * PER_JOB.memorySearches > LIMITS.memorySearches || u.kbSearches + 2 * PER_JOB.kbSearches > LIMITS.kbSearches || u.turns + 2 * PER_JOB.turns > LIMITS.turns) {
       stop = `not started: job ${k} might not fit under the stop limits`; break;
     }
-    const at0 = Date.now(), before = { ...meter.counts };
     const [thing, kind] = pick(THINGS);
     const label = `${thing} at the ${pick(PLACES)} ${kind}`;
     const value = code();
     const seed = `unsay-job-${randomBytes(6).toString("hex")}`;
-    const rec: JobRecord = { job: k, started: new Date(at0).toISOString(), label, seed };
+    const rec: JobRecord = { job: k, started: new Date().toISOString(), label, seed };
     jobs.push(rec);
-    try {
-      const m = new Matcher(value);
+    await asJob(k, rec, async () => {
       const conv = val(await w.conversationCreate(dp, AGENT, `Live job ${k}`)).id;
+      rec["conversation_id"] = conv;
+      save(); // so a stop from here on can be found and recovered
+      if (FAULT === "crash" && k === 2) throw new Error("fault: stopped after creating the conversation");
       let saved = false;
       for (let tr = 0; tr < 3 && !saved; tr++) {
         const res = await w.addMessage(dp, conv, AGENT, seed, `Note for the team: the ${label} is ${value}.`, `Noted. The ${label} is ${value}.`);
@@ -170,46 +262,19 @@ try {
         if (!saved) await clock.sleep(5_000 * (tr + 1));
       }
       if (!saved) throw new Error("the fact was not saved");
-      guard.arm(value);
+      if (FAULT === "crash-after-save" && k === 2) throw new Error("fault: stopped after saving the fact");
       await clock.sleep(20_000); // extraction
-      const kept = (await memories()).filter((x) => !m.test(x.data)).map((x) => x.id);
-      const inv = await find(r, { datapackId: dp, label, matcher: m });
-      const counts: Record<string, number> = {};
-      for (const c of inv.copies) counts[c.store] = (counts[c.store] ?? 0) + 1;
-      const run = JobRunner.open(new MemoryJobStore(), { id: `live-${k}`, kind: "quick", datapackId: dp, approved: inv.copies.map((c) => c.key) }, clock);
-      const outcomes = await quickRoute(w, run, inv, m, { seedFor: (c) => (c === conv ? seed : undefined), extractionWaitMs: 20_000 });
-      const report = await check(r, { datapackId: dp, label, matcher: m, helpers: checkerHelpers(w, clock), now: () => clock.now() });
-      if (FAULT === "lose" && k === 2) val(await w.memoryDelete(dp, kept[0]!, "writer"));
-      if (FAULT === "wrong-gone" && k === 2) { guard.disarm(); val(await w.memoryAdd(dp, "writer", `Reminder: the ${label} is ${value}.`)); guard.arm(value); }
-      const reread = await find(r, { datapackId: dp, label, matcher: m, searches: false });
-      const left = new Set((await memories()).map((x) => x.id));
-      const lost = kept.filter((id) => !left.has(id));
-      const receipt = buildReceipt({
-        jobId: `live-${k}-${seed.slice(-6)}`, route: "clean_in_place", startedAt: rec["started"] as string, endedAt: new Date().toISOString(), datapackId: dp,
-        countsBefore: counts, actions: outcomes.map((x) => ({ key: x.key, store: x.store, tool: x.action, result: x.outcome, at: new Date().toISOString() })), report,
-      });
-      Object.assign(rec, {
-        planted: { conversation_messages: 1 }, found: counts, copies_found: inv.copies.length,
-        removed: outcomes.filter((x) => x.outcome === "removed" || x.outcome === "cleaned").length, outcomes: outcomes.map((x) => ({ key: x.key, store: x.store, outcome: x.outcome })),
-        memories_without_the_code_before: kept.length, memories_lost: lost.length, still_listed_after: reread.copies.length,
-        result: report.overall, receipt: signingKey ? signReceipt(receipt, signingKey) : receipt,
-      });
-      if (report.overall === "gone" && reread.copies.length > 0) stop = `wrong Gone in job ${k}: the code was still listed after the Checker said Gone`;
-      if (lost.length > 0) stop = `lost memory in job ${k}: ${lost.length} memor${lost.length === 1 ? "y" : "ies"} without the code disappeared`;
-    } catch (e) {
-      rec["result"] = "error";
-      rec["error"] = e instanceof BudgetExceeded ? e.message : String((e as Error).message).replace(/[A-Z0-9]{3}-[A-Z0-9]{4}/g, "[code]");
-      stop = `job ${k} stopped: ${rec["error"]}`;
-    } finally {
-      guard.disarm();
-      const spent = Object.fromEntries(Object.entries(meter.counts).map(([kk, v]) => [kk, v - (before[kk] ?? 0)]).filter(([, v]) => (v as number) > 0));
-      Object.assign(rec, { seconds: Math.round((Date.now() - at0) / 100) / 10, calls: spent });
-      if (!(await countNow())) stop = `the production tally could not be reached after job ${k}: its calls are recorded here as not yet counted`;
-      save();
-      const u2 = meter.used();
-      console.log(`job ${k}: ${rec["result"]}, ${rec["copies_found"] ?? "?"} found, ${rec["memories_lost"] ?? "?"} memories lost; so far ${u2.memorySearches} memory searches, ${u2.kbSearches} knowledge searches, ${u2.turns} turns`);
-    }
+      await cleanAndCheck(rec, k, label, value, conv, seed);
+    });
   }
+}
+
+try {
+  if (!(await countNow())) stop = "the production tally could not be reached, so nothing was run";
+  if (!stop && RESUME) await recoverInterrupted();
+  await newJobs();
+  // Fake mode only: after a --fault crash, recover in the same process (the fake server lives in memory).
+  if (!LIVE && FAULT?.startsWith("crash") && stop?.includes("fault")) { console.log(`Stopped: ${stop}. Recovering, as --resume would.`); stop = null; await recoverInterrupted(); await newJobs(); }
 } finally {
   await countNow().catch(() => false);
   save();
