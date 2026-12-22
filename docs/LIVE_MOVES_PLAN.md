@@ -1,6 +1,8 @@
-# Plan: 5 live moves on the second account (not run, waiting for approval)
+# Plan: 3 live moves on the second account (not run, waiting for your go)
 
-Written 22 December 2026. Nothing here has been run.
+Written 22 December 2026, rewritten the same day from 5 moves down to 3 (6 datapacks). Nothing
+here has been run. If the second account's datapack limit allows more, say so and the plan goes
+back up; the per-move numbers below do not change.
 
 ## Where
 
@@ -33,24 +35,27 @@ From `node scripts/plan/move-cost-fake.ts` (one complete move: 2 conversations, 
 | Before check (step 3), estimated from the Checker's full plan | about 10 | 0 to 1 | 0 to 1 | 0 |
 | Unsay's move, check and delete (steps 4 to 6), measured | 10 | 2 | 7 | 1 (new) |
 | **One move** | **about 20** | **about 5** | **about 14** | **2** |
-| **5 moves** | **about 100** | **about 25** | **about 70** | **10** |
+| **3 moves** | **about 60** | **about 15** | **about 42** | **6** |
 
 Live Meko may need more: a failed save is retried, and extraction waits add list calls (not searches).
-I will stop at 120 searches, 35 turns and 80 `memory_add` on the second account, whatever happens.
+I will stop at 75 searches, 21 turns and 50 `memory_add` on the second account, whatever happens
+(the 3-move estimate plus about a quarter).
 
 ## Datapacks: the main risk
 
-- 5 moves create **10 datapacks** on the second account. The 5 old ones are deleted in step 6, but
+- 3 moves create **6 datapacks** on the second account. The 3 old ones are deleted in step 6, but
   deleted datapacks still count against the plan for at least 7 hours (finding 16).
-- So the second account needs **room for 10 more datapacks** than it has now.
+- So the second account needs **room for 6 more datapacks** than it has now.
+- The moves run one after another. If one fails, the run stops there, so a failure uses at most
+  its own 2 datapacks.
 - On 22 Dec, `datapack_create` on account 1 answered `INTERNAL_ERROR` twice while the portal showed
   7 of 50 (finding 19). If it does the same on the second account, the run stops before anything
   is planted, as a move must.
-- The 5 new datapacks stay afterwards. Deleting them needs your OK.
+- The 3 new datapacks stay afterwards. Deleting them needs your OK.
 
 ## What I need from you before running
 
 1. The second account's plan limits from its usage page: datapacks used and allowed, searches,
    turns and memory adds left.
-2. Your OK to create 10 datapacks there and delete the 5 old ones as part of the moves.
-3. Whether to delete the 5 new datapacks afterwards.
+2. Your go to create 6 datapacks there and delete the 3 old ones as part of the moves.
+3. Whether to delete the 3 new datapacks afterwards.
