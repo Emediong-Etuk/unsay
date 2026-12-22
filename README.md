@@ -28,7 +28,7 @@ words were not.
 
 ```
 npm install
-npm test                          # 111 tests against a fake Meko server
+npm test                          # 114 tests against a fake Meko server
 npm run build -w @unsay/web
 UNSAY_FAKE_MEKO=1 npm run start -w @unsay/web   # http://localhost:3000, no Meko account needed
 ```

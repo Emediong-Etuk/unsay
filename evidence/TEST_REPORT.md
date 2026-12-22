@@ -11,9 +11,10 @@ Times are UTC. Commits are on `master` at https://github.com/Emediong-Etuk/unsay
 | B5, a teammate's agent (live) | **Leaks to teammates.** A Viewer's `context_search` returned the Thornbury gate code from a conversation its owner deleted at 12:32:52. It was not in the Viewer's conversation list. The kept Silverbrook fact was found and listed, as expected. 1 of 1 each. | 18 Dec 2026, 16:22; `92c57df` | `node scripts/phase0b-viewer.ts` | `evidence/phase0b/b5_result.json`, finding 13 |
 | B8, delete with search off (live) | **Gone after 30 to 60 minutes.** Deleted 15:41:35. Listed and readable at 0 and 30 minutes, gone from both at 60 minutes (16:41:39). 1 sample. | 18 Dec 2026, 15:41 to 16:41; `1f94779` | `node scripts/phase0b.ts b8` | `evidence/phase0b/b8_state.json`, finding 15 |
 | Live demo, 3 runs (live) | **3 of 3 Gone**, every control answered, every receipt verifies. 9, 8 and 8 searches (2 of each `knowledgebase_search`), 2 turns each. | 18 Dec 2026, 20:44 to 20:50; `40f1d13` | `node scripts/e2e/demo-live-runs.mjs 3` | `evidence/demo/README.md` |
-| Core and command line (fake Meko) | **111 passed, 0 failed** (99 core, 12 command line) | 18 Dec 2026, `2c7c208`; again 22 Dec 2026, same code | `npm test` | Run 5 below |
-| Browser (Playwright, fake Meko) | **12 passed, 0 failed** | 18 Dec 2026, `8d0cbc2` | `npm run e2e -w @unsay/web` | Run 4 below |
-| **All tests** | **123 passed, 0 failed** | 18 Dec 2026, `2c7c208` | | |
+| B8 repeat, 3 more facts (live) | **3 of 3 gone by 15 minutes.** Fact 2 gone at its first check (32 s after the delete); facts 3 and 4 readable at 0 minutes, gone at 15. Still gone at a final read (16 to 17 minutes). | 22 Dec 2026, 14:05 to 14:22; `8c516b8` | `node scripts/phase0b.ts b8x` | `evidence/phase0b/b8x_state.json`, finding 18 |
+| Core and command line (fake Meko) | **114 passed, 0 failed** (102 core, 12 command line) | 22 Dec 2026, `44daf17` | `npm test` | Run 7 below |
+| Browser (Playwright, fake Meko) | **12 passed, 0 failed** | 22 Dec 2026, `44daf17` (first 18 Dec, `8d0cbc2`) | `npm run e2e -w @unsay/web` | Runs 4 and 7 below |
+| **All tests** | **126 passed, 0 failed** | 22 Dec 2026, `44daf17` | | |
 
 ## Run 1: core (Meko client, guard, matcher, fake Meko)
 
@@ -132,3 +133,17 @@ Times are UTC. Commits are on `master` at https://github.com/Emediong-Etuk/unsay
 `chunk_text` in Meko's live `knowledgebase_search` reply. The parser and the fake server were fixed
 and a test was added; with the fix removed, 6 tests fail. Those runs are kept in
 `evidence/demo/runs-with-kb-parser-bug/`.
+
+## Run 7: optional LLM, B8 repeat, full rerun
+
+- **Date:** 22 December 2026
+- **Commit:** `44daf17` (tests), `8c516b8` (B8 repeat evidence)
+- **Commands:** `npm run typecheck && npm test`; `npm run build -w @unsay/web`, then the fake-mode server on port 3001 and
+  `npm run e2e -w @unsay/web` (one worker, build finished first); `node scripts/e2e/screenshots.mjs`;
+  `node scripts/phase0b.ts b8x` (live, no searches).
+- **Result:** typecheck clean. Node: 114 passed, 0 failed (3 new Checker tests: the LLM is off by default and the
+  Checker uses templates; an LLM may only reword the questions, never sees the words, falls back to templates on any
+  bad reply, and cannot change a result). Playwright: 12 passed, 0 failed. Screenshots in `evidence/design` retaken.
+- **B8 repeat (live):** 3 of 3 stored copies gone by the 15-minute check; see finding 18. Meko calls: 3
+  `conversation_create`, 3 `conversation_add_message`, 3 `conversation_delete`, 3 `memory_delete_by_id`,
+  5 `conversation_list`, 8 `conversation_get`, 6 `memory_get_all` listings; no searches.
