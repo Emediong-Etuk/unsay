@@ -1,0 +1,36 @@
+# Render blueprint: the free route in docs/HOSTING.md. Not deployed: no Render account exists yet.
+# Free web services sleep after 15 quiet minutes and take about a minute to wake, and their disk
+# is wiped on every restart, so the site's state goes in Postgres (DATABASE_URL).
+# Re-checks do not run here: they run on a GitHub Actions schedule (.github/workflows/recheck.yml).
+services:
+  - type: web
+    name: unsay
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci && npm run build -w @unsay/web
+    # The site finds the repo from its own folder, so it is started from apps/web.
+    startCommand: cd apps/web && npx next start --port $PORT
+    healthCheckPath: /api/demo/status
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: UNSAY_FREE_HOST # shows the line that the first visit after a quiet spell takes about a minute
+        value: "1"
+      # Set these in the Render dashboard (sync: false keeps them out of this file).
+      - key: DATABASE_URL # Postgres for jobs, receipts and the demo tally (see docs/STORAGE.md)
+        sync: false
+      - key: UNSAY_SIGNING_KEY_PEM # the receipt signing key (key id affeae69d896a2a9), so receipts verify
+        sync: false
+      - key: UNSAY_SESSION_SECRET # base64 of 32 random bytes; keeps sessions across restarts
+        sync: false
+      - key: UNSAY_ORIGIN # the site's own https address, for Meko sign-in
+        sync: false
+      - key: MEKO_API_KEY # only needed if the live demo is switched on
+        sync: false
+      # The live demo spends the account's one-time allowance. It stays off until the owner says
+      # go; then set UNSAY_DEMO_LIVE=1, UNSAY_DEMO_LOCAL_ONLY=0 and the UNSAY_ACCOUNT_*_LEFT numbers.
+      # While it is off, the home page shows the recorded run.
+      - key: UNSAY_DEMO_LIVE
+        value: "0"

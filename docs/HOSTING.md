@@ -52,11 +52,14 @@ up, the compute endpoint takes `allowed_cidrs` and a `cloud_admin` password, so 
 
 1. **Always on.** The first visitor after 15 quiet minutes waits about a minute. A judge may see that.
 2. **A worker.** Nothing runs in the background. A job runs only while its page keeps polling.
-   Re-checks move to GitHub Actions and can run late.
-3. **Storage.** The disk is wiped on every sleep and restart. Today the site keeps jobs, receipts
-   and the demo's usage count in `.data/`. **The demo's budget guard would reset on every restart**,
-   so the 30-search floor would not hold. Before going live, these must move to a database. AMP is
-   unavailable (above), and Render's free Postgres expires after 30 days, so this needs a decision.
+   Re-checks move to GitHub Actions and can run late (`.github/workflows/recheck.yml`, off until
+   switched on). They cover the demo's receipts only: a user's own job cannot be re-checked until
+   the opt-in fingerprint of BUILD_PROMPT 6.2 is built.
+3. **Storage.** The disk is wiped on every sleep and restart. *Done since:* jobs, receipts, the
+   demo's tally and its reservations now go to Postgres when `DATABASE_URL` is set, and the
+   reservation is one atomic SQL statement, so the 30-search floor holds across restarts and
+   servers (`docs/STORAGE.md`). The database itself is still to choose: AMP is unavailable
+   (above), and Render's free Postgres expires after 30 days. The owner plans Neon's free plan.
 4. **A fixed outbound IP.** None, but it no longer matters if AMP allows all addresses.
 5. **Speed.** 0.1 CPU instead of a shared full CPU: slower pages and slower Checker runs.
 6. **Room.** 512 MB, like Fly's smallest Machine. Enough for the site, not for a build on the host.

@@ -117,7 +117,12 @@ const THINGS = [
 ];
 const code = () => { const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const p = () => Array.from(randomBytes(3), (b) => a[b % a.length]).join(""); return `${p()}-${p()}${a[randomBytes(1)[0]! % a.length]}`; };
 
-export type PoolFact = { id: string; label: string; question: string; value: string; seed: string; conversationId: string; state: "ready" | "in_use" | "used"; at: string };
+export type PoolFact = {
+  id: string; label: string; question: string; value: string; seed: string; conversationId: string; state: "ready" | "in_use" | "used"; at: string;
+  /** Set when step 3 ends Gone: the receipt that the scheduled re-checks follow (scripts/recheck.ts). */
+  receiptId?: string; goneAt?: string;
+  rechecks?: { afterMinutes: number; at: string; receiptId?: string; result?: string; skipped?: string }[];
+};
 
 const g = globalThis as unknown as { __unsayFakePool?: PoolFact[] };
 const getPool = async (): Promise<PoolFact[]> => (FAKE() ? (g.__unsayFakePool ??= []) : (await store()).getValue<PoolFact[]>("demo-pool", []));
@@ -307,6 +312,9 @@ export async function step3(run: DemoRun): Promise<void> {
       }));
       s.result = saved.receipt.result;
       s.receiptId = saved.id;
+      if (saved.receipt.result === "gone") {
+        await putPool((await getPool()).map((x) => (x.id === f.id ? { ...x, receiptId: saved.id, goneAt: new Date().toISOString() } : x)));
+      }
       s.state = "done";
       note(`Checker result: ${RESULT_WORDS[saved.receipt.result as keyof typeof RESULT_WORDS] ?? saved.receipt.result}.`);
     } catch (e) {

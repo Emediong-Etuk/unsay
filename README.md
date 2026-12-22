@@ -129,3 +129,9 @@ What we found cannot be removed:
 
 Work in progress for ContextCon: Remember Everything. Not yet hosted; the live demo runs on
 localhost only.
+
+Hosting is prepared but not deployed: [`render.yaml`](render.yaml) for Render's free plan, and
+re-checks on a GitHub Actions schedule ([`.github/workflows/recheck.yml`](.github/workflows/recheck.yml)),
+which stays off until switched on. **Once it is hosted, the first visit after a quiet spell takes
+about a minute, because the host is free and goes to sleep.** Storage is files locally and Postgres
+when `DATABASE_URL` is set ([`docs/STORAGE.md`](docs/STORAGE.md)).

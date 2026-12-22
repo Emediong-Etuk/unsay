@@ -27,6 +27,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </nav>
         </header>
         <main id="main" className="mx-auto max-w-5xl px-5 pb-24">{children}</main>
+        {process.env.UNSAY_FREE_HOST === "1" && (
+          <footer className="mx-auto max-w-5xl px-5 pb-10 text-[14px] text-ink-soft">
+            This site runs on a free host. After a quiet spell it goes to sleep, so the first visit takes about a minute to load.
+          </footer>
+        )}
       </body>
     </html>
   );
