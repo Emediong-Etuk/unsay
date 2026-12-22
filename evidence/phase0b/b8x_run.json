@@ -1,0 +1,206 @@
+[
+  {
+    "at": "2026-12-22T14:04:39.908Z",
+    "event": "b8x_save_attempt",
+    "n": 2,
+    "try": 1,
+    "reply": {
+      "status": "accepted",
+      "message_id": "d19ab56e5acb7acf9c83f05a6f68b42f",
+      "conversation_id": "ff066581b522d419d3058685e792358b",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-22T14:04:54.283Z",
+    "event": "b8x_save_attempt",
+    "n": 3,
+    "try": 1,
+    "reply": {
+      "status": "accepted",
+      "message_id": "ed6253de71876a454d696818f85b14aa",
+      "conversation_id": "5fac4c6b183e6382ae41afe1b59a76ef",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-22T14:05:05.848Z",
+    "event": "b8x_save_attempt",
+    "n": 4,
+    "try": 1,
+    "reply": {
+      "status": "accepted",
+      "message_id": "fe0e32c6659845f094292f87d2858634",
+      "conversation_id": "4a760fe403ec98cae46b689ace701059",
+      "conversation_search_skipped": "datapack_opted_out"
+    }
+  },
+  {
+    "at": "2026-12-22T14:05:17.082Z",
+    "event": "b8x_memories",
+    "n": 2,
+    "count": 1
+  },
+  {
+    "at": "2026-12-22T14:05:17.671Z",
+    "event": "b8x_conversation_deleted",
+    "n": 2,
+    "reply": {
+      "status": "deleted",
+      "conversation_id": "ff066581b522d419d3058685e792358b"
+    }
+  },
+  {
+    "at": "2026-12-22T14:05:19.598Z",
+    "event": "b8x_memory_deleted",
+    "n": 2,
+    "replies": [
+      {
+        "message": "Memory deleted successfully!"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-22T14:05:30.749Z",
+    "event": "b8x_memories",
+    "n": 3,
+    "count": 1
+  },
+  {
+    "at": "2026-12-22T14:05:31.452Z",
+    "event": "b8x_conversation_deleted",
+    "n": 3,
+    "reply": {
+      "status": "deleted",
+      "conversation_id": "5fac4c6b183e6382ae41afe1b59a76ef"
+    }
+  },
+  {
+    "at": "2026-12-22T14:05:32.832Z",
+    "event": "b8x_memory_deleted",
+    "n": 3,
+    "replies": [
+      {
+        "message": "Memory deleted successfully!"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-22T14:05:44.154Z",
+    "event": "b8x_memories",
+    "n": 4,
+    "count": 1
+  },
+  {
+    "at": "2026-12-22T14:05:45.576Z",
+    "event": "b8x_conversation_deleted",
+    "n": 4,
+    "reply": {
+      "status": "deleted",
+      "conversation_id": "4a760fe403ec98cae46b689ace701059"
+    }
+  },
+  {
+    "at": "2026-12-22T14:05:47.015Z",
+    "event": "b8x_memory_deleted",
+    "n": 4,
+    "replies": [
+      {
+        "message": "Memory deleted successfully!"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-22T14:05:49.504Z",
+    "event": "b8x_check",
+    "n": 2,
+    "minutes_after_delete": 1,
+    "listed": false,
+    "value_in_list": false,
+    "get_reply": {
+      "error": "not_found",
+      "detail": "Conversation ff066581b522d419d3058685e792358b not found"
+    },
+    "value_in_get": false,
+    "value_in_memories": false,
+    "stored_copy_gone": true
+  },
+  {
+    "at": "2026-12-22T14:05:49.509Z",
+    "event": "b8x_done",
+    "n": 2,
+    "result": "stored copy gone by 1 min"
+  },
+  {
+    "at": "2026-12-22T14:05:50.030Z",
+    "event": "b8x_check",
+    "n": 3,
+    "minutes_after_delete": 0,
+    "listed": true,
+    "value_in_list": true,
+    "get_reply": {
+      "returned_value": true,
+      "message_count": 1
+    },
+    "value_in_get": true,
+    "value_in_memories": false,
+    "stored_copy_gone": false
+  },
+  {
+    "at": "2026-12-22T14:05:50.909Z",
+    "event": "b8x_check",
+    "n": 4,
+    "minutes_after_delete": 0,
+    "listed": true,
+    "value_in_list": true,
+    "get_reply": {
+      "returned_value": true,
+      "message_count": 1
+    },
+    "value_in_get": true,
+    "value_in_memories": false,
+    "stored_copy_gone": false
+  },
+  {
+    "at": "2026-12-22T14:20:42.012Z",
+    "event": "b8x_check",
+    "n": 3,
+    "minutes_after_delete": 15,
+    "listed": false,
+    "value_in_list": false,
+    "get_reply": {
+      "error": "not_found",
+      "detail": "Conversation 5fac4c6b183e6382ae41afe1b59a76ef not found"
+    },
+    "value_in_get": false,
+    "value_in_memories": false,
+    "stored_copy_gone": true
+  },
+  {
+    "at": "2026-12-22T14:20:42.016Z",
+    "event": "b8x_done",
+    "n": 3,
+    "result": "stored copy gone by 15 min"
+  },
+  {
+    "at": "2026-12-22T14:20:49.593Z",
+    "event": "b8x_check",
+    "n": 4,
+    "minutes_after_delete": 15,
+    "listed": false,
+    "value_in_list": false,
+    "get_reply": {
+      "error": "not_found",
+      "detail": "Conversation 4a760fe403ec98cae46b689ace701059 not found"
+    },
+    "value_in_get": false,
+    "value_in_memories": false,
+    "stored_copy_gone": true
+  },
+  {
+    "at": "2026-12-22T14:20:49.596Z",
+    "event": "b8x_done",
+    "n": 4,
+    "result": "stored copy gone by 15 min"
+  }
+]

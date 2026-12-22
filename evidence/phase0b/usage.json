@@ -3,12 +3,12 @@
     "datapack_list": 2,
     "datapack_create": 3,
     "datapack_update": 2,
-    "conversation_create": 33,
-    "conversation_add_message": 64,
-    "memory_get_all": 102,
-    "memory_delete_by_id": 25,
-    "conversation_list": 12,
-    "conversation_get": 62,
+    "conversation_create": 36,
+    "conversation_add_message": 67,
+    "memory_get_all": 108,
+    "memory_delete_by_id": 28,
+    "conversation_list": 17,
+    "conversation_get": 70,
     "context_search": 47,
     "memory_search": 39,
     "datapack_delete": 2,
@@ -17,7 +17,7 @@
     "memory_promote": 1,
     "REST DELETE /promoted-memories/{id}": 1,
     "knowledgebase_search": 4,
-    "conversation_delete": 1,
+    "conversation_delete": 4,
     "REST GET /auth/me/usage": 1,
     "REST GET /billing/summary": 1,
     "memory_get_by_id": 32,
@@ -2284,6 +2284,161 @@
       "at": "2026-12-18T16:41:39.174Z",
       "tool": "memory_get_all",
       "label": "list memories"
+    },
+    {
+      "at": "2026-12-22T14:04:28.349Z",
+      "tool": "conversation_create",
+      "label": "b8x conversation"
+    },
+    {
+      "at": "2026-12-22T14:04:39.902Z",
+      "tool": "conversation_add_message",
+      "label": "b8x save"
+    },
+    {
+      "at": "2026-12-22T14:04:40.296Z",
+      "tool": "conversation_create",
+      "label": "b8x conversation"
+    },
+    {
+      "at": "2026-12-22T14:04:54.279Z",
+      "tool": "conversation_add_message",
+      "label": "b8x save"
+    },
+    {
+      "at": "2026-12-22T14:04:54.633Z",
+      "tool": "conversation_create",
+      "label": "b8x conversation"
+    },
+    {
+      "at": "2026-12-22T14:05:05.834Z",
+      "tool": "conversation_add_message",
+      "label": "b8x save"
+    },
+    {
+      "at": "2026-12-22T14:05:17.069Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-22T14:05:17.657Z",
+      "tool": "conversation_delete",
+      "label": "b8x conversation_delete"
+    },
+    {
+      "at": "2026-12-22T14:05:19.585Z",
+      "tool": "memory_delete_by_id",
+      "label": "b8x delete memory"
+    },
+    {
+      "at": "2026-12-22T14:05:30.742Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-22T14:05:31.447Z",
+      "tool": "conversation_delete",
+      "label": "b8x conversation_delete"
+    },
+    {
+      "at": "2026-12-22T14:05:32.828Z",
+      "tool": "memory_delete_by_id",
+      "label": "b8x delete memory"
+    },
+    {
+      "at": "2026-12-22T14:05:44.150Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-22T14:05:45.572Z",
+      "tool": "conversation_delete",
+      "label": "b8x conversation_delete"
+    },
+    {
+      "at": "2026-12-22T14:05:47.009Z",
+      "tool": "memory_delete_by_id",
+      "label": "b8x delete memory"
+    },
+    {
+      "at": "2026-12-22T14:05:48.215Z",
+      "tool": "conversation_list",
+      "label": "b8x list conversations"
+    },
+    {
+      "at": "2026-12-22T14:05:48.790Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-22T14:05:49.495Z",
+      "tool": "conversation_get",
+      "label": "b8x get conversation"
+    },
+    {
+      "at": "2026-12-22T14:05:50.027Z",
+      "tool": "conversation_get",
+      "label": "b8x get conversation"
+    },
+    {
+      "at": "2026-12-22T14:05:50.906Z",
+      "tool": "conversation_get",
+      "label": "b8x get conversation"
+    },
+    {
+      "at": "2026-12-22T14:20:38.000Z",
+      "tool": "conversation_list",
+      "label": "b8x list conversations"
+    },
+    {
+      "at": "2026-12-22T14:20:40.440Z",
+      "tool": "conversation_list",
+      "label": "b8x list conversations"
+    },
+    {
+      "at": "2026-12-22T14:20:41.250Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-22T14:20:42.007Z",
+      "tool": "conversation_get",
+      "label": "b8x get conversation"
+    },
+    {
+      "at": "2026-12-22T14:20:46.985Z",
+      "tool": "conversation_list",
+      "label": "b8x list conversations"
+    },
+    {
+      "at": "2026-12-22T14:20:48.226Z",
+      "tool": "memory_get_all",
+      "label": "list memories"
+    },
+    {
+      "at": "2026-12-22T14:20:49.590Z",
+      "tool": "conversation_get",
+      "label": "b8x get conversation"
+    },
+    {
+      "at": "2026-12-22T14:21:55.229Z",
+      "tool": "conversation_list",
+      "label": "b8x final list"
+    },
+    {
+      "at": "2026-12-22T14:21:55.590Z",
+      "tool": "conversation_get",
+      "label": "b8x final get"
+    },
+    {
+      "at": "2026-12-22T14:21:55.935Z",
+      "tool": "conversation_get",
+      "label": "b8x final get"
+    },
+    {
+      "at": "2026-12-22T14:21:56.267Z",
+      "tool": "conversation_get",
+      "label": "b8x final get"
     }
   ]
 }

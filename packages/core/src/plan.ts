@@ -33,3 +33,11 @@ export function planFor(c: Inventory["copies"][number], route: RouteDecision, in
     }
   }
 }
+
+/**
+ * When to re-check a conversation deleted where search was off (section 6.4), in minutes after
+ * the delete. Measured in 4 samples: the stored copy was gone after under 1 minute, by 15 minutes
+ * (twice) and between 30 and 60 minutes (findings 15 and 18). Still readable after 24 hours:
+ * the result stays Hidden, not erased.
+ */
+export const RECHECK_AFTER_MINUTES = [15, 30, 60, 120, 240, 600, 960, 1320, 1440] as const;
