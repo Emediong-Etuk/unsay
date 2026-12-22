@@ -7,7 +7,7 @@ conversation. Both times Meko says "deleted".
 
 **0:15** A teammate's agent asks about it and reads the key back, word for word. The conversation is
 not even in the teammate's list.
-On screen: *"Measured on 18 Dec 2026: read 3 h 49 min after it was deleted. Reported to Meko."*
+On screen: *"Measured on 18 Dec 2026: read 3 h 49 min after it was deleted. We are reporting it to Meko."*
 (`evidence/phase0b/b5_result.json`, finding 13)
 
 **0:30** Why: the text also lives in a search index that neither delete touches. We deleted every

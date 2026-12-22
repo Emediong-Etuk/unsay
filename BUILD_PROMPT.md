@@ -25,8 +25,8 @@ Rules for the whole build:
 **Problem in one sentence (measured on live Meko Cloud, 18 December 2026):**
 > We saved 20 facts through one Meko-connected agent and deleted every memory of them, and another agent could still read back all 20, because the original conversation stays searchable and Meko's own "delete conversation" did not remove it within 30 minutes (2 of 2).
 
-**Strongest finding, B5 (18 December 2026), use it in the problem sentence, README and pitch:**
-> On 18 December 2026, a teammate's agent read a conversation 3 hours 49 minutes after its owner deleted it, and the conversation wasn't in the teammate's list. We reported it to Meko.
+**Strongest finding, B5 (18 December 2026), use it in the problem sentence, README and pitch. Keep "We are reporting it to Meko" until the owner confirms it was sent.**
+> On 18 December 2026, a teammate's agent read a conversation 3 hours 49 minutes after its owner deleted it, and the conversation wasn't in the teammate's list. We are reporting it to Meko.
 
 Source: `evidence/phase0b/b5_result.json` and finding 13. Deleted with `conversation_delete` at 12:32:52 UTC; read by a Viewer's `context_search` at 16:22:24 UTC; 1 of 1. Say "almost 4 hours" only when the exact time does not fit.
 
@@ -434,7 +434,7 @@ Script first, then record the real live site. Real screen, real calls. If a wait
 
 **Video 1, pitch, 60 to 75 seconds. User and problem only.**
 - 0:00 A developer pastes a key into their agent by mistake. They delete the memory, then the conversation. Both times: "deleted". Relief.
-- 0:15 A teammate's agent reads the key back, word for word, though the conversation is not in the teammate's list. On screen: "Measured 18 Dec 2026: 3 h 49 min after it was deleted. Reported to Meko."
+- 0:15 A teammate's agent reads the key back, word for word, though the conversation is not in the teammate's list. On screen: "Measured 18 Dec 2026: 3 h 49 min after it was deleted. We are reporting it to Meko."
 - 0:30 Why: the text also lives in a search index that neither delete touches. The measured numbers: 20 of 20, and 2 of 2.
 - 0:45 Unsay: take it back, watch a second agent fail to find it.
 - 1:00 Tagline and link.
