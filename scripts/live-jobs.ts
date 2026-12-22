@@ -56,7 +56,13 @@ class PlanMeter extends UsageMeter {
   }
 }
 
-const meter = new PlanMeter();
+// --resume (live): carry on from evidence/jobs/live-jobs.json. Its calls count toward the limits,
+// and any that never reached the production tally are counted first.
+const RESUME = LIVE && args.includes("--resume");
+const OUT_LIVE = join(REPO, "evidence", "jobs", "live-jobs.json");
+if (LIVE && existsSync(OUT_LIVE) && !RESUME) { console.log("evidence/jobs/live-jobs.json exists: pass --resume to carry on from it."); process.exit(1); }
+const prior = RESUME && existsSync(OUT_LIVE) ? JSON.parse(readFileSync(OUT_LIVE, "utf8")) : null;
+const meter = new PlanMeter({}, undefined, prior?.calls ?? {});
 const guard = new WordsGuard();
 let t: MekoTransport & { close?: () => Promise<void> };
 let clock: Clock = realClock;
@@ -87,6 +93,7 @@ if (LIVE) {
   for (let i = 0; i < 3; i++) val(await w0.memoryAdd(dp, "writer", `Harmless kept note number ${i + 1} about the allotment rota`));
   fake.advance(12_000);
 }
+if (FAULT === "count") count = async () => { throw Object.assign(new Error("unreachable"), { code: "ENOTFOUND" }); };
 const r = new MekoReader(t, guard, meter);
 const w = new MekoWriter(t, guard, meter);
 
@@ -106,9 +113,10 @@ async function memories(): Promise<{ id: string; data: string }[]> {
 }
 
 type JobRecord = Record<string, unknown>;
-const jobs: JobRecord[] = [];
-const out = LIVE ? join(REPO, "evidence", "jobs", "live-jobs.json") : (flag("out") ?? join(REPO, "..", "live-jobs-fake.json"));
-const startedRun = new Date().toISOString();
+const jobs: JobRecord[] = prior?.jobs ?? [];
+const out = LIVE ? OUT_LIVE : (flag("out") ?? join(REPO, "..", "live-jobs-fake.json"));
+const startedRun: string = prior?.started ?? new Date().toISOString();
+const resumes: string[] = [...(prior?.resumed ?? []), ...(prior ? [new Date().toISOString()] : [])];
 let stop: string | null = null;
 const save = () => {
   mkdirSync(dirname(out), { recursive: true });
@@ -117,20 +125,29 @@ const save = () => {
   writeFileSync(out, JSON.stringify({
     plan: "docs/LIVE_JOBS_PLAN.md", mode: LIVE ? "live" : "fake", datapack: LIVE ? "unsay-phase0b-b1" : "fake", datapack_id: LIVE ? B1 : null,
     started: startedRun, ended: new Date().toISOString(), jobs_asked: N, jobs_run: jobs.length, stopped: stop, results,
-    limits: LIMITS, used: meter.used(), calls: { ...meter.counts },
+    resumed: resumes, limits: LIMITS, used: meter.used(), calls: { ...meter.counts }, counted_on_production: { ...counted },
     note: "Each fact's code is not recorded anywhere: only counts, keys, outcomes and receipts.", jobs,
   }, null, 1) + "\n");
 };
 
-let counted: Record<string, number> = {};
-const countNow = async () => {
-  const delta = Object.fromEntries(Object.entries(meter.counts).map(([k, v]) => [k, v - (counted[k] ?? 0)]).filter(([, v]) => (v as number) > 0));
-  counted = { ...meter.counts };
-  if (Object.keys(delta).length) await count(delta);
+let counted: Record<string, number> = prior?.counted_on_production ?? {};
+/** Adds the calls not yet counted to the production tally, retrying; false if it cannot be reached. */
+const countNow = async (): Promise<boolean> => {
+  const now = { ...meter.counts };
+  const delta = Object.fromEntries(Object.entries(now).map(([k, v]) => [k, v - (counted[k] ?? 0)]).filter(([, v]) => (v as number) > 0));
+  if (!Object.keys(delta).length) return true;
+  for (const wait of [0, 2_000, 5_000, 15_000, 30_000, 60_000]) {
+    await new Promise((res) => setTimeout(res, LIVE ? wait : 0));
+    try { await count(delta); counted = now; return true; } catch (e) {
+      console.log(`Counting on production failed (${(e as { code?: string }).code ?? "error"}); retrying.`);
+    }
+  }
+  return false;
 };
 
 try {
-  for (let k = 1; k <= N && !stop; k++) {
+  if (!(await countNow())) stop = "the production tally could not be reached, so nothing was run";
+  for (let k = jobs.length + 1; k <= N && !stop; k++) {
     const u = meter.used();
     if (u.memorySearches + 2 * PER_JOB.memorySearches > LIMITS.memorySearches || u.kbSearches + 2 * PER_JOB.kbSearches > LIMITS.kbSearches || u.turns + 2 * PER_JOB.turns > LIMITS.turns) {
       stop = `not started: job ${k} might not fit under the stop limits`; break;
@@ -187,14 +204,14 @@ try {
       guard.disarm();
       const spent = Object.fromEntries(Object.entries(meter.counts).map(([kk, v]) => [kk, v - (before[kk] ?? 0)]).filter(([, v]) => (v as number) > 0));
       Object.assign(rec, { seconds: Math.round((Date.now() - at0) / 100) / 10, calls: spent });
-      await countNow();
+      if (!(await countNow())) stop = `the production tally could not be reached after job ${k}: its calls are recorded here as not yet counted`;
       save();
       const u2 = meter.used();
       console.log(`job ${k}: ${rec["result"]}, ${rec["copies_found"] ?? "?"} found, ${rec["memories_lost"] ?? "?"} memories lost; so far ${u2.memorySearches} memory searches, ${u2.kbSearches} knowledge searches, ${u2.turns} turns`);
     }
   }
 } finally {
-  await countNow().catch(() => undefined);
+  await countNow().catch(() => false);
   save();
   await closeCount();
   await t.close?.().catch(() => undefined);
