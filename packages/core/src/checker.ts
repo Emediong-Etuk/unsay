@@ -6,6 +6,8 @@
 // only what an agent can find.
 import { listMemories, passages } from "./finder.ts";
 import type { Matcher } from "./matcher.ts";
+import { parseQuestions, questionPrompt } from "./llm.ts";
+import type { Llm, QuestionSource } from "./llm.ts";
 import type { MekoReader } from "./meko/client.ts";
 import { AGENTS } from "./meko/types.ts";
 import type { ConversationSummary, Memory } from "./meko/types.ts";
@@ -89,6 +91,8 @@ export type CheckInput = {
    */
   plan?: "full" | "lean";
   helpers?: CheckerHelpers;
+  /** Optional, off by default. Only rewords the three questions; falls back to templates on any problem. */
+  llm?: Llm | null;
   /** For tests: the clock. */
   now?: () => number;
 };
@@ -102,6 +106,8 @@ export type CheckReport = {
   passed: boolean;
   /** Kept in memory only. The receipt holds them only if the user allows the label. */
   questionTexts: string[];
+  /** Where the questions came from. */
+  questionSource: QuestionSource;
 };
 
 const words = (text: string, n = 8) => text.replace(/\s+/g, " ").trim().split(" ").slice(0, n).join(" ");
@@ -116,7 +122,13 @@ function blank(store: StoreName): StoreCheck {
 export async function check(r: MekoReader, input: CheckInput): Promise<CheckReport> {
   const { datapackId: dp, matcher: m } = input;
   if (m.test(input.label)) throw new Error("The label contains the words. Use a description instead.");
-  const qs = questionsFor(input.label);
+  let qs = questionsFor(input.label);
+  let questionSource: QuestionSource = "templates";
+  if (input.llm) {
+    const raw = await input.llm.complete(questionPrompt(input.label)).catch(() => "");
+    const got = parseQuestions(raw, m);
+    if (got) { qs = got; questionSource = "llm"; } else questionSource = "templates_after_llm_failed";
+  }
   const opt = { agentId: AGENTS.checker };
   const stores = new Map<StoreName, StoreCheck>();
   const get = (s: StoreName) => stores.get(s) ?? (stores.set(s, blank(s)), stores.get(s)!);
@@ -290,6 +302,6 @@ export async function check(r: MekoReader, input: CheckInput): Promise<CheckRepo
   const overall = worst(all.map((s) => s.result));
   return {
     datapackId: dp, at: new Date(input.now?.() ?? Date.now()).toISOString(), stores: all, overall,
-    passed: all.every((s) => s.result === "gone" || s.result === "not_returned"), questionTexts: qs,
+    passed: all.every((s) => s.result === "gone" || s.result === "not_returned"), questionTexts: qs, questionSource,
   };
 }

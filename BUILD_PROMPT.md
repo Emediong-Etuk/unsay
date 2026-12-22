@@ -119,7 +119,7 @@ For Phase 0B you only need Meko. Ask for the rest when you reach the step that n
 
 - Meko key A (owner of the demo datapack): already set up.
 - Meko key B (a second account, added as Viewer): in `.env` on my computer. On the web it is on a separate environment named `unsay-viewer`, because one environment can send only one key to a host.
-- A key for one small LLM. The live site reads it from `LLM_API_KEY`. Keep the provider behind one interface.
+- A key for one small LLM. The live site reads it from `LLM_API_KEY`. Keep the provider behind one interface. **Update 22 Dec:** the LLM is optional and off by default (`UNSAY_LLM` unset); the Checker uses template questions. WorkbenchLM cannot be called from code (finding 17), so no provider is wired in until the owner approves one.
 - Hosting login and domain name.
 
 I will also ask the Meko team for extra credits in the ContextCon Discord. Do not assume they arrive.

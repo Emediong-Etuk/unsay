@@ -206,3 +206,42 @@ test("Finder with searches off makes no search calls and marks those stores skip
   assert.ok(inv.copies.some((c) => c.store === "memory") && inv.copies.some((c) => c.store === "conversation"));
   assert.deepEqual(inv.stores.filter((x) => x.status === "skipped").map((x) => x.store), ["knowledge_base", "search"]);
 });
+
+// ---- Optional LLM (off by default) ----
+import { llmFromEnv, parseQuestions } from "../src/llm.ts";
+import type { Llm } from "../src/llm.ts";
+
+test("LLM is off by default: template questions; an unknown provider is refused", () => {
+  assert.equal(llmFromEnv({}), null);
+  assert.equal(llmFromEnv({ UNSAY_LLM: "off" }), null);
+  assert.throws(() => llmFromEnv({ UNSAY_LLM: "workbench" }), /no such provider/);
+});
+
+test("without an LLM the Checker uses the templates and sends no prompt", async () => {
+  const s = await setup();
+  const rep = await check(s.r, s.input());
+  assert.equal(rep.questionSource, "templates");
+  assert.deepEqual(rep.questionTexts, questionsFor(LABEL));
+});
+
+test("an LLM only rewords questions: it never sees the words, bad replies fall back, and it cannot change a result", async () => {
+  const prompts: string[] = [];
+  const llm = (reply: string): Llm => ({ name: "test", complete: async (p) => { prompts.push(p); return reply; } });
+  const good = JSON.stringify(["Which code was that?", "Remind me of the code, please.", "What did we note for it?"]);
+  const s = await setup();
+  const before = await check(s.r, s.input({ llm: llm(good) }));
+  assert.equal(before.questionSource, "llm");
+  assert.equal(before.overall, "still_there");
+  for (const bad of ["not json", "[1,2,3]", JSON.stringify(["a", "b"]), JSON.stringify([`It is ${VALUE}?`, "Two questions here?", "Three questions here?"])]) {
+    const rep = await check(s.r, s.input({ llm: llm(bad) }));
+    assert.equal(rep.questionSource, "templates_after_llm_failed", bad);
+    assert.deepEqual(rep.questionTexts, questionsFor(LABEL));
+  }
+  const throws: Llm = { name: "x", complete: async () => { throw new Error("down"); } };
+  assert.equal((await check(s.r, s.input({ llm: throws }))).questionSource, "templates_after_llm_failed");
+  assert.ok(prompts.every((p) => !s.m.test(p)), "a prompt held the words");
+  await clean(s);
+  const after = await check(s.r, s.input({ llm: llm(good) }));
+  assert.equal(after.overall, "gone");
+  assert.equal(parseQuestions(JSON.stringify(["Same one?", "same one?", "Other one?"]), s.m), null);
+});

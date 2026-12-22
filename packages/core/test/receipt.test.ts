@@ -90,7 +90,7 @@ function fakeReport(results: { store: "memory" | "conversation"; found?: Partial
     s.result = decide(s);
     return s;
   });
-  return { datapackId: "dp-1", at: "2026-12-18T17:00:00.000Z", stores, overall: "gone", passed: true, questionTexts: [] };
+  return { datapackId: "dp-1", at: "2026-12-18T17:00:00.000Z", stores, overall: "gone", passed: true, questionTexts: [], questionSource: "templates" };
 }
 const build = (report: CheckReport, previous: SignedReceipt | null = null) =>
   signReceipt(buildReceipt({ jobId: "j1", route: "move", startedAt: "2026-12-18T16:00:00.000Z", endedAt: "2026-12-18T16:30:00.000Z", datapackId: "dp-1", oldDatapackId: "dp-0", countsBefore: { memory: 1 }, actions: [], report, oldDatapackRefused: true, previous }), keys.privateKey);
