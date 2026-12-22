@@ -65,7 +65,7 @@ npm, and `npx` would fetch whatever package takes that name.
 | Search (`context_search`) | The Checker asks three questions from fresh sessions; an empty answer counts only when a control fact in the same store was found | [`checker.ts`](packages/core/src/checker.ts) |
 | Datapacks and sharing | Reads each datapack's search setting to choose the route; a move creates the new datapack, proves search is off, then deletes the old one after a typed name | [`route.ts`](packages/core/src/route.ts), [`move.ts`](packages/core/src/move.ts), [`move-delete.ts`](packages/core/src/move-delete.ts) |
 | Learnings, artifacts, traces | Planned in Unsay's own datapack, `unsay-log`. Not built yet: Meko refused to create it on 22 Dec (finding 19) | |
-| AMP Postgres | Planned as the app's database. Not built: AMP answers 404 to our key (finding 20) | |
+| AMP Postgres | Planned as the app's database, but AMP answers 404 to our key (finding 20). The site already stores everything in Postgres when `DATABASE_URL` is set, so AMP needs only a different address and the steps in `docs/STORAGE.md` | [`store/postgres.ts`](apps/web/lib/store/postgres.ts) |
 
 ## Results
 
