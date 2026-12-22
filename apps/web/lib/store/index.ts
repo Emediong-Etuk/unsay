@@ -25,7 +25,8 @@ const g = globalThis as unknown as { __unsayStore?: Promise<AppStore> };
 export function store(): Promise<AppStore> {
   return (g.__unsayStore ??= (async () => {
     const url = databaseUrl();
-    const s: AppStore = url ? new PgStore(url) : new FileStore(join(REPO_ROOT, ".data"));
+    // UNSAY_DATA_DIR: a separate folder for test runs, so they never touch the live tally in .data/.
+    const s: AppStore = url ? new PgStore(url) : new FileStore(process.env.UNSAY_DATA_DIR ?? join(REPO_ROOT, ".data"));
     await s.init();
     return s;
   })().catch((e) => { delete g.__unsayStore; throw e; }));

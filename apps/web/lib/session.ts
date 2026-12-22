@@ -2,6 +2,7 @@
 // 30 minutes (BUILD_PROMPT 7). Never in a database, log or error.
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
+import { cookieSecure } from "./cookie-secure.ts";
 import { localSecret } from "./keys.ts";
 
 export const SESSION_COOKIE = "unsay_session";
@@ -37,7 +38,6 @@ export function unseal<T>(s: string | undefined): T | null {
   }
 }
 
-const secure = () => process.env.NODE_ENV === "production";
 
 export async function getSession(): Promise<Session | null> {
   const s = unseal<Session>((await cookies()).get(SESSION_COOKIE)?.value);
@@ -47,7 +47,7 @@ export async function getSession(): Promise<Session | null> {
 
 export async function setSession(s: Omit<Session, "id" | "createdAt">): Promise<Session> {
   const full: Session = { ...s, id: randomBytes(16).toString("hex"), createdAt: Date.now() };
-  (await cookies()).set(SESSION_COOKIE, seal(full), { httpOnly: true, sameSite: "strict", secure: secure(), path: "/", maxAge: SESSION_MINUTES * 60 });
+  (await cookies()).set(SESSION_COOKIE, seal(full), { httpOnly: true, sameSite: "strict", secure: await cookieSecure(), path: "/", maxAge: SESSION_MINUTES * 60 });
   return full;
 }
 

@@ -1,0 +1,55 @@
+{
+  "at": "2026-12-22T17:34:12.166Z",
+  "visitors": 25,
+  "wall_seconds": 1.381,
+  "finished": 3,
+  "errors": [
+    "start 503 The live demo's allowance is used up. (x22)"
+  ],
+  "results": {
+    "gone": 3,
+    "start 503 The live demo's allowance is used up.": 22
+  },
+  "receipts": 3,
+  "distinct_run_ids": 3,
+  "cross_reads_refused": "2 of 2",
+  "slowest_seconds": 1.381,
+  "allowance_set_on_server": {
+    "searches": 57,
+    "kbSearches": 36,
+    "turns": 22
+  },
+  "floor": {
+    "searches": 30,
+    "kbSearches": 30,
+    "turns": 10
+  },
+  "run_cost_reserved": {
+    "searches": 9,
+    "kbSearches": 2,
+    "turns": 4
+  },
+  "server_tally_after": {
+    "conversation_create": 6,
+    "conversation_add_message": 9,
+    "context_search": 16,
+    "datapack_describe": 9,
+    "memory_get_all": 21,
+    "conversation_list": 6,
+    "conversation_get": 24,
+    "memory_delete_by_id": 6,
+    "memory_search": 3,
+    "conversation_delete": 3
+  },
+  "used": {
+    "searches": 19,
+    "kbSearches": 0,
+    "turns": 9
+  },
+  "left_after": {
+    "searches": 38,
+    "kbSearches": 36,
+    "turns": 13
+  },
+  "floor_held": true
+}

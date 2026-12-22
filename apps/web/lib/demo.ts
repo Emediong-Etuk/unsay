@@ -234,8 +234,30 @@ async function startReserved(id: string, visitor: string): Promise<DemoRun> {
   if (refilled) run.refillCalls = refilled;
   runs.set(run.id, run);
   // Keep the pool topped up in the background.
-  if ((await getPool()).filter((f) => f.state === "ready").length < 2) void refillOne().catch(() => undefined);
+  if ((await getPool()).filter((f) => f.state === "ready").length < 2) void topUp();
   return run;
+}
+
+/** Upper bound of one pool refill: its meter allows 2 turns and no searches. */
+const REFILL_COST = { searches: 0, kbSearches: 0, turns: 2 };
+const gt = globalThis as unknown as { __unsayToppingUp?: boolean };
+
+/**
+ * Tops the pool up in the background: one refill at a time, and, when the budget is on, only
+ * after reserving its own cost. (Found by the budgeted load test on 22 Dec: runs starting
+ * together each started a refill, and those turns were not reserved, so the turn floor broke.)
+ */
+async function topUp(): Promise<void> {
+  if (gt.__unsayToppingUp) return;
+  gt.__unsayToppingUp = true;
+  const id = `refill:${randomBytes(8).toString("hex")}`;
+  try {
+    if (budgetOn() && !(await (await store()).reserve(id, REFILL_COST, allowance()!, FLOOR))) return;
+    await refillOne();
+  } catch { /* the next run refills inline */ } finally {
+    await release(id);
+    gt.__unsayToppingUp = false;
+  }
 }
 
 const factOf = async (run: DemoRun) => (await getPool()).find((f) => f.id === run.factId)!;

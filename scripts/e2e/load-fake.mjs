@@ -1,6 +1,8 @@
 // Load test: 25 visitors run the four-step demo at the same time against a fake-mode server
 // (UNSAY_FAKE_MEKO=1, UNSAY_DEMO_RUNS_PER_HOUR raised). Checks that every run finishes, that no
-// visitor can read another's run, and how long it took.  node scripts/e2e/load-fake.mjs [n] [base]
+// visitor can read another's run, and how long it took.  node scripts/e2e/load-fake.mjs [n] [base] [out name]
+// With an allowance set on the server (UNSAY_ACCOUNT_*_LEFT), it also shows the reservation: only
+// the runs that fit above the floor start, and the rest are refused.
 import { writeFileSync, mkdirSync } from "node:fs";
 const n = Number(process.argv[2] ?? 25);
 const base = process.argv[3] ?? "http://localhost:3001";
@@ -45,5 +47,5 @@ const out = {
   cross_reads_refused: `${crossOk} of ${crossTried}`, slowest_seconds: Math.max(...runs.map((r) => r.seconds ?? 0)),
 };
 mkdirSync("evidence/load", { recursive: true });
-writeFileSync("evidence/load/load-fake.json", JSON.stringify(out, null, 2) + "\n");
+writeFileSync(`evidence/load/${process.argv[4] ?? "load-fake"}.json`, JSON.stringify(out, null, 2) + "\n");
 console.log(JSON.stringify(out, null, 1));

@@ -36,11 +36,18 @@ test.describe("home page", () => {
     await ctx.close();
   });
 
-  test("keyboard: Tab reaches Try it yourself, Enter starts step 1", async ({ page }) => {
+  test("keyboard: Tab reaches Try it yourself, Enter starts step 1", async ({ page, browserName }) => {
     await page.goto("/");
-    for (let i = 0; i < 20; i++) {
-      await page.keyboard.press("Tab");
-      if ((await page.evaluate(() => document.activeElement?.textContent)) === "Try it yourself") break;
+    await expect(page.getByText("0 of 4 steps done")).toBeVisible({ timeout: 30000 }); // the demo has loaded
+    if (browserName === "webkit") {
+      // WebKit's Tab key skips links (Safari's default; this build does not tab to them with
+      // Alt+Tab either). So here the link is focused directly, and only Enter is tested.
+      await page.getByRole("link", { name: "Try it yourself" }).focus();
+    } else {
+      for (let i = 0; i < 20; i++) {
+        await page.keyboard.press("Tab");
+        if ((await page.evaluate(() => document.activeElement?.textContent)) === "Try it yourself") break;
+      }
     }
     await expect(page.getByRole("link", { name: "Try it yourself" })).toBeFocused();
     await page.keyboard.press("Enter");
@@ -66,6 +73,7 @@ test.describe("home page", () => {
 
 test("demo: four connected steps, leaked words marked, Checker result and a receipt that verifies", async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByText("0 of 4 steps done")).toBeVisible({ timeout: 30000 }); // the demo has loaded
   await page.getByRole("link", { name: "Try it yourself" }).click();
   await expect(page.locator("#step-1 mark").first()).toBeVisible({ timeout: 30000 });
   await expect(page.getByText("1 of 4 steps done")).toBeVisible();

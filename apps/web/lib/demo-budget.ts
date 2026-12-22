@@ -3,8 +3,13 @@
 // cannot together go below the floor (the judges' reserve).
 
 export const FLOOR = { searches: 30, turns: 10 };
-/** Upper bound per full run: step 1 (1, unless shared), steps 2 and 4 (2), Checker lean plan (6). Turns: clean, setting probe, one pool refill. */
-export const RUN_COST = { searches: 9, kbSearches: 2, turns: 3 };
+/**
+ * Upper bound per full run, from the hard limits of its usage meters. Searches: step 1 (1, unless
+ * shared), steps 2 and 4 (2), step 3's Checker, lean plan (6). Turns: step 3 (2: the clean and the
+ * control message) and an inline pool refill when the pool is empty (2: one save and one retry).
+ * Was 3 turns until 22 Dec, which left out the refill's retry. Background refills reserve their own.
+ */
+export const RUN_COST = { searches: 9, kbSearches: 2, turns: 4 };
 /** A run that has not finished within this time no longer holds a reservation. */
 export const RESERVATION_MS = 30 * 60_000;
 
