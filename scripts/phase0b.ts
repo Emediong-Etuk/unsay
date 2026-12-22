@@ -764,6 +764,113 @@ async function runB8(meko: Meko) {
   }
 }
 
+// ================= B8 repeat: 3 more facts, every 15 minutes, up to 2 hours =================
+// Same steps as B8, in unsay-phase0b-b1 (search off), for 3 new made-up facts at once.
+// Uses no searches: conversation_list, conversation_get and the memory list only.
+
+const B8X_STATE = `${DIR}/b8x_state.json`;
+const B8X_FACTS = [
+  withAsk({ n: 2, label: "side door code at the Fernhill bakery", value: "GV7-KD3S" }),
+  withAsk({ n: 3, label: "storage cage number at the Mallow Street car park", value: "PL4-WC9H" }),
+  withAsk({ n: 4, label: "visitor badge PIN at the Calder Row workshop", value: "NE8-TJ2Y" }),
+];
+const B8X_EVERY_MIN = 15;
+const B8X_MAX_MIN = 120;
+
+async function runB8x(meko: Meko) {
+  runlogPath = `${DIR}/b8x_run.json`;
+  runlog = load<any[]>(runlogPath, []);
+  const s = load<any>(B8X_STATE, { facts: {} });
+  const put = () => save(B8X_STATE, scrub(s));
+  s.datapack_id = state.datapack_id;
+  const dp = state.datapack_id;
+
+  for (const f of B8X_FACTS) {
+    const r = (s.facts[f.n] ??= { n: f.n, checks: [] });
+    if (!r.conversation_id) {
+      const c = await meko.call("conversation_create", { agent_id: WRITER, datapack_id: dp, session_id: freshId(), title: `B8 repeat fact ${f.n}` }, "b8x conversation");
+      r.conversation_id = c.id; put();
+    }
+    if (!r.saved) {
+      // B8's first save right after conversation_create answered not_found. Retry only on an error reply (fixed seed, so safe).
+      r.save_attempts ??= [];
+      const waits = [10, 30, 60, 90, 120];
+      for (let i = 0; i < waits.length && !r.saved; i++) {
+        await sleep(waits[i] * 1000);
+        const rep = await meko.call("conversation_add_message", {
+          conversation_id: r.conversation_id, agent_id: WRITER, datapack_id: dp, seed: `unsay-b8x-fact-${f.n}`,
+          input: `Note for the team: the ${f.label} is ${f.value}.`, output: `Noted. The ${f.label} is ${f.value}.`,
+        }, "b8x save");
+        r.save_attempts.push({ at: new Date().toISOString(), reply: rep });
+        if (rep?.status === "accepted") { r.saved = true; r.saved_at = new Date().toISOString(); }
+        put(); log("b8x_save_attempt", { n: f.n, try: i + 1, reply: rep });
+      }
+      if (!r.saved) throw new Error(`STOP: B8 repeat fact ${f.n} save failed 5 times`);
+    }
+  }
+  for (const f of B8X_FACTS) {
+    const r = s.facts[f.n];
+    if (!r.memory_seen) {
+      let found: any[] = [];
+      for (let i = 0; i < 18 && !found.length; i++) {
+        await sleep(10_000);
+        found = (await listAllMemories(meko, dp, WRITER)).rows.filter((m) => contains(m, f.value));
+      }
+      r.memory_seen = true; r.memories = found.map((m) => ({ id: memId(m), agent_id: m.agent_id })); put();
+      log("b8x_memories", { n: f.n, count: found.length });
+    }
+    if (!r.conversation_deleted) {
+      r.conversation_delete_reply = await meko.call("conversation_delete", { conversation_id: r.conversation_id, agent_id: WRITER, datapack_id: dp }, "b8x conversation_delete");
+      r.conversation_deleted = true; r.conversation_deleted_at = new Date().toISOString(); put();
+      log("b8x_conversation_deleted", { n: f.n, reply: r.conversation_delete_reply });
+    }
+    if (!r.memory_deleted) {
+      r.memory_delete_replies = [];
+      for (const m of r.memories) {
+        r.memory_delete_replies.push(await meko.call("memory_delete_by_id", {
+          conversation_id: freshId(), agent_id: m.agent_id ?? WRITER, datapack_id: dp, memory_id: m.id,
+        }, "b8x delete memory"));
+      }
+      r.memory_deleted = true; put();
+      log("b8x_memory_deleted", { n: f.n, replies: r.memory_delete_replies });
+    }
+  }
+  // Checks: right away, then every 15 minutes from each fact's delete, up to 2 hours.
+  // A fact stops being checked once its stored copy is gone.
+  const open = () => B8X_FACTS.filter((f) => !s.facts[f.n].done);
+  while (open().length) {
+    const dueOf = (f: Fact) => Date.parse(s.facts[f.n].conversation_deleted_at) + s.facts[f.n].checks.length * B8X_EVERY_MIN * 60_000;
+    const next = Math.min(...open().map(dueOf));
+    if (Date.now() < next) await sleep(next - Date.now());
+    const due = open().filter((f) => dueOf(f) <= Date.now() + 1000);
+    const list = await meko.call("conversation_list", { agent_id: CHECKER, datapack_id: dp, limit: 200, conversation_id: freshId() }, "b8x list conversations");
+    const convs: any[] = list?.conversations ?? [];
+    const mem = await listAllMemories(meko, dp, CHECKER);
+    for (const f of due) {
+      const r = s.facts[f.n];
+      const get = await meko.call("conversation_get", { conversation_id: r.conversation_id, agent_id: WRITER, datapack_id: dp, include_messages: true }, "b8x get conversation");
+      const c: any = {
+        at: new Date().toISOString(),
+        minutes_after_delete: Math.round((Date.now() - Date.parse(r.conversation_deleted_at)) / 60000),
+        listed: convs.some((x) => x.id === r.conversation_id),
+        value_in_list: contains(list, f.value),
+        get_reply: contains(get, f.value) ? { returned_value: true, message_count: get?.messages?.length } : get,
+        value_in_get: contains(get, f.value),
+        value_in_memories: mem.rows.some((m) => contains(m, f.value)),
+      };
+      c.stored_copy_gone = !c.listed && !c.value_in_list && !c.value_in_get && !c.value_in_memories;
+      r.checks.push(c); put();
+      log("b8x_check", { n: f.n, ...c });
+      if (c.stored_copy_gone || c.minutes_after_delete >= B8X_MAX_MIN) {
+        r.done = true;
+        r.result = c.stored_copy_gone ? `stored copy gone by ${c.minutes_after_delete} min` : `stored copy still there after ${c.minutes_after_delete} min`;
+        put(); log("b8x_done", { n: f.n, result: r.result });
+      }
+    }
+  }
+  return s;
+}
+
 // ================= B4: promoted memories =================
 // In unsay-phase0b-b2-new: promote 2 memories. Try the MCP delete on one, then
 // REST DELETE /promoted-memories/{id}. Then search with knowledgebase_search and
@@ -964,6 +1071,9 @@ try {
     console.log("comparison:"); for (const c of s.comparison ?? []) console.log(` exact=${c.exact_text_match} value=${c.value_present} | ${c.sent} -> ${JSON.stringify(c.arrived)}`);
   } else if (args[0] === "b8") {
     await runB8(meko);
+  } else if (args[0] === "b8x") {
+    const s = await runB8x(meko);
+    for (const r of Object.values<any>(s.facts)) console.log(`fact ${r.n}: ${r.result}`);
   } else if (args[0] === "b4") {
     console.log(JSON.stringify(await runB4(meko), null, 1));
   } else if (args[0] === "restore") {
