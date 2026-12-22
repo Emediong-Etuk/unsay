@@ -20,3 +20,50 @@ Sources:
 - Railway plans: https://docs.railway.com/reference/pricing/plans
 - Railway static outbound IPs: https://docs.railway.com/reference/static-outbound-ips
 - Render pricing: https://render.com/pricing
+
+---
+
+## Free route (22 December 2026): the card can't pay Fly.io
+
+Checked, nothing signed up for.
+
+| Free option | What it gives | Fits Unsay? |
+|---|---|---|
+| **Render free web service** | 0.1 CPU, 512 MB. Sleeps after 15 minutes with no incoming traffic; waking takes about a minute. 750 free hours a month per workspace. No background workers or one-off jobs on free. Disk is wiped on every restart, redeploy or sleep. Render may restart it at any time. | **Yes, best free fit.** Runs our Next.js server as it is. |
+| Vercel Hobby | Serverless functions, at most 300 s each. | Not without a rewrite. Our demo and jobs keep state in the server process between requests and run after the reply, which serverless does not allow. |
+| Hugging Face Spaces | 2 vCPU, 16 GB on free hardware. | **No.** Docker Spaces now need the paid PRO plan; only static Spaces are free. |
+| Koyeb | Sources disagree on whether a free web service still exists. | Unconfirmed, so not counted. |
+
+**Re-checks by GitHub Actions.** Standard runners are free for public repositories. A scheduled
+workflow runs the re-check script directly, with the Meko key as a repository secret, so it does not
+need the site to be awake. GitHub's limits page gives 6 hours per job. The shortest schedule, delays
+and auto-disabling are not on GitHub's limits page; third-party guides report every 5 minutes at the
+shortest, and runs 5 to 30 minutes late or later. So the 15-minute re-check can run late. The receipt
+records the real time of each check, so a late re-check is still truthful, only slower.
+
+**AMP open to all addresses.** It is not possible today, and the reason isn't the IP: our account
+cannot reach AMP at all. Meko's API spec lists `/datapacks/{id}/amp/...` (clusters, branches,
+compute endpoints, `core-budget`), but on 22 Dec both `core-budget` and the cluster list answered
+**404 Not Found** to our API key, and the MCP server has no `amp_*` tools (finding 20). If AMP opens
+up, the compute endpoint takes `allowed_cidrs` and a `cloud_admin` password, so "all addresses
+(`0.0.0.0/0`), strong password, TLS" can be asked for. Whether Meko accepts `0.0.0.0/0` is untested.
+
+### What we lose compared with Fly.io
+
+1. **Always on.** The first visitor after 15 quiet minutes waits about a minute. A judge may see that.
+2. **A worker.** Nothing runs in the background. A job runs only while its page keeps polling.
+   Re-checks move to GitHub Actions and can run late.
+3. **Storage.** The disk is wiped on every sleep and restart. Today the site keeps jobs, receipts
+   and the demo's usage count in `.data/`. **The demo's budget guard would reset on every restart**,
+   so the 30-search floor would not hold. Before going live, these must move to a database. AMP is
+   unavailable (above), and Render's free Postgres expires after 30 days, so this needs a decision.
+4. **A fixed outbound IP.** None, but it no longer matters if AMP allows all addresses.
+5. **Speed.** 0.1 CPU instead of a shared full CPU: slower pages and slower Checker runs.
+6. **Room.** 512 MB, like Fly's smallest Machine. Enough for the site, not for a build on the host.
+7. **Reliability.** Render may restart a free service at any time, and a job in progress then
+   continues only when someone opens it again (our crash recovery resumes it from the last step).
+
+Sources: https://render.com/docs/free, https://vercel.com/docs/plans/hobby,
+https://huggingface.co/docs/hub/spaces-overview, https://huggingface.co/docs/hub/spaces-sdks-docker,
+https://docs.github.com/en/actions/administering-github-actions/usage-limits-billing-and-administration,
+https://docs.github.com/en/actions/reference/limits
