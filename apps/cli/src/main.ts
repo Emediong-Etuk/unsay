@@ -59,11 +59,18 @@ function terminal(): IO {
   };
 }
 
+const term = terminal();
+
 const deps: Deps = {
   async connect() {
-    const apiKey = process.env["MEKO_API_KEY"];
+    // The key: from .env in the repo folder if there is one, otherwise a hidden prompt.
+    // Never from an argument. Never printed.
+    const envFile = join(REPO, ".env");
+    if (existsSync(envFile)) process.loadEnvFile(envFile);
     const accessToken = process.env["MEKO_ACCESS_TOKEN"];
-    if (!apiKey && !accessToken) throw new Error("Set MEKO_API_KEY (or MEKO_ACCESS_TOKEN) in the environment. It is never printed.");
+    let apiKey = process.env["MEKO_API_KEY"];
+    if (!apiKey && !accessToken) apiKey = (await term.readWords("Meko API key (hidden, not saved): ")).trim();
+    if (!apiKey && !accessToken) throw new Error("No Meko API key. Put MEKO_API_KEY=... in the .env file in the repo folder, or type it at the prompt.");
     const t = new McpTransport(accessToken ? { accessToken } : { apiKey: apiKey! });
     const guard = new WordsGuard();
     const meter = new UsageMeter();
@@ -71,9 +78,9 @@ const deps: Deps = {
   },
   store: new FileJobStore(join(HOME, "jobs")),
   signingKey() {
-    if (process.env["UNSAY_SIGNING_KEY_PEM"]) return { key: createPrivateKey(process.env["UNSAY_SIGNING_KEY_PEM"]), verifyHint: "unsay verify <file> --key <your public key file>" };
+    if (process.env["UNSAY_SIGNING_KEY_PEM"]) return { key: createPrivateKey(process.env["UNSAY_SIGNING_KEY_PEM"]), verifyHint: "npm run unsay -- verify <file> --key <your public key file>" };
     const repoKey = join(REPO, ".keys", "unsay-signing.pem");
-    if (existsSync(repoKey)) return { key: createPrivateKey(readFileSync(repoKey, "utf8")), verifyHint: "unsay verify <file>" };
+    if (existsSync(repoKey)) return { key: createPrivateKey(readFileSync(repoKey, "utf8")), verifyHint: "npm run unsay -- verify <file>" };
     // Anyone else gets a key of their own, made once, kept in ~/.unsay.
     const own = join(HOME, "signing.pem");
     const pub = join(HOME, "unsay-public.json");
@@ -85,7 +92,7 @@ const deps: Deps = {
     }
     const key = createPrivateKey(readFileSync(own, "utf8"));
     if (!existsSync(pub)) writeFileSync(pub, JSON.stringify(publicKeyFile(createPublicKey(key)), null, 2));
-    return { key, verifyHint: `unsay verify <file> --key ${pub}` };
+    return { key, verifyHint: `npm run unsay -- verify <file> --key ${pub}` };
   },
   saveReceipt(jobId, receipt) {
     const path = resolve(`unsay-receipt-${jobId}.json`);
@@ -107,4 +114,4 @@ const deps: Deps = {
   },
 };
 
-process.exitCode = await main(process.argv.slice(2), terminal(), deps);
+process.exitCode = await main(process.argv.slice(2), term, deps);

@@ -206,3 +206,27 @@ test("unknown datapack and unknown command are plain errors", async () => {
   assert.equal(await s.run("frobnicate"), 1);
   assert.match(s.text(), /Unknown command/);
 });
+
+test("the scan summary is safe to paste: counts only, never the words, label, names, IDs or keys", async () => {
+  const s = setup();
+  const dp = await searchOff(s);
+  // A second datapack whose stored text hides the words in other forms (spaced, lower case).
+  const other = await datapack(s.w, "support-desk", false);
+  val(await s.w.memoryAdd(other, WRITER, `Customer pasted ${VALUE.toLowerCase().split("").join(" ")} and also ${VALUE} by mistake.`));
+  s.fake.advance(12_000);
+  for (const name of ["studio", "support-desk"]) {
+    s.out.length = 0;
+    assert.equal(await s.run("scan", "--datapack", name, "--about", LABEL), 0);
+    const start = s.out.findIndex((l) => l.startsWith("---- Unsay scan summary"));
+    const end = s.out.findIndex((l) => l.startsWith("---- end of summary"));
+    assert.ok(start >= 0 && end > start, "the summary is printed");
+    const summary = s.out.slice(start, end + 1).join("\n");
+    assert.match(summary, /copies found: \d+/);
+    const compact = summary.toLowerCase().replace(/[^a-z0-9]/g, "");
+    assert.ok(!compact.includes(VALUE.toLowerCase().replace(/[^a-z0-9]/g, "")), "no words, in any spacing or case");
+    for (const banned of [LABEL, "studio", "support-desk", dp, other, KEEP.slice(0, 20), "mko_", "Bearer"]) {
+      assert.ok(!summary.includes(banned), `summary holds ${banned}`);
+    }
+    assert.ok(!/[0-9a-f]{8}-[0-9a-f]{4}-|[0-9a-f]{32}/.test(summary), "no IDs");
+  }
+});

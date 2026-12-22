@@ -11,7 +11,9 @@
     "typecheck": "tsc -p packages/core && tsc -p apps/web --noEmit",
     "test": "node --test \"packages/core/test/**/*.test.ts\" \"apps/cli/test/**/*.test.ts\" \"apps/web/test/**/*.test.ts\"",
     "web": "npm run dev -w @unsay/web",
-    "evidence": "node scripts/evidence.ts"
+    "evidence": "node scripts/evidence.ts",
+    "unsay": "node apps/cli/src/main.ts",
+    "demo": "node scripts/demo.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3"

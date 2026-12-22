@@ -41,17 +41,18 @@ export type Deps = {
   ui(): number;
 };
 
-const HELP = `Unsay: take back what your agents remember.
+const HELP = `Unsay: take back what your agents remember. Run from the cloned repo folder.
 
-  unsay scan   --datapack <name or id> --about "<what it is about>"
-  unsay remove --datapack <name or id> --about "<...>" [--yes] [--resume <job id>]
-  unsay move   --datapack <name or id> --about "<...>"
-  unsay check  --datapack <name or id> --about "<...>" [--json]
-  unsay verify <receipt.json>... [--key <public key file>]
-  unsay ui
+  npm run unsay -- scan   --datapack <name or id> --about "<what it is about>"
+  npm run unsay -- remove --datapack <name or id> --about "<...>" [--yes] [--resume <job id>]
+  npm run unsay -- move   --datapack <name or id> --about "<...>"
+  npm run unsay -- check  --datapack <name or id> --about "<...>" [--json]
+  npm run unsay -- verify <receipt.json>... [--key <public key file>]
+  npm run unsay -- ui
 
 You will be asked for the exact words to take back. They are never shown, saved or sent.
-Sign in by setting MEKO_API_KEY in the environment (or MEKO_ACCESS_TOKEN).
+Your Meko API key is read from the .env file in the repo folder (MEKO_API_KEY=...), or asked
+for in a hidden prompt. Never put it on the command line.
 "scan" only reads. "remove" asks before it removes anything, unless you pass --yes.`;
 
 type Args = { cmd: string; flags: Record<string, string | true>; rest: string[] };
@@ -132,6 +133,25 @@ function showInventory(io: IO, ctx: Ctx, inv: Inventory, route: RouteDecision) {
   io.out(`Route: ${route.route === "move" ? "move to a fresh datapack" : "clean in place"}. ${route.reason}`);
 }
 
+/**
+ * A summary that is safe to paste to someone else: counts and statuses only. No words, no
+ * previews, no datapack or conversation names, no IDs, no label, no keys.
+ */
+export function scanSummary(inv: Inventory, route: RouteDecision, meter: UsageMeter): string[] {
+  const per = new Map<string, number>();
+  for (const c of inv.copies) per.set(c.store, (per.get(c.store) ?? 0) + 1);
+  const stores = inv.stores.map((s) => `${s.store} ${s.status}${s.total !== null ? ` (${s.read} of ${s.total})` : ` (${s.read} read)`}`);
+  return [
+    "---- Unsay scan summary (safe to paste: counts only, no words, names, IDs or keys) ----",
+    `copies found: ${inv.copies.length}${per.size ? ` (${[...per].map(([k, v]) => `${k} ${v}`).join(", ")})` : ""}`,
+    `stores: ${stores.join("; ")}`,
+    `conversation search: ${inv.optOut === true ? "off" : inv.optOut === false ? "on" : "unknown"}; conversations: ${inv.conversations.length}${inv.tooMany ? "; too large to list fully" : ""}`,
+    `route: ${route.route === "move" ? "move" : "clean in place"}`,
+    `Meko calls: ${meter.searches} searches, ${meter.turns} turns`,
+    "---- end of summary ----",
+  ];
+}
+
 function showReport(io: IO, report: CheckReport) {
   io.out("Checker, from fresh sessions:");
   for (const s of report.stores) io.out(`  ${s.store}: ${RESULT_WORDS[s.result]}${s.control.found ? "" : " (its control did not come back, so Gone can't be shown)"}`);
@@ -170,7 +190,9 @@ async function cmdScan(deps: Deps, io: IO, a: Args): Promise<number> {
   try {
     const { inv, route } = await look(ctx);
     showInventory(io, ctx, inv, route);
-    io.out("Nothing was removed. To remove these copies: unsay remove, with the same --datapack and --about.");
+    io.out("Nothing was removed. To remove these copies: npm run unsay -- remove, with the same --datapack and --about.");
+    io.out("");
+    for (const line of scanSummary(inv, route, ctx.c.meter)) io.out(line);
     return 0;
   } finally { await close(ctx); }
 }
@@ -178,13 +200,13 @@ async function cmdScan(deps: Deps, io: IO, a: Args): Promise<number> {
 async function cmdRemove(deps: Deps, io: IO, a: Args): Promise<number> {
   const ctx = await open(deps, io, a.flags);
   try {
-    if (ctx.dp.grant !== "owner") throw new UserError("Only the owner can remove copies from this datapack. Use unsay check to see what can still be found.");
+    if (ctx.dp.grant !== "owner") throw new UserError("Only the owner can remove copies from this datapack. Use npm run unsay -- check to see what can still be found.");
     const resume = typeof a.flags["resume"] === "string" ? deps.store.load(a.flags["resume"]) : null;
     if (a.flags["resume"] && !resume) throw new UserError(`No job ${String(a.flags["resume"])} to resume.`);
     if (resume && resume.finishedAt) throw new UserError("That job already finished.");
     const { inv, route } = await look(ctx);
     showInventory(io, ctx, inv, route);
-    if (route.route === "move") { io.out("This needs a move, not a clean in place. Run: unsay move, with the same --datapack and --about."); return 2; }
+    if (route.route === "move") { io.out("This needs a move, not a clean in place. Run: npm run unsay -- move, with the same --datapack and --about."); return 2; }
     if (!inv.copies.length && !resume) { io.out("Nothing to remove."); return 0; }
     const approved = resume ? resume.approved : inv.copies.map((c) => c.key);
     if (!resume && a.flags["yes"] !== true) {

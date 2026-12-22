@@ -32,17 +32,28 @@ receipt that says **Gone** only when the Checker's control facts were found and 
 
 ## Run it in 5 minutes
 
-Node 24 or later. No Meko account needed: the site runs against a built-in fake Meko server.
+Node 24 or later. The same commands work in CMD, PowerShell and bash. No Meko account needed: the
+site runs against a built-in fake Meko server.
 
 ```
+git clone https://github.com/Emediong-Etuk/unsay.git
+cd unsay
 npm install
-npm test                                        # 118 tests against the fake Meko server
-npm run build -w @unsay/web
-UNSAY_FAKE_MEKO=1 npm run start -w @unsay/web   # http://localhost:3000
+npm run demo        # builds once, then http://localhost:3000 (Ctrl+C to stop)
+npm test            # the tests, against the fake Meko server
+npm run evidence    # checks every number in this README against the raw files
 ```
 
-Command line, read-only scan of your own datapack: `MEKO_API_KEY=... npx unsay scan --datapack <name> --about "<what it is about>"` (the words are
-asked for in a hidden prompt, never as an argument).
+Command line on your own datapack, from the repo folder (`scan` only reads):
+
+```
+npm run unsay -- scan --datapack <name> --about "<what it is about>"
+```
+
+It asks for the exact words in a hidden prompt, never as an argument. Your Meko API key is read
+from a `.env` file in the repo folder (`MEKO_API_KEY=...`) or asked for in a hidden prompt; never
+put it on the command line. Use `npm run unsay` rather than `npx`: there is no `unsay` package on
+npm, and `npx` would fetch whatever package takes that name.
 
 ## How each part of Meko is used
 
