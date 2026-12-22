@@ -14,35 +14,105 @@ got the made-up gate code back. That conversation was not in the Viewer's `conve
 finding 13 in [`docs/MEKO_FINDINGS.md`](docs/MEKO_FINDINGS.md).
 
 Earlier the same day we saved 20 made-up facts through one Meko-connected agent and deleted every
-memory of them, and another agent could still read back all 20, because the original conversation
+memory of them, and another agent could still read back 20 of 20, because the original conversation
 stays searchable ([`evidence/phase0/PHASE0_REPORT.md`](evidence/phase0/PHASE0_REPORT.md), T1).
+
+## See it
+
+![The four demo steps, finished: the agent answers, Unsay takes the fact back, the Checker finds nothing](evidence/design/demo-done-1440.png)
+
+*A still for now. The short animation, the live link, both videos and the slides come once the site is hosted.*
 
 ## What Unsay does
 
-You say what to take back. Unsay finds every copy in a Meko datapack and removes it by a route
-that works for that datapack. Then a separate Checker agent tries to get it back, and you get a
-signed receipt with an honest result: Gone only when the Checker's control facts were found and the
-words were not.
+You say what to take back. Unsay finds every copy in a Meko datapack and removes it by a route that
+works for that datapack: cleaning in place where conversation search was off, or moving to a fresh
+datapack where it was on. Then a separate Checker agent tries to get it back, and you get a signed
+receipt that says **Gone** only when the Checker's control facts were found and the words were not.
 
-## Try it
+## Run it in 5 minutes
+
+Node 24 or later. No Meko account needed: the site runs against a built-in fake Meko server.
 
 ```
 npm install
-npm test                          # 114 tests against a fake Meko server
+npm test                                        # 118 tests against the fake Meko server
 npm run build -w @unsay/web
-UNSAY_FAKE_MEKO=1 npm run start -w @unsay/web   # http://localhost:3000, no Meko account needed
+UNSAY_FAKE_MEKO=1 npm run start -w @unsay/web   # http://localhost:3000
 ```
 
-Verify a receipt offline: `node scripts/verify.mjs evidence/demo/live-run-1-receipt.json`.
+Command line, read-only scan of your own datapack: `MEKO_API_KEY=... npx unsay scan --datapack <name> --about "<what it is about>"` (the words are
+asked for in a hidden prompt, never as an argument).
+
+## How each part of Meko is used
+
+| Meko part | How Unsay uses it | Code |
+|---|---|---|
+| Conversations | Lists every conversation and message, cleans a message in place by saving again with its `seed`, deletes a conversation where search was off | [`finder.ts`](packages/core/src/finder.ts), [`remover.ts`](packages/core/src/remover.ts) |
+| Memory | Lists every memory, deletes the matching ones, copies the rest word for word in a move (restoring exact text with `memory_update`) | [`finder.ts`](packages/core/src/finder.ts), [`move.ts`](packages/core/src/move.ts) |
+| Knowledge (promoted memories, files) | Finds promoted copies with `knowledgebase_search` (which `context_search` misses, finding 8) and removes them over REST | [`checker.ts`](packages/core/src/checker.ts), [`remover.ts`](packages/core/src/remover.ts) |
+| Search (`context_search`) | The Checker asks three questions from fresh sessions; an empty answer counts only when a control fact in the same store was found | [`checker.ts`](packages/core/src/checker.ts) |
+| Datapacks and sharing | Reads each datapack's search setting to choose the route; a move creates the new datapack, proves search is off, then deletes the old one after a typed name | [`route.ts`](packages/core/src/route.ts), [`move.ts`](packages/core/src/move.ts), [`move-delete.ts`](packages/core/src/move-delete.ts) |
+| Learnings, artifacts, traces | Planned in Unsay's own datapack, `unsay-log`. Not built yet: Meko refused to create it on 22 Dec (finding 19) | |
+| AMP Postgres | Planned as the app's database. Not built: AMP answers 404 to our key (finding 20) | |
 
 ## Results
 
-See [`evidence/TEST_REPORT.md`](evidence/TEST_REPORT.md) for every run, with its command, date and commit.
+Every run, with its command, date and commit: [`evidence/TEST_REPORT.md`](evidence/TEST_REPORT.md).
+
+| Test | Result |
+|---|---|
+| Live demo on Meko, 18 Dec | 3 of 3 runs Gone, every control answered, every receipt verifies |
+| Delete with search off (B8 and repeat) | Stored copy gone in 4 of 4 samples: under 1 minute, by 15 minutes twice, between 30 and 60 minutes once |
+| Exact-text move | 7 of 7 copies matched the original text exactly |
+| Tests on the fake server | 118 Node tests and 16 browser tests passed, 0 failed |
+
+The comparison (deleting the memory only, also deleting the conversation, and Unsay, on the same
+20 facts) waits for the live test budget.
+
+## How to verify
+
+- **A receipt, offline:** `node scripts/verify.mjs evidence/demo/live-run-1-receipt.json` checks the
+  signature, the hash links and that the result follows from the recorded checks. One file, no
+  packages, no network. The public key is in [`keys/unsay-public.json`](keys/unsay-public.json).
+- **The numbers in this README:** `npm run evidence` recalculates them from the raw files in
+  `evidence/` and fails if one differs.
+
+## Proof of deployment
+
+- Demo datapacks on Meko Cloud: `7840ba73-267b-4dfc-9ce9-ffe66c725e4f` (the deleted conversation)
+  and `779c2024-342e-49b4-aaae-6704b3390262` (the fact Unsay takes back).
+- Receipt signing key: `affeae69d896a2a9`.
+- Sample receipt: job `rT6_BFAmYQI6oL9B`, result Gone, [`evidence/demo/live-run-1-receipt.json`](evidence/demo/live-run-1-receipt.json).
+- Every live call, by date, datapack, conversation and item: [`evidence/TRANSACTIONS.md`](evidence/TRANSACTIONS.md).
 
 ## Messages saved with a known seed
 
 Unsay's own helper always saves a message with a known `seed`. Saving again with the same seed
 overwrites that message, which is how the quick route cleans it in place.
+
+## Related work
+
+Other ContextCon entries mark facts as outdated, or remove secrets before they are saved. Deletion
+tools with signed receipts already exist for other databases. Our claim is narrower: finding every
+searchable copy inside Meko, removing it by a route we have shown works, and never taking "deleted"
+or an empty search as proof. *To be checked again before submitting.*
+
+## Limits
+
+From every receipt: "This shows that agents using this datapack could not retrieve these words at the
+times listed. After a move, it shows that access to the old datapack ended. Meko says it erases the
+data in the background, which we cannot see. It does not cover Meko's backups, internal change
+history or traces, the search log (kept 30 days), an agent session that is still open, files on
+someone's computer, or anyone who already saw it."
+
+What we found cannot be removed:
+- **The default datapack** (`meko_default_datapack`): Meko does not allow deleting it, so a message
+  that reached its search index cannot be moved out. Unsay marks it "Can't be fully fixed".
+- **A teammate's memories:** only they can delete or move them ("Waiting on someone else").
+- **With search on, a deleted conversation stays in search** (B5, B6). Only a move ends it.
+- **A conversation with no known seed** cannot be cleaned in place. With search off it is deleted,
+  and reads "Hidden, not erased" until Meko's stored copy is gone.
 
 ## Status
 

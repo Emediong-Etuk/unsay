@@ -10,7 +10,8 @@
     "phase0b": "node scripts/phase0b.ts",
     "typecheck": "tsc -p packages/core && tsc -p apps/web --noEmit",
     "test": "node --test \"packages/core/test/**/*.test.ts\" \"apps/cli/test/**/*.test.ts\" \"apps/web/test/**/*.test.ts\"",
-    "web": "npm run dev -w @unsay/web"
+    "web": "npm run dev -w @unsay/web",
+    "evidence": "node scripts/evidence.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3"
