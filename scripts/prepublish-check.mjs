@@ -130,7 +130,9 @@ for (const [sha, paths] of blobPaths) {
       const m = re.exec(l);
       if (!m) return;
       if (kind === "personal email address" && /noreply|example/i.test(m[0])) return;
-      add(PLACEHOLDER.test(m[0]) ? placeholders : findings, kind, path, i + 1, sha);
+      // A value spliced into a template (`${...}` just before it) is built at run time, not stored.
+      const ctx = l.slice(Math.max(0, m.index - 40), m.index + m[0].length);
+      add(PLACEHOLDER.test(m[0]) || /\$\{[^}]*\}[\w.-]*$/.test(l.slice(Math.max(0, m.index - 40), m.index + 1)) && ctx.includes("${") ? placeholders : findings, kind, path, i + 1, sha);
     });
   }
 }
