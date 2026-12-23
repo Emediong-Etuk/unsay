@@ -88,5 +88,11 @@ for (const c of claims) {
   if (!ok) bad++;
   console.log(`${ok ? "ok  " : "FAIL"} ${c.what}: "${c.text}"`);
 }
-if (bad) { console.error(`\n${bad} README number(s) differ from the evidence.`); process.exit(1); }
+// No claim that Meko was told about a finding: the findings are stated as measured, nothing more.
+const told = /report(ed|ing)? (it |this |them )?to Meko|Meko (was|has been) (told|informed|notified)/i;
+for (const f of ["README.md", "docs/PITCH.md", "docs/SLIDES.md", "docs/MEKO_FINDINGS.md", "docs/TRY_IT.md"]) {
+  const hit = readFileSync(f, "utf8").split("\n").findIndex((l) => told.test(l));
+  if (hit >= 0) { bad++; console.log(`FAIL ${f}:${hit + 1} claims Meko was told`); }
+}
+if (bad) { console.error(`\n${bad} check(s) failed.`); process.exit(1); }
 console.log(`\nAll ${claims.length} README numbers match the evidence.`);

@@ -11,7 +11,6 @@ words and pictures to lay out.
 - The owner deleted a conversation with `conversation_delete`.
 - A teammate's agent then asked a question and got the code back.
 - The conversation was not even in the teammate's list.
-- We are reporting it to Meko.
 
 **Number:** 3 hours 49 minutes (deleted 12:32:52 UTC, read 16:22:24 UTC, 18 Dec 2026).
 **Evidence:** `evidence/phase0b/b5_result.json` and `evidence/phase0/t4_run.json`; finding 13 in

@@ -5,7 +5,7 @@
 ## The problem
 
 On 18 December 2026, a teammate's agent read a conversation 3 hours 49 minutes after its owner
-deleted it, and the conversation wasn't in the teammate's list. We are reporting it to Meko.
+deleted it, and the conversation wasn't in the teammate's list.
 
 The owner deleted the conversation with Meko's `conversation_delete` at 12:32:52 UTC. At
 16:22:24 UTC, a second account with Viewer access asked `context_search` from a fresh session and
