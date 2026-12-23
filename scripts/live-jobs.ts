@@ -121,7 +121,7 @@ let stop: string | null = null;
 const save = () => {
   mkdirSync(dirname(out), { recursive: true });
   const results: Record<string, number> = {};
-  for (const j of jobs) results[String(j["result"])] = (results[String(j["result"])] ?? 0) + 1;
+  for (const j of jobs) { const k = String(j["result"] ?? "in_progress"); results[k] = (results[k] ?? 0) + 1; }
   writeFileSync(out, JSON.stringify({
     plan: "docs/LIVE_JOBS_PLAN.md", mode: LIVE ? "live" : "fake", datapack: LIVE ? "unsay-phase0b-b1" : "fake", datapack_id: LIVE ? B1 : null,
     started: startedRun, ended: new Date().toISOString(), jobs_asked: N, jobs_run: jobs.length, stopped: stop, results,
