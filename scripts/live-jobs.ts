@@ -238,7 +238,9 @@ async function recoverInterrupted() {
 }
 
 async function newJobs() {
-  for (let k = Math.max(0, ...jobs.map((j) => Number(j["job"]))) + 1; k <= N && !stop; k++) {
+  // N jobs that saved a fact: one that stopped before saving (nothing_left) does not count as one of them.
+  const withFact = () => jobs.filter((j) => j["result"] !== "nothing_left").length;
+  for (let k = Math.max(0, ...jobs.map((j) => Number(j["job"]))) + 1; withFact() < N && !stop; k++) {
     const u = meter.used();
     if (u.memorySearches + 2 * PER_JOB.memorySearches > LIMITS.memorySearches || u.kbSearches + 2 * PER_JOB.kbSearches > LIMITS.kbSearches || u.turns + 2 * PER_JOB.turns > LIMITS.turns) {
       stop = `not started: job ${k} might not fit under the stop limits`; break;
@@ -278,7 +280,7 @@ try {
 } finally {
   await countNow().catch(() => false);
   save();
-  await closeCount();
+  await closeCount().catch(() => undefined);
   await t.close?.().catch(() => undefined);
 }
 console.log(stop ? `Stopped: ${stop}` : `Done: ${jobs.length} jobs.`);

@@ -208,6 +208,30 @@ if (!PG) {
     schemas.push(schema);
     return { make: async () => { const s = new PgStore(PG, { schema }); await s.init(); return s; }, done: async () => {} };
   });
+  test("counting on production: a failed open is tried again, not cached, and closing never throws", async () => {
+    await ready;
+    const schema = `unsay_test_${randomBytes(4).toString("hex")}`;
+    await admin.query(`CREATE SCHEMA ${schema}`);
+    schemas.push(schema);
+    const { countOnProduction, closeProductionCount } = await import("../lib/store/count.ts");
+    const before = process.env.DATABASE_URL;
+    try {
+      process.env.DATABASE_URL = "postgresql://nobody:nothing@unsay-no-such-host.invalid/db";
+      await assert.rejects(countOnProduction({ memory_search: 1 }, "test"), "an unreachable database fails");
+      await closeProductionCount(); // must not throw after a failed open
+      const u = new URL(PG);
+      u.searchParams.set("options", `-c search_path=${schema}`);
+      process.env.DATABASE_URL = u.toString();
+      assert.equal(await countOnProduction({ memory_search: 2, conversation_add_message: 1 }, "test"), true, "the next call opens again and counts");
+      await closeProductionCount();
+      const n = await admin.query(`SELECT count(*)::int n FROM ${schema}.unsay_usage_log`);
+      assert.equal(n.rows[0].n, 1);
+    } finally {
+      if (before === undefined) delete process.env.DATABASE_URL; else process.env.DATABASE_URL = before;
+      await closeProductionCount();
+    }
+  });
+
   test("Postgres store makes every table it lists", async () => {
     await ready;
     const schema = `unsay_test_${randomBytes(4).toString("hex")}`;

@@ -19,7 +19,11 @@ export function productionUrl(): string | null {
 }
 
 let st: Promise<PgStore> | null = null;
-const open = (url: string) => (st ??= (async () => { const s = new PgStore(url, { max: 1, exitOnIdle: true }); await s.init(); return s; })());
+/** Opens once; a failed open is forgotten, so the next call tries again (a cached failure made every retry fail at once). */
+const open = (url: string) => (st ??= (async () => {
+  const s = new PgStore(url, { max: 1, exitOnIdle: true });
+  try { await s.init(); return s; } catch (e) { st = null; await s.close().catch(() => undefined); throw e; }
+})());
 
 /** Adds calls to the production tally. Returns false when there is no production database to add to. */
 export async function countOnProduction(calls: Record<string, number>, source: Source): Promise<boolean> {
@@ -29,6 +33,8 @@ export async function countOnProduction(calls: Record<string, number>, source: S
   return true;
 }
 
+/** Never throws: closing after a failed open has nothing to close. */
 export async function closeProductionCount(): Promise<void> {
-  if (st) { const s = await st; st = null; await s.close(); }
+  const p = st; st = null;
+  if (p) await p.then((s) => s.close()).catch(() => undefined);
 }

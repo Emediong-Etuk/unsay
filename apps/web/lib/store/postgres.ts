@@ -95,6 +95,8 @@ export class PgStore implements AppStore {
   constructor(url: string, opts: { schema?: string; max?: number; exitOnIdle?: boolean } = {}) {
     this.#schema = opts.schema ?? null;
     this.pool = new pg.Pool({ connectionString: url, max: opts.max ?? 5, ...(opts.exitOnIdle ? { allowExitOnIdle: true, idleTimeoutMillis: 1000 } : {}) });
+    // An idle connection that drops must not crash the process (pg would throw it as unhandled).
+    this.pool.on("error", () => undefined);
     if (this.#schema) {
       const schema = this.#schema;
       if (!/^[a-z_][a-z0-9_]{0,40}$/.test(schema)) throw new Error("bad schema name");
