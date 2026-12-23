@@ -29,7 +29,9 @@ Times are UTC. Commits are on `master` at https://github.com/Emediong-Etuk/unsay
 | Node and browsers after the pooler fixes | **142 Node passed** (Postgres store 20 of 20 through the test branch's pooler address); **16 of 16 each in Chrome, Firefox and WebKit** | 23 Dec 2026, run 12 | `npm test`; `npx playwright test --project=<browser> --workers=1` | Run 12 below |
 | unsay-log retry (live) | **`INTERNAL_ERROR` again**, 3 of 3 tries over two days (finding 19) | 23 Dec 2026, 14:02 UTC | `node scripts/create-log.ts` | `evidence/log/unsay-log.json` |
 | Learning from each job, section 6.6 (fake Meko) | **20 of 20 Gone.** First 10 jobs: 39.9 s in the Remover, 2 memory listings on average; next 10, with the wait from unsay-log: 27 s, 2 listings. Every receipt read back from `artifact_get` intact | 23 Dec 2026, run 13 | `npm run learning-fake` | `evidence/learning/learning-fake.json` |
-| **All tests** | **196 passed, 0 failed, 0 skipped** (148 Node, 48 browser: 16 each in Chrome, Firefox and WebKit); the load runs are not counted again | 23 Dec 2026, run 13 | | |
+| Pre-publish history scan | 81 commits, 488 files across history: **1 finding**, a personal email address in `scripts/phase0b-viewer.ts` in 73 commits (removed from the current file; the old commits still hold it). No key, database address or signing key in any commit | 23 Dec 2026, run 14 | `npm run prepublish-check` | its output |
+| **All tests** | **197 passed, 0 failed, 0 skipped** (149 Node, 48 browser: 16 each in Chrome, Firefox and WebKit); the load runs are not counted again | 23 Dec 2026, run 14 | | |
+| *Earlier total* | *196 passed, 0 failed, 0 skipped (148 Node, 48 browser)* | *23 Dec 2026, run 13* | | |
 | *Earlier total* | *190 passed, 0 failed, 0 skipped (142 Node, 48 browser)* | *23 Dec 2026, run 12* | | |
 | *Earlier total* | *188 passed, 0 failed, 0 skipped (140 Node, 48 browser)* | *22 Dec 2026, run 11, `ca6b69c`* | | |
 | *Earlier total* | *175 passed, 0 failed, 0 skipped (127 Node, 48 browser)* | *22 Dec 2026, run 10* | | |
@@ -449,4 +451,35 @@ searches and 9,849 turns are left. The next portal reading will be compared with
     - the confirm pass deletes a late memory;
     - the 20-job measurement.
   - Browsers on the new build: **Chrome, Firefox and WebKit 16 of 16 each.**
+
+## Run 14: no claim that Meko was told, and the pre-publish scan
+
+- **Date:** 23 December 2026.
+- Every "We are reporting it to Meko" is removed (README, PITCH, BUILD_PROMPT, MEKO_FINDINGS,
+  SLIDES). `npm run evidence` now fails if any of those files claims Meko was told.
+- **`npm run prepublish-check`** scans every blob of every commit on every ref, and every commit
+  message and author, for:
+  - the secret values in `.env` and `.env.live`, and each database address's host and password;
+  - the signing key;
+  - secret shapes;
+  - files that should never be committed;
+  - personal email addresses.
+
+  It prints names and places, never values. A test plants a `.env` value in an old commit and checks
+  it is found by name and not printed.
+- **First run:** 81 commits, 488 distinct files.
+  - **1 finding:** the second account's email address, written into `scripts/phase0b-viewer.ts`,
+    is in 73 commits. The script now reads it from `.env` (`MEKO_VIEWER_EMAIL`), but the old commits
+    still hold it, and removing it from them means rewriting history.
+  - **2 placeholders, not secrets:** a test database address on a reserved `.invalid` host, and a
+    made-up AWS-shaped test key.
+  - **No other finding:** no Meko key, database address or host, or signing key in any commit.
+  - **Commit authors:** one email address, which is not a noreply address. It is published with
+    every commit once the repo is public.
+- DEPLOY.md says the repo is private:
+  - Render reaches it through its GitHub app;
+  - `UNSAY_RECHECKS` stays off until the repo is public, because private repos get limited free
+    Actions minutes.
+- `npm test`: **149 passed, 0 failed** on the second run. The first run had 11 failures, all
+  `ENOTFOUND` for the Neon test database, the same intermittent DNS failure seen before.
 

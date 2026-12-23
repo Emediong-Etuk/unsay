@@ -26,6 +26,17 @@ Two rules hold all the way through:
   re-checks stay off. The order for switching things on is at the end, and every step in it
   waits for your OK.
 
+**The repo is private**, and stays private until shortly before submission. Two things follow:
+
+- **Render needs access through its GitHub app.** Render cannot see a private repo on its own:
+  when you connect GitHub (1.1), install Render's GitHub app and give it access to
+  `Emediong-Etuk/unsay` (choosing only that repo is enough). Without it, the repo does not appear in
+  the list at step 3.
+- **The re-checks stay off until the repo is public.** On a private repo, GitHub Actions minutes are
+  a limited free allowance; scheduled re-checks would use them up. So `UNSAY_RECHECKS` stays unset
+  (Part 2.2) while the repo is private, even after the live demo goes on. Before making the repo
+  public, run `npm run prepublish-check`: it scans every commit for secrets.
+
 The Render steps follow Render's docs as read on 22 Dec 2026 ("Infrastructure as code", "Blueprint
 spec", "Environment variables", "Node version", "Free instances"). Where those pages did not say
 what a screen looks like, these steps say so.
@@ -35,7 +46,9 @@ what a screen looks like, these steps say so.
 ### 1.1 Make the Blueprint
 
 1. Sign in to the Render Dashboard with GitHub, so Render can see the repo
-   `Emediong-Etuk/unsay`.
+   `Emediong-Etuk/unsay`. The repo is private: when GitHub asks, install Render's GitHub app and
+   give it access to this repo. If it is missing at step 3, open the app's settings on GitHub
+   (**Settings**, **Applications**, Render, **Configure**) and add the repo there.
 2. Click **New**, then **Blueprint**.
 3. Click **Connect** next to `Emediong-Etuk/unsay`.
 4. Name the Blueprint `unsay` and choose branch `master`. Leave **Blueprint Path** empty:
@@ -145,7 +158,8 @@ again after it is saved.
 ### 2.2 Variables (the **Variables** tab)
 
 Add **none yet.** `UNSAY_RECHECKS` switches the re-checks on: it is set to `on` only at step 5 of
-the order below. The `UNSAY_ACCOUNT_*_LEFT` variables are a fallback that is not needed: the
+the order below, and **only once the repo is public** (private repos get limited free Actions
+minutes). The dry run in 2.3 is a single manual run and is fine while the repo is private. The `UNSAY_ACCOUNT_*_LEFT` variables are a fallback that is not needed: the
 workflow uses the reading stored with `npm run set-allowance`.
 
 ### 2.3 Check the secrets with a dry run (no Meko call)
@@ -180,6 +194,8 @@ Nothing goes live before `set-allowance`.
    - on Render: **Environment**, set `MEKO_API_KEY` (from `.env`), `UNSAY_DEMO_LIVE` to `1` and
      `UNSAY_DEMO_LOCAL_ONLY` to `0`, then save and redeploy;
    - re-checks: on GitHub, **Variables**, **New repository variable**, `UNSAY_RECHECKS` = `on`.
+     **Only after the repo is public** (and `npm run prepublish-check` passed before it was made
+     public). While it is private, leave this unset.
 
    Each run reserves its full cost against the stored reading, and stops at the judges' floor of
    30 searches and 10 turns.

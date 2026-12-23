@@ -95,7 +95,7 @@ their `-receipt.json` files (signing key `affeae69d896a2a9`).
 - The leak test scans every stored file and the server log for the words.
 - `npm run evidence` recalculates every README number from the raw files.
 
-**Number:** 196 tests passed, 0 failed (148 Node, including the Postgres store, plus 16 browser
+**Number:** 197 tests passed, 0 failed (149 Node, including the Postgres store, plus 16 browser
 tests in each of Chrome, Firefox and WebKit).
 **Evidence:** `evidence/TEST_REPORT.md` (the Results table, with each run's command, date and commit).
 **Picture:** the Results table from `evidence/TEST_REPORT.md`.

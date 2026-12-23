@@ -11,7 +11,8 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { loadEnv, Meko, Usage, freshId } from "./lib/meko.ts";
 
 const DATAPACK = "7840ba73-267b-4dfc-9ce9-ffe66c725e4f";
-const VIEWER_EMAIL = "<the second account's email, kept in .env>"; // given by the project owner for B5
+// The second account's email is private: it is read from .env (MEKO_VIEWER_EMAIL), never committed.
+const VIEWER_EMAIL = () => { loadEnv(); const e = process.env["MEKO_VIEWER_EMAIL"]; if (!e) throw new Error("MEKO_VIEWER_EMAIL is not set. Add it to .env and run again."); return e; };
 const DELETED_CONV = "7073021003594f95a7b200177c78eba6"; // T4 conversation A, deleted
 const KEPT_CONV = "886895b6b68a4df4ad46098065bf0209"; // T4, not deleted
 const FACTS = [
@@ -36,7 +37,7 @@ const mode = process.argv[2];
 
 if (mode === "share") {
   const owner = await Meko.connect(new Usage("evidence/phase0b/usage.json", LIMITS));
-  const r = await owner.call("datapack_share", { conversation_id: freshId(), datapack_id: DATAPACK, email: VIEWER_EMAIL, role: "viewer" }, "b5 share as viewer");
+  const r = await owner.call("datapack_share", { conversation_id: freshId(), datapack_id: DATAPACK, email: VIEWER_EMAIL(), role: "viewer" }, "b5 share as viewer");
   await owner.close();
   const out = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : {};
   out.share = { at: new Date().toISOString(), role: "viewer", reply: scrub(r) };
