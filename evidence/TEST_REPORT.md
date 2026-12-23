@@ -25,12 +25,14 @@ Times are UTC. Commits are on `master` at https://github.com/Emediong-Etuk/unsay
 | Node, all, with Postgres (fake Meko; Neon `test` branch) | **140 passed, 0 failed, 0 skipped**; the Postgres store tests: 9 of 9 | 22 Dec 2026, run 11, `b68370a` | `npm test` | Run 11 below |
 | Browsers again: Chrome, Firefox, WebKit (fake Meko) | **16 of 16 in each, 48 passed, 0 failed**, one at a time, 1 worker, a fresh server for each | 22 Dec 2026, run 11, `b68370a` | `npx playwright test --project=<browser> --workers=1` | Run 11 below |
 | Load again: 25 at once; with a budget on files; with a budget on Postgres | **25 of 25 Gone** (2.2 s); with room for 3: **3 started, 22 refused** on files and on Postgres, floor held | 22 Dec 2026, run 11, `b68370a` | `node scripts/e2e/load-fake.mjs 25 <base> <name>` | `evidence/load/load-fake.json`, `load-fake-budget.json`, `load-pg-budget.json` |
-| **50 live quick-route jobs** (live, hackathon account) | **48 of 50 Gone**, 1 hidden not erased (job 38), 1 can't tell (job 41); **0 memories lost, 0 wrong Gone**; 98 copies found, 97 removed or cleaned; 400 memory searches, 50 knowledge searches, 151 turns, under the stop limits of 480, 60 and 180 | 22 to 23 Dec 2026, run 12 | `node scripts/live-jobs.ts --live 50` (and `--resume`) | `evidence/jobs/live-jobs.json`, run 12 below |
+| **50 live quick-route jobs, first try** (live, hackathon account) | **48 of 50 Gone**, 1 hidden not erased (job 38), 1 can't tell (job 41); **0 memories lost, 0 wrong Gone**; 98 copies found, 97 removed or cleaned; 400 memory searches, 50 knowledge searches, 151 turns, under the stop limits of 480, 60 and 180 | 22 to 23 Dec 2026, run 12 | `node scripts/live-jobs.ts --live 50` (and `--resume`) | `evidence/jobs/live-jobs.json`, run 12 below |
+| **The same 50 jobs after follow-ups** (live) | **49 of 50 Gone**, 1 can't tell (job 41). Job 38's follow-up: cleaned in place, then **Gone**, with a `follow_up` receipt chained to its first (still Hidden, not erased); 0 memories lost; 8 memory searches, 1 knowledge search and 2 turns more | 23 Dec 2026, run 15 | `node scripts/live-jobs.ts --live 50 --resume --follow-up 38` | `evidence/jobs/live-jobs.json`, job 38's `follow_ups` |
 | Node and browsers after the pooler fixes | **142 Node passed** (Postgres store 20 of 20 through the test branch's pooler address); **16 of 16 each in Chrome, Firefox and WebKit** | 23 Dec 2026, run 12 | `npm test`; `npx playwright test --project=<browser> --workers=1` | Run 12 below |
 | unsay-log retry (live) | **`INTERNAL_ERROR` again**, 3 of 3 tries over two days (finding 19) | 23 Dec 2026, 14:02 UTC | `node scripts/create-log.ts` | `evidence/log/unsay-log.json` |
 | Learning from each job, section 6.6 (fake Meko) | **20 of 20 Gone.** First 10 jobs: 39.9 s in the Remover, 2 memory listings on average; next 10, with the wait from unsay-log: 27 s, 2 listings. Every receipt read back from `artifact_get` intact | 23 Dec 2026, run 13 | `npm run learning-fake` | `evidence/learning/learning-fake.json` |
 | Pre-publish history scan | 81 commits, 488 files across history: **1 finding**, a personal email address in `scripts/phase0b-viewer.ts` in 73 commits (removed from the current file; the old commits still hold it). No key, database address or signing key in any commit | 23 Dec 2026, run 14 | `npm run prepublish-check` | its output |
-| **All tests** | **197 passed, 0 failed, 0 skipped** (149 Node, 48 browser: 16 each in Chrome, Firefox and WebKit); the load runs are not counted again | 23 Dec 2026, run 14 | | |
+| **All tests** | **200 passed, 0 failed, 0 skipped** (152 Node, 48 browser: 16 each in Chrome, Firefox and WebKit); the load runs are not counted again | 23 Dec 2026, run 15 | | |
+| *Earlier total* | *197 passed, 0 failed, 0 skipped (149 Node, 48 browser)* | *23 Dec 2026, run 14* | | |
 | *Earlier total* | *196 passed, 0 failed, 0 skipped (148 Node, 48 browser)* | *23 Dec 2026, run 13* | | |
 | *Earlier total* | *190 passed, 0 failed, 0 skipped (142 Node, 48 browser)* | *23 Dec 2026, run 12* | | |
 | *Earlier total* | *188 passed, 0 failed, 0 skipped (140 Node, 48 browser)* | *22 Dec 2026, run 11, `b68370a`* | | |
@@ -482,4 +484,43 @@ searches and 9,849 turns are left. The next portal reading will be compared with
     Actions minutes.
 - `npm test`: **149 passed, 0 failed** on the second run. The first run had 11 failures, all
   `ENOTFOUND` for the Neon test database, the same intermittent DNS failure seen before.
+
+## Run 15: errors kept, and job 38's follow-up (live)
+
+- **Date:** 23 December 2026.
+- **Errors kept.** Every step that fails now keeps Meko's error code and, when Meko gives one, its
+  detail. The words are masked, and the detail is capped at 300 characters. This applies in:
+  - the Remover's outcomes;
+  - the runner's job record (`error_meko` for a step that stops a job);
+  - the receipt's `actions` (`error`);
+  - the site's jobs, whose note on a copy left in place shows Meko's answer;
+  - the move route's copies (`errorDetail`).
+
+  Job 38's first clean failed before this change, so its code and detail were not kept; they cannot
+  be recovered now. Tests:
+  - a failed overwrite keeps `INTERNAL_ERROR` and the masked detail in the outcome and on the
+    receipt, and the steps that worked carry no error;
+  - the runner, on the fake server with `--fault clean-fail`, records the error and the follow-up,
+    with no code anywhere in the file.
+- **Receipts:** a new kind, `follow_up` (a later removal and check of the same job), chained through
+  `previous` like a re-check. `docs/RECEIPT_FORMAT.md` is updated. A test checks a follow-up
+  receipt verifies, links to the first, and leaves the first unchanged.
+- **Job 38's follow-up, live**, in `unsay-phase0b-b1`, with your go and the same stop limits:
+  - `--resume --follow-up 38` read the label and code back from job 38's own conversation, into
+    memory only;
+  - it cleaned the message in place, and the clean read back clean;
+  - the Checker found **Gone** in both stores, with both controls found;
+  - 0 memories lost;
+  - cost: 8 memory searches, 1 knowledge search and 2 turns, all counted on production. The run
+    total is now 408 / 51 / 153 of the 480 / 60 / 180 stop limits;
+  - `node scripts/verify.mjs` on the two receipts: both signatures valid, and the link from the
+    follow-up to the first is ok;
+  - job 38's first result stays Hidden, not erased, and the first-try tally is unchanged.
+- **Job 41:** two list-only reads (1 `conversation_get`, 1 `memory_get_all`, counted). Its
+  conversation holds no code, and no memory in the datapack mentions its label. Its code was never
+  recorded, so no copy of the exact words is left for a Checker to match. Not re-checked yet.
+- **The empty "Live job 26" conversation** is left as it is, as asked.
+- **Tests:** `npm test` **152 passed, 0 failed**, on the second run. The first run had 11 Postgres
+  failures, all `ENOTFOUND` for the Neon test database, the same intermittent DNS failure as before.
+  Browsers on the new build: **Chrome, Firefox and WebKit 16 of 16 each.**
 

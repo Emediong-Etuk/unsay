@@ -76,7 +76,16 @@ if (lj.jobs.some((x: any) => x.result === undefined) || "undefined" in lj.result
 const lost = withFact.reduce((a: number, x: any) => a + (x.memories_lost ?? 0), 0);
 const wrongGone = withFact.filter((x: any) => x.result === "gone" && x.still_listed_after > 0).length;
 const goneJobs = withFact.filter((x: any) => x.result === "gone").length;
-claim("live jobs", `${goneJobs} of ${withFact.length} Gone, ${lj.results.hidden_not_erased ?? 0} hidden not erased, ${lj.results.cant_tell ?? 0} can't tell; ${lost} memories lost and ${wrongGone} wrong Gone; ${lj.used.memorySearches} memory searches, ${lj.used.kbSearches} knowledge searches and ${lj.used.turns} turns`);
+// The first try and the follow-ups are separate lines. A follow-up's calls are taken off "used" for the first try.
+const fus = withFact.flatMap((x: any) => (x.follow_ups ?? []).map((f: any) => ({ job: x.job, ...f })));
+const kindOf = (c: Record<string, number>) => ({ ms: (c["context_search"] ?? 0) + (c["memory_search"] ?? 0), kb: c["knowledgebase_search"] ?? 0, t: c["conversation_add_message"] ?? 0 });
+const fuUsed = fus.reduce((a: any, f: any) => { const k = kindOf(f.calls ?? {}); return { ms: a.ms + k.ms, kb: a.kb + k.kb, t: a.t + k.t }; }, { ms: 0, kb: 0, t: 0 });
+claim("live jobs, first try", `${goneJobs} of ${withFact.length} Gone, ${lj.results.hidden_not_erased ?? 0} hidden not erased, ${lj.results.cant_tell ?? 0} can't tell; ${lost} memories lost and ${wrongGone} wrong Gone; ${lj.used.memorySearches - fuUsed.ms} memory searches, ${lj.used.kbSearches - fuUsed.kb} knowledge searches and ${lj.used.turns - fuUsed.t} turns`);
+const latest = (x: any) => (x.follow_ups?.length ? x.follow_ups.at(-1).result : x.result);
+const after: Record<string, number> = {};
+for (const x of withFact) after[latest(x)] = (after[latest(x)] ?? 0) + 1;
+const fuLost = fus.reduce((a: number, f: any) => a + (f.memories_lost ?? 0), 0);
+claim("live jobs, after follow-ups", `${after["gone"] ?? 0} of ${withFact.length} Gone, ${after["hidden_not_erased"] ?? 0} hidden not erased, ${after["cant_tell"] ?? 0} can't tell, after ${fus.length} follow-up${fus.length === 1 ? "" : "s"} (${fus.map((f: any) => `job ${f.job}: ${f.first_result.replace(/_/g, " ")} to ${f.result}`).join("; ")}); ${fuLost} memories lost; ${fuUsed.ms} memory searches, ${fuUsed.kb} knowledge search${fuUsed.kb === 1 ? "" : "es"} and ${fuUsed.t} turns more`);
 
 // Learning (section 6.6), fake server.
 const lf6 = j("evidence/learning/learning-fake.json");
