@@ -26,7 +26,7 @@ Times are UTC. Commits are on `master` at https://github.com/Emediong-Etuk/unsay
 | Browsers again: Chrome, Firefox, WebKit (fake Meko) | **16 of 16 in each, 48 passed, 0 failed**, one at a time, 1 worker, a fresh server for each | 22 Dec 2026, run 11, `b68370a` | `npx playwright test --project=<browser> --workers=1` | Run 11 below |
 | Load again: 25 at once; with a budget on files; with a budget on Postgres | **25 of 25 Gone** (2.2 s); with room for 3: **3 started, 22 refused** on files and on Postgres, floor held | 22 Dec 2026, run 11, `b68370a` | `node scripts/e2e/load-fake.mjs 25 <base> <name>` | `evidence/load/load-fake.json`, `load-fake-budget.json`, `load-pg-budget.json` |
 | **50 live quick-route jobs, first try** (live, hackathon account) | **48 of 50 Gone**, 1 hidden not erased (job 38), 1 can't tell (job 41); **0 memories lost, 0 wrong Gone**; 98 copies found, 97 removed or cleaned; 400 memory searches, 50 knowledge searches, 151 turns, under the stop limits of 480, 60 and 180 | 22 to 23 Dec 2026, run 12 | `node scripts/live-jobs.ts --live 50` (and `--resume`) | `evidence/jobs/live-jobs.json`, run 12 below |
-| **The same 50 jobs after follow-ups** (live) | **49 of 50 Gone**, 1 can't tell (job 41). Job 38's follow-up: cleaned in place, then **Gone**, with a `follow_up` receipt chained to its first (still Hidden, not erased); 0 memories lost; 8 memory searches, 1 knowledge search and 2 turns more | 23 Dec 2026, run 15 | `node scripts/live-jobs.ts --live 50 --resume --follow-up 38` | `evidence/jobs/live-jobs.json`, job 38's `follow_ups` |
+| **The same 50 jobs after follow-ups** (live) | **49 of 50 Gone**, 1 can't tell (job 41, not re-checked: see run 16). Job 38's follow-up: cleaned in place, then **Gone**, with a `follow_up` receipt chained to its first (still Hidden, not erased); 0 memories lost; 8 memory searches, 1 knowledge search and 2 turns more | 23 Dec 2026, run 15 | `node scripts/live-jobs.ts --live 50 --resume --follow-up 38` | `evidence/jobs/live-jobs.json`, job 38's `follow_ups` |
 | Node and browsers after the pooler fixes | **142 Node passed** (Postgres store 20 of 20 through the test branch's pooler address); **16 of 16 each in Chrome, Firefox and WebKit** | 23 Dec 2026, run 12 | `npm test`; `npx playwright test --project=<browser> --workers=1` | Run 12 below |
 | unsay-log retry (live) | **`INTERNAL_ERROR` again**, 3 of 3 tries over two days (finding 19) | 23 Dec 2026, 14:02 UTC | `node scripts/create-log.ts` | `evidence/log/unsay-log.json` |
 | Learning from each job, section 6.6 (fake Meko) | **20 of 20 Gone.** First 10 jobs: 39.9 s in the Remover, 2 memory listings on average; next 10, with the wait from unsay-log: 27 s, 2 listings. Every receipt read back from `artifact_get` intact | 23 Dec 2026, run 13 | `npm run learning-fake` | `evidence/learning/learning-fake.json` |
@@ -356,7 +356,8 @@ stopped and the tests run again on the new build: all passed.
     clean was not kept in the results (the runner kept only the outcome), and **that fact is still in
     the conversation** in `unsay-phase0b-b1`.
   - **Job 41, can't tell:** both copies were removed or cleaned, and nothing was found afterwards,
-    but the conversation check could not be confirmed, so the Checker did not say Gone.
+    but the conversation store's control did not come back, so the Checker did not say Gone (the
+    details from its receipt are in run 16).
 - **0 memories lost** (every memory without the code that was listed before a job was still there
   after it). **0 wrong Gone** (no job the Checker called Gone was still listed afterwards). Neither
   stop rule fired.
@@ -518,7 +519,7 @@ searches and 9,849 turns are left. The next portal reading will be compared with
   - job 38's first result stays Hidden, not erased, and the first-try tally is unchanged.
 - **Job 41:** two list-only reads (1 `conversation_get`, 1 `memory_get_all`, counted). Its
   conversation holds no code, and no memory in the datapack mentions its label. Its code was never
-  recorded, so no copy of the exact words is left for a Checker to match. Not re-checked yet.
+  recorded, so no copy of the exact words is left for a Checker to match. Not re-checked: see run 16.
 - **The empty "Live job 26" conversation** is left as it is, as asked.
 - **Tests:** `npm test` **152 passed, 0 failed**, on the second run. The first run had 11 Postgres
   failures, all `ENOTFOUND` for the Neon test database, the same intermittent DNS failure as before.
@@ -537,3 +538,29 @@ searches and 9,849 turns are left. The next portal reading will be compared with
   exists. `UNSAY_LOG` stays off live.
 - **After these tests:** `npm test` **155 passed, 0 failed**.
 
+
+## Run 16: job 41 stays Can't tell, and why
+
+No Meko calls. Everything below is read from `evidence/jobs/live-jobs.json`.
+
+- **Decision:** job 41 is left as Can't tell. It is not re-checked, and its first result and
+  receipt are unchanged.
+- **Why the Checker could not say Gone the first time**, from job 41's own receipt (`kind: check`,
+  checked at 13:10:56 UTC on 23 Dec 2026):
+  - **memory store: Gone.** Its listing was complete (1 of 1), 3 questions were asked, nothing was
+    found, and its control (an existing memory) was found;
+  - **conversation store: Can't tell.** Its listing was complete (62 of 62), 3 questions were
+    asked and nothing was found, but **its control did not come back** (`found: false`). With
+    conversation search off, that control is to re-read the setting and send a fresh test message,
+    which Meko must answer `datapack_opted_out`. The receipt does not say which of those two steps
+    failed, and the runner kept no error for it (job 41 ran before errors were kept);
+  - so the receipt's result is Can't tell: a store with no working control is never called Gone.
+    Job 41 is the only one of the 50 jobs whose conversation control was not found.
+- **Why it is not re-checked:**
+  - Unsay never keeps the words, so once both copies are removed or cleaned, an exact re-check is
+    impossible: no copy of job 41's code is left for the Checker to match (run 15's list-only
+    reads);
+  - a re-check by label and code shape couldn't tell job 41's code from job 21's, because job 21
+    has the same label ("locker combination at the Elmstead rowing club"). Job 21 is Gone.
+- **README:** the after-follow-ups line now gives this reason. `npm run evidence` builds that text
+  from job 41's receipt and fails if the README says anything else.
