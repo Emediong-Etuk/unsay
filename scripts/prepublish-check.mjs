@@ -18,6 +18,8 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = process.argv.includes("--repo") ? process.argv[process.argv.indexOf("--repo") + 1] : join(import.meta.dirname, "..");
+// --rev <rev> scans only that history (for example master, before a push); the default is every ref.
+const REV = process.argv.includes("--rev") ? process.argv[process.argv.indexOf("--rev") + 1] : null;
 const git = (...a) => execFileSync("git", a, { cwd: ROOT, maxBuffer: 1 << 30 }).toString();
 
 // ---------- the exact values to look for (never printed)
@@ -84,7 +86,7 @@ const BAD_PATH = /(^|\/)\.env(\.[^/]*)?$|\.pem$|(^|\/)\.keys\/|(^|\/)\.data\/|id
 const OK_PATH = /(^|\/)\.env\.example$/;
 
 // ---------- every blob in history, and which commits hold it
-const commits = git("rev-list", "--all").trim().split("\n").filter(Boolean);
+const commits = git("rev-list", ...(REV ? [REV] : ["--all"])).trim().split("\n").filter(Boolean);
 const blobPaths = new Map(); // blob -> Set(path)
 const blobCommits = new Map(); // blob -> [commit]
 for (const c of commits) {
@@ -138,7 +140,7 @@ for (const [sha, paths] of blobPaths) {
 }
 
 // ---------- commit messages, authors and committers
-const META = git("log", "--all", "--format=%H%x00%an%x00%ae%x00%cn%x00%ce%x00%B%x01");
+const META = git("log", ...(REV ? [REV] : ["--all"]), "--format=%H%x00%an%x00%ae%x00%cn%x00%ce%x00%B%x01");
 const people = { authorEmails: new Set(), personal: new Set() };
 for (const rec of META.split("\x01")) {
   const [h, , ae, , ce, body] = rec.replace(/^\n/, "").split("\x00");
@@ -152,7 +154,7 @@ for (const rec of META.split("\x01")) {
 }
 
 // ---------- report (no values)
-console.log(`Scanned ${commits.length} commits on all refs, ${blobs.length} distinct files across history, and every commit message.`);
+console.log(`Scanned ${commits.length} commits on ${REV ? REV : "all refs"}, ${blobs.length} distinct files across history, and every commit message.`);
 console.log(`Exact values looked for: ${envCounts[".env"]} from .env, ${envCounts[".env.live"]} from .env.live, ${keyFiles} private key(s) from .keys/ (plus hosts and passwords from database addresses). Values are never printed.`);
 const group = (list) => {
   const m = new Map();
