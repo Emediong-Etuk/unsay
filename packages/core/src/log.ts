@@ -213,3 +213,71 @@ export async function recordQuickJob(log: UnsayLog, j: QuickJobRecord): Promise<
   if (j.extractionMs !== null) await log.lesson(j.jobId, j.extractionMs);
   return { conversationId: t.conversationId, receiptHash, turns };
 }
+
+// ---------- adopting an unsay-log made by hand in the Meko portal (finding 19)
+
+export type AdoptStep = { at: string; step: string; ok: boolean; detail: Record<string, unknown> };
+export type AdoptResult = { ok: boolean; datapackId: string | null; refused: string | null; steps: AdoptStep[] };
+export const PROBE_TEXT = "Probe from Unsay: this sentence checks that conversation search is switched off in Unsay's own log before anything else is saved here.";
+
+/**
+ * Reuses unsay-log only if it is empty, then makes it safe before anything is saved in it:
+ *  1. find it by name (never created here);
+ *  2. refuse unless it holds no conversations, no memories (shared ones included) and no files;
+ *  3. switch conversation search off and read the setting back;
+ *  4. save one full-sentence probe and confirm Meko marked it skipped (datapack_opted_out).
+ * Any doubt stops it, and nothing else is saved. Every call goes through the given clients.
+ */
+export async function adoptLog(r: MekoReader, w: MekoWriter, now: () => number = Date.now): Promise<AdoptResult> {
+  const steps: AdoptStep[] = [];
+  const note = (step: string, ok: boolean, detail: Record<string, unknown> = {}) => steps.push({ at: new Date(now()).toISOString(), step, ok, detail });
+  const stop = (why: string, id: string | null = null): AdoptResult => ({ ok: false, datapackId: id, refused: why, steps });
+
+  const list = await r.datapackList();
+  if (!list.ok) { note("datapack_list", false, { error: list.error.code }); return stop("datapack_list failed"); }
+  const found = list.value.filter((d) => d.datapack_name === LOG_NAME);
+  note("datapack_list", found.length === 1, { found: found.length });
+  if (found.length !== 1) return stop(found.length === 0 ? "unsay-log does not exist" : "more than one datapack is named unsay-log");
+  const id = found[0]!.datapack_id;
+
+  // 2. Empty?
+  const convs = await r.conversationList(id, { limit: 200, agentId: AGENTS_FOR_LISTING });
+  if (!convs.ok) { note("conversation_list", false, { error: convs.error.code }); return stop("its conversations could not be listed", id); }
+  const nConv = convs.value.conversations.length + (convs.value.has_more ? 1 : 0);
+  note("conversation_list", nConv === 0, { conversations: convs.value.conversations.length, has_more: convs.value.has_more });
+  if (nConv > 0) return stop("it already holds conversations", id);
+  for (const promoted of [false, true]) {
+    const mem = await r.memoryPage(id, 1, 100, { promoted, agentId: AGENTS_FOR_LISTING });
+    if (!mem.ok) { note(promoted ? "promoted memories" : "memory_get_all", false, { error: mem.error.code }); return stop("its memories could not be listed", id); }
+    const n = Math.max(mem.value.total ?? 0, mem.value.rows.length);
+    note(promoted ? "promoted memories" : "memory_get_all", n === 0, { memories: n });
+    if (n > 0) return stop(promoted ? "it already holds shared memories" : "it already holds memories", id);
+  }
+  const d0 = await r.datapackDescribe(id);
+  if (!d0.ok) { note("datapack_describe", false, { error: d0.error.code }); return stop("it could not be described", id); }
+  const files = Number((d0.value as Record<string, unknown>)["knowledge_base_file_count"] ?? 0);
+  const memCount = Number(d0.value.memory_count ?? 0);
+  note("datapack_describe", files === 0 && memCount === 0, { memory_count: memCount, knowledge_base_file_count: files, conversation_search_opt_out: d0.value.conversation_search_opt_out ?? null });
+  if (files > 0 || memCount > 0) return stop("it already holds memories or files", id);
+
+  // 3. Search off, read back.
+  const up = await w.setConversationSearchOptOut(id, true);
+  note("datapack_update opt out", up.ok, up.ok ? {} : { error: up.error.code });
+  if (!up.ok) return stop("conversation search could not be switched off", id);
+  const d1 = await r.datapackDescribe(id);
+  const off = d1.ok && d1.value.conversation_search_opt_out === true;
+  note("datapack_describe read back", off, d1.ok ? { conversation_search_opt_out: d1.value.conversation_search_opt_out ?? null } : { error: d1.error.code });
+  if (!off) return stop("the setting did not read back as off", id);
+
+  // 4. One full-sentence probe, marked skipped.
+  const c = await w.conversationCreate(id, LOG_AGENT, "probe: conversation search off");
+  if (!c.ok) { note("conversation_create", false, { error: c.error.code }); return stop("the probe conversation could not be made", id); }
+  note("conversation_create", true, {});
+  const m = await w.addMessage(id, c.value.id, LOG_AGENT, `unsay-log-probe-${randomBytes(6).toString("hex")}`, PROBE_TEXT, "Noted: this is only a probe.");
+  const skipped = m.ok && m.value.conversation_search_skipped === "datapack_opted_out";
+  note("probe message", skipped, m.ok ? { status: (m.value as Record<string, unknown>)["status"] ?? null, conversation_search_skipped: m.value.conversation_search_skipped ?? null } : { error: m.error.code });
+  if (!skipped) return stop("the probe was not marked skipped: nothing else will be saved", id);
+  return { ok: true, datapackId: id, refused: null, steps };
+}
+/** Listing does not filter by agent (the Finder lists everything with its own id). */
+const AGENTS_FOR_LISTING = "unsay_finder";

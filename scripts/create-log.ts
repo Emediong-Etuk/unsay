@@ -1,46 +1,48 @@
-// Creates Unsay's own datapack, unsay-log, in account 1 (section 6.1), once.
-// Conversation search is switched off before anything is saved, so our own records can
-// always be cleaned in place. Safe to run again: it reuses an existing unsay-log.
+// Reuses Unsay's own datapack, unsay-log, in account 1 (section 6.1), once the owner has made it by
+// hand in the Meko portal: datapack_create answered INTERNAL_ERROR to all 3 tries (finding 19).
+// It never creates the datapack. It refuses unless unsay-log holds no conversations, no memories
+// and no files. It then switches conversation search off, reads the setting back, and saves one
+// full-sentence probe, which Meko must mark skipped (datapack_opted_out) before anything else is
+// saved. Every step is recorded in evidence/log/unsay-log.json, with safe fields only (the
+// describe reply also holds a database connection string, which is never kept).
 //   node scripts/create-log.ts
+// Uses MEKO_API_KEY (.env, the hackathon account); the calls go into the one production tally.
+// It does not switch UNSAY_LOG on: that waits for the owner.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { loadEnv, Meko, Usage, freshId } from "./lib/meko.ts";
+import { join } from "node:path";
+import { McpTransport, MekoReader, MekoWriter, WordsGuard, UsageMeter, adoptLog } from "../packages/core/src/index.ts";
 
-const OUT = "evidence/log/unsay-log.json";
-const NAME = "unsay-log";
+const REPO = join(import.meta.dirname, "..");
+const OUT = join(REPO, "evidence", "log", "unsay-log.json");
+if (existsSync(join(REPO, ".env"))) process.loadEnvFile(join(REPO, ".env"));
+const key = process.env["MEKO_API_KEY"];
+if (!key) { console.log("MEKO_API_KEY is not in .env."); process.exit(1); }
+const { countOnProduction, closeProductionCount, productionUrl } = await import("../apps/web/lib/store/count.ts");
+if (!productionUrl()) { console.log("No .env.live: the calls could not be counted, so nothing was run."); process.exit(1); }
 
-loadEnv();
-mkdirSync("evidence/log", { recursive: true });
-const s: any = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : { steps: [] };
-const put = () => writeFileSync(OUT, JSON.stringify(s, null, 2));
-const meko = await Meko.connect(new Usage("evidence/phase0b/usage.json", { context_search: 80, turns: 100 }));
+const s: Record<string, unknown> & { steps: unknown[] } = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : { steps: [] };
+if (s["adopted"] === true) { console.log(`unsay-log was already adopted (${String(s["datapack_id"])}): nothing to do.`); process.exit(0); }
+
+// One probe turn at most; no search.
+const meter = new UsageMeter({ searches: 0, turns: 1 });
+const t = new McpTransport({ apiKey: key });
+const guard = new WordsGuard();
+let code = 1;
 try {
-  if (!s.datapack_id) {
-    const list = await meko.call("datapack_list", { conversation_id: freshId() }, "log list");
-    const rows: any[] = list?.datapacks ?? list?.results ?? (Array.isArray(list) ? list : []);
-    const have = rows.find((d) => d.datapack_name === NAME);
-    if (have) {
-      s.datapack_id = have.datapack_id; s.steps.push({ at: new Date().toISOString(), step: "found existing", datapack_id: have.datapack_id });
-    } else {
-      const r = await meko.call("datapack_create", {
-        conversation_id: freshId(), name: NAME,
-        description: "Unsay's own records: one conversation per job, decisions, lessons and receipts. Never the taken-back words.",
-      }, "log create");
-      s.steps.push({ at: new Date().toISOString(), step: "datapack_create", reply: r });
-      s.datapack_id = r?.datapack_id;
-      if (!s.datapack_id) { put(); throw new Error("datapack_create returned no id: stop"); }
-    }
-    put();
-  }
-  if (!s.opt_out) {
-    const r = await meko.call("datapack_update", { conversation_id: freshId(), datapack_id: s.datapack_id, conversation_search_opt_out: true }, "log opt out");
-    s.steps.push({ at: new Date().toISOString(), step: "datapack_update opt out", reply: r });
-    const d = await meko.call("datapack_describe", { conversation_id: freshId(), datapack_id: s.datapack_id }, "log describe");
-    // Keep safe fields only: the reply also holds a database connection string.
-    s.describe = { conversation_search_opt_out: d?.conversation_search_opt_out, memory_count: d?.memory_count, knowledge_base_file_count: d?.knowledge_base_file_count };
-    s.opt_out = d?.conversation_search_opt_out === true;
-    put();
-  }
-  console.log(JSON.stringify({ datapack_id: s.datapack_id, opt_out: s.opt_out, describe: s.describe }));
+  const res = await adoptLog(new MekoReader(t, guard, meter), new MekoWriter(t, guard, meter));
+  s.steps.push(...res.steps.map((x) => ({ ...x, step: `adopt: ${x.step}` })));
+  if (res.datapackId) s["datapack_id"] = res.datapackId;
+  s["adopted"] = res.ok;
+  s["opt_out"] = res.ok;
+  s["refused"] = res.refused;
+  mkdirSync(join(REPO, "evidence", "log"), { recursive: true });
+  writeFileSync(OUT, JSON.stringify(s, null, 2) + "\n");
+  for (const x of res.steps) console.log(`${x.ok ? "ok  " : "STOP"} ${x.step} ${JSON.stringify(x.detail)}`);
+  console.log(res.ok ? "unsay-log is ready: empty, conversation search off, and the probe was marked skipped. UNSAY_LOG stays off until you say." : `Refused: ${res.refused}. Nothing else was saved.`);
+  code = res.ok ? 0 : 1;
 } finally {
-  await meko.close();
+  if (Object.keys(meter.counts).length) await countOnProduction({ ...meter.counts }, "script").catch(() => console.log("The calls could not be counted on production."));
+  await closeProductionCount();
+  await t.close?.().catch(() => undefined);
 }
+process.exit(code);

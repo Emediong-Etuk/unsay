@@ -94,3 +94,44 @@ test("the learning measurement: after 3 jobs the wait comes from the log and the
   assert.ok(r.next_10.avg_job_seconds < r.first_10.avg_job_seconds);
   assert.ok(r.rows.every((x: { receipt_read_back: boolean }) => x.receipt_read_back));
 });
+
+test("adopting a hand-made unsay-log: empty, search switched off and read back, probe marked skipped", async () => {
+  const { adoptLog } = await import("../src/index.ts");
+  const w0 = world();
+  assert.equal((await adoptLog(w0.r, w0.w)).refused, "unsay-log does not exist", "never created here");
+  assert.equal(w0.meter.counts["datapack_create"] ?? 0, 0);
+  await datapack(w0.w, LOG_NAME, false); // made by hand: search still on
+  const res = await adoptLog(w0.r, w0.w);
+  assert.ok(res.ok, res.refused ?? "");
+  assert.deepEqual(res.steps.map((s) => s.step), ["datapack_list", "conversation_list", "memory_get_all", "promoted memories", "datapack_describe", "datapack_update opt out", "datapack_describe read back", "conversation_create", "probe message"]);
+  assert.equal(res.steps.at(-1)!.detail["conversation_search_skipped"], "datapack_opted_out");
+  assert.equal(w0.meter.counts["conversation_add_message"], 1, "one turn: the probe");
+});
+
+test("adopting unsay-log is refused if it already holds a conversation or a memory, and nothing is saved", async () => {
+  const { adoptLog } = await import("../src/index.ts");
+  for (const what of ["conversation", "memory"] as const) {
+    const w0 = world();
+    const id = await datapack(w0.w, LOG_NAME, false);
+    if (what === "conversation") val(await w0.w.conversationCreate(id, "someone_else", "theirs"));
+    else { val(await w0.w.memoryAdd(id, "someone_else", "A note someone kept here about the allotment rota")); w0.fake.advance(1000); }
+    const before = { ...w0.meter.counts };
+    const res = await adoptLog(w0.r, w0.w);
+    assert.equal(res.ok, false);
+    assert.match(res.refused!, what === "conversation" ? /holds conversations/ : /holds memories/);
+    assert.equal((w0.meter.counts["datapack_update"] ?? 0) - (before["datapack_update"] ?? 0), 0, "the setting is not touched");
+    assert.equal((w0.meter.counts["conversation_add_message"] ?? 0) - (before["conversation_add_message"] ?? 0), 0, "nothing is saved");
+  }
+});
+
+test("adopting unsay-log stops if the probe is not marked skipped", async () => {
+  const { adoptLog } = await import("../src/index.ts");
+  const w0 = world();
+  await datapack(w0.w, LOG_NAME, false);
+  // The setting reads back as off, but the first save is not marked skipped (as if it did not take).
+  const orig = w0.w.addMessage.bind(w0.w);
+  w0.w.addMessage = (async (...a: Parameters<typeof orig>) => { const r = await orig(...a); if (r.ok) delete (r.value as { conversation_search_skipped?: string }).conversation_search_skipped; return r; }) as typeof orig;
+  const res = await adoptLog(w0.r, w0.w);
+  assert.equal(res.ok, false);
+  assert.match(res.refused!, /not marked skipped/);
+});

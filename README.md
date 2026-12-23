@@ -91,7 +91,7 @@ Every run, with its command, date and commit: [`evidence/TEST_REPORT.md`](eviden
 | 50 live quick-route jobs, 22 to 23 Dec, first try | 48 of 50 Gone, 1 hidden not erased, 1 can't tell; 0 memories lost and 0 wrong Gone; 400 memory searches, 50 knowledge searches and 151 turns |
 | The same 50 jobs after follow-ups, 23 Dec | 49 of 50 Gone, 0 hidden not erased, 1 can't tell, after 1 follow-up (job 38: hidden not erased to gone); 0 memories lost; 8 memory searches, 1 knowledge search and 2 turns more. Each follow-up has its own receipt, chained to the first; the first results are unchanged |
 | Learning from each job (fake server, 20 jobs) | First 10 jobs: 39.9 s in the Remover and 2 memory listings on average; next 10, with the wait set from unsay-log: 27 s and 2 listings; 20 of 20 Gone. The fake server's extraction time is fixed, so this shows the mechanism, not Meko's timings |
-| Tests on the fake server | 152 Node tests passed, including the Postgres store on a Neon test branch, and 16 of 16 browser tests in each of Chrome, Firefox and WebKit; 0 failed |
+| Tests on the fake server | 155 Node tests passed, including the Postgres store on a Neon test branch, and 16 of 16 browser tests in each of Chrome, Firefox and WebKit; 0 failed |
 | 25 visitors at once, with room for 3 runs | 3 started, 22 refused, and the judges' floor held, on files and on Postgres; a restarted server still refused |
 
 The comparison (deleting the memory only, also deleting the conversation, and Unsay, on the same

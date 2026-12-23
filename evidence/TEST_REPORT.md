@@ -31,7 +31,7 @@ Times are UTC. Commits are on `master` at https://github.com/Emediong-Etuk/unsay
 | unsay-log retry (live) | **`INTERNAL_ERROR` again**, 3 of 3 tries over two days (finding 19) | 23 Dec 2026, 14:02 UTC | `node scripts/create-log.ts` | `evidence/log/unsay-log.json` |
 | Learning from each job, section 6.6 (fake Meko) | **20 of 20 Gone.** First 10 jobs: 39.9 s in the Remover, 2 memory listings on average; next 10, with the wait from unsay-log: 27 s, 2 listings. Every receipt read back from `artifact_get` intact | 23 Dec 2026, run 13 | `npm run learning-fake` | `evidence/learning/learning-fake.json` |
 | Pre-publish history scan | 81 commits, 488 files across history: **1 finding**, a personal email address in `scripts/phase0b-viewer.ts` in 73 commits (removed from the current file; the old commits still hold it). No key, database address or signing key in any commit | 23 Dec 2026, run 14 | `npm run prepublish-check` | its output |
-| **All tests** | **200 passed, 0 failed, 0 skipped** (152 Node, 48 browser: 16 each in Chrome, Firefox and WebKit); the load runs are not counted again | 23 Dec 2026, run 15 | | |
+| **All tests** | **203 passed, 0 failed, 0 skipped** (155 Node, 48 browser: 16 each in Chrome, Firefox and WebKit); the load runs are not counted again | 23 Dec 2026, run 15 | | |
 | *Earlier total* | *197 passed, 0 failed, 0 skipped (149 Node, 48 browser)* | *23 Dec 2026, run 14* | | |
 | *Earlier total* | *196 passed, 0 failed, 0 skipped (148 Node, 48 browser)* | *23 Dec 2026, run 13* | | |
 | *Earlier total* | *190 passed, 0 failed, 0 skipped (142 Node, 48 browser)* | *23 Dec 2026, run 12* | | |
@@ -523,4 +523,17 @@ searches and 9,849 turns are left. The next portal reading will be compared with
 - **Tests:** `npm test` **152 passed, 0 failed**, on the second run. The first run had 11 Postgres
   failures, all `ENOTFOUND` for the Neon test database, the same intermittent DNS failure as before.
   Browsers on the new build: **Chrome, Firefox and WebKit 16 of 16 each.**
+- **unsay-log, ready for the portal.** `scripts/create-log.ts` no longer creates the datapack. It
+  only adopts one you made by hand (`adoptLog` in `packages/core/src/log.ts`):
+  - it refuses unless `unsay-log` holds no conversations, no memories (shared ones included) and no
+    files;
+  - it then switches conversation search off and reads the setting back;
+  - it then saves one full-sentence probe, which Meko must mark `datapack_opted_out` before anything
+    else is saved.
+
+  Three new tests on the fake server: it never creates the datapack; it adopts an empty one; it
+  refuses one with a conversation or a memory, without touching the setting or saving anything; and
+  it stops when the probe is not marked skipped. Not run live: it waits until you say unsay-log
+  exists. `UNSAY_LOG` stays off live.
+- **After these tests:** `npm test` **155 passed, 0 failed**.
 
