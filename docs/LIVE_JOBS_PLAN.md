@@ -1,4 +1,4 @@
-# Plan: 50 live quick-route jobs (approved 22 Dec 2026)
+# Plan: 50 live quick-route jobs (approved 22 Dec 2026; run 22 to 23 Dec, results in evidence/jobs/live-jobs.json and TEST_REPORT run 12)
 
 Written 22 December 2026, cut from 50 jobs to 30 that day, and back to 50 the same evening.
 

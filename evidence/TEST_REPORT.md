@@ -25,7 +25,10 @@ Times are UTC. Commits are on `master` at https://github.com/Emediong-Etuk/unsay
 | Node, all, with Postgres (fake Meko; Neon `test` branch) | **140 passed, 0 failed, 0 skipped**; the Postgres store tests: 9 of 9 | 22 Dec 2026, run 11, `ca6b69c` | `npm test` | Run 11 below |
 | Browsers again: Chrome, Firefox, WebKit (fake Meko) | **16 of 16 in each, 48 passed, 0 failed**, one at a time, 1 worker, a fresh server for each | 22 Dec 2026, run 11, `ca6b69c` | `npx playwright test --project=<browser> --workers=1` | Run 11 below |
 | Load again: 25 at once; with a budget on files; with a budget on Postgres | **25 of 25 Gone** (2.2 s); with room for 3: **3 started, 22 refused** on files and on Postgres, floor held | 22 Dec 2026, run 11, `ca6b69c` | `node scripts/e2e/load-fake.mjs 25 <base> <name>` | `evidence/load/load-fake.json`, `load-fake-budget.json`, `load-pg-budget.json` |
-| **All tests** | **188 passed, 0 failed, 0 skipped** (140 Node, 48 browser: 16 each in Chrome, Firefox and WebKit); the load runs are not counted again | 22 Dec 2026, run 11, `ca6b69c` | | |
+| **50 live quick-route jobs** (live, hackathon account) | **48 of 50 Gone**, 1 hidden not erased (job 38), 1 can't tell (job 41); **0 memories lost, 0 wrong Gone**; 98 copies found, 97 removed or cleaned; 400 memory searches, 50 knowledge searches, 151 turns, under the stop limits of 480, 60 and 180 | 22 to 23 Dec 2026, run 12 | `node scripts/live-jobs.ts --live 50` (and `--resume`) | `evidence/jobs/live-jobs.json`, run 12 below |
+| Node and browsers after the pooler fixes | **142 Node passed** (Postgres store 20 of 20 through the test branch's pooler address); **16 of 16 each in Chrome, Firefox and WebKit** | 23 Dec 2026, run 12 | `npm test`; `npx playwright test --project=<browser> --workers=1` | Run 12 below |
+| **All tests** | **190 passed, 0 failed, 0 skipped** (142 Node, 48 browser: 16 each in Chrome, Firefox and WebKit); the load runs are not counted again | 23 Dec 2026, run 12 | | |
+| *Earlier total* | *188 passed, 0 failed, 0 skipped (140 Node, 48 browser)* | *22 Dec 2026, run 11, `ca6b69c`* | | |
 | *Earlier total* | *175 passed, 0 failed, 0 skipped (127 Node, 48 browser)* | *22 Dec 2026, run 10* | | |
 | *Earlier total* | *170 passed, 0 failed, 1 skipped (122 Node, 48 browser)* | *22 Dec 2026, run 9, `1a85ef0`* | | |
 | *Earlier total* | *134 passed, 0 failed (118 Node, 16 Playwright in Chrome)* | *22 Dec 2026, run 8* | | |
@@ -323,4 +326,75 @@ stopped and the tests run again on the new build: all passed.
      `/api/demo/status` said "The live demo is switched off.", the recorded receipt loaded (Gone,
      key `affeae69d896a2a9`), and a demo start was refused (503). `npm run live -- --demo-on` refused
      to start, because no portal reading is stored yet.
+
+## Run 12: 50 live quick-route jobs, and the store through Neon's pooler
+
+- **Dates:** 22 Dec 2026 21:27 UTC to 23 Dec 2026 13:54 UTC (the run stopped twice and was resumed).
+- **Plan:** `docs/LIVE_JOBS_PLAN.md`, approved on 22 Dec with stop limits of 480 memory searches,
+  60 knowledge searches and 180 turns, above the judges' reserve.
+- **Portal reading before:** 5,000 memory searches, 5,000 knowledge searches and 10,000 turns left at
+  21:19 UTC on 22 Dec, 0 used (finding 21). Stored with `npm run set-allowance`.
+- **Where:** `unsay-phase0b-b1` (conversation search off), account 1. No new datapack.
+- **Command:** `node scripts/live-jobs.ts --live 50`, then `--resume`. Each job saves a made-up fact
+  with a known seed, waits 20 s, lists the memories, finds the fact, cleans it in place, runs the
+  Checker (full plan, with controls), and re-lists everything without a search. The codes were never
+  written anywhere: the results file holds no code-shaped string.
+
+### Results (`evidence/jobs/live-jobs.json`)
+
+- **50 jobs saved a fact: 48 Gone, 1 hidden not erased, 1 can't tell.**
+  - **Job 38, hidden not erased:** the memory was removed, but cleaning the conversation message
+    failed. The Checker found the stored copy and said so on the receipt, and the list-only re-read
+    still listed it. This is a correct result, not a wrong Gone. The reason Meko gave for the failed
+    clean was not kept in the results (the runner kept only the outcome), and **that fact is still in
+    the conversation** in `unsay-phase0b-b1`.
+  - **Job 41, can't tell:** both copies were removed or cleaned, and nothing was found afterwards,
+    but the conversation check could not be confirmed, so the Checker did not say Gone.
+- **0 memories lost** (every memory without the code that was listed before a job was still there
+  after it). **0 wrong Gone** (no job the Checker called Gone was still listed afterwards). Neither
+  stop rule fired.
+- **Copies:** 98 found, 97 removed or cleaned. In 48 jobs Meko made a memory from the message
+  (memory and conversation); in 2 only the conversation was found.
+- **Cost:** 8 memory searches, 1 knowledge search and 3 turns per job, as measured on the fake server,
+  in 49 jobs. Job 48 took 4 turns (a retried save). In all: **400 memory searches, 50 knowledge
+  searches, 151 turns**, under the stop limits of 480, 60 and 180.
+- **Time per job:** 138.5 to 309.3 s, median 204.5 s.
+- **Job 26, interrupted:** the previous session ended while job 26 was starting, before its fact was
+  saved. `--resume` found its conversation, which held no fact, and recorded it as `nothing_left`.
+  The empty conversation is still in the datapack. Job 26 is not one of the 50, so the run went on to
+  job 51.
+
+### What went wrong on the way, and the fixes
+
+1. **Counting on production crashed the first run after job 1.** A DNS lookup for the database host
+   failed once, and the run crashed. Job 1's calls were not counted until `--resume` counted them.
+   Since then, counting retries, and if the tally still cannot be reached, the run stops with the
+   calls recorded as not yet counted.
+2. **The retries could not succeed.** `count.ts` kept its failed connection attempt cached, so every
+   retry failed at once even after DNS was back. Closing that cached failure then threw, and the
+   uncaught error printed the database host into a local scratch log (no password, never committed;
+   the logs are deleted). Fixed: a failed open is tried again and closing never throws. The test
+   fails on the old code and passes on the new.
+3. **The pooler.** Both database addresses are Neon pooler addresses, which run in transaction mode.
+   The store's table-creation lock was a session advisory lock, so the lock and its unlock could land
+   on different server connections. It is now `pg_advisory_xact_lock` inside one transaction. The
+   tests' schema option is written into the SQL text instead of `SET search_path`. No named prepared
+   statements are used. A new test starts five servers at once on one database and finds no lock
+   left held.
+
+### The one tally
+
+The production usage log since the reading holds 51 entries from source `script`, with exactly the
+calls the run recorded: 200 `context_search`, 200 `memory_search`, 50 `knowledgebase_search` and
+151 `conversation_add_message`, among others. By our tally, 4,600 memory searches, 4,950 knowledge
+searches and 9,849 turns are left. The next portal reading will be compared with this.
+
+### Checks after the run, on the current `.env.live` (pooler address)
+
+1. `npm test`: **142 passed, 0 failed, 0 skipped.**
+2. `npm run live` in CMD, demo off: `/api/demo/status` said "The live demo is switched off.", the
+   recorded receipt loaded (Gone, key `affeae69d896a2a9`), the home page answered 200, and a demo
+   start was refused (503).
+3. Browsers on the same build, one at a time, 1 worker, a fresh server each: **Chrome 16 of 16,
+   Firefox 16 of 16, WebKit 16 of 16.**
 

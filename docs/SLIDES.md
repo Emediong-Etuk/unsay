@@ -96,7 +96,7 @@ their `-receipt.json` files (signing key `affeae69d896a2a9`).
 - The leak test scans every stored file and the server log for the words.
 - `npm run evidence` recalculates every README number from the raw files.
 
-**Number:** 188 tests passed, 0 failed (140 Node, including the Postgres store, plus 16 browser
+**Number:** 190 tests passed, 0 failed (142 Node, including the Postgres store, plus 16 browser
 tests in each of Chrome, Firefox and WebKit).
 **Evidence:** `evidence/TEST_REPORT.md` (the Results table, with each run's command, date and commit).
 **Picture:** the Results table from `evidence/TEST_REPORT.md`.
@@ -107,8 +107,9 @@ tests in each of Chrome, Firefox and WebKit).
 
 - Meko refused to create Unsay's own log datapack, and AMP answers 404 to our key.
 - Not hosted yet: Render's free plan and GitHub Actions re-checks are prepared.
-- Next: 30 live jobs and 3 live moves, then the comparison on the same 20 facts.
+- Done: 50 live quick-route jobs, 48 Gone, 0 memories lost (`evidence/jobs/live-jobs.json`).
+- Next: 3 live moves, then the comparison on the same 20 facts.
 
-**Number:** 20 findings written up for Meko.
-**Evidence:** `docs/MEKO_FINDINGS.md` (findings 1 to 20; 19 is the log datapack, 20 is AMP).
+**Number:** 21 findings written up for Meko.
+**Evidence:** `docs/MEKO_FINDINGS.md` (findings 1 to 21; 19 is the log datapack, 20 is AMP, 21 the raised limits).
 **Picture:** a list of the findings, with 13 (slide 1), 19 and 20 marked.

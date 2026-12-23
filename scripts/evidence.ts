@@ -69,6 +69,15 @@ const slideClaim = `${tot[1]} tests passed, 0 failed (${tot[2]} Node`;
 console.log(`${slides.includes(slideClaim) ? "ok  " : "FAIL"} SLIDES tests: "${slideClaim}"`);
 if (!slides.includes(slideClaim)) { console.error("SLIDES.md's test number differs from the test report."); process.exit(1); }
 
+// The live quick-route jobs.
+const lj = j("evidence/jobs/live-jobs.json");
+const withFact = lj.jobs.filter((x: any) => x.result !== "nothing_left");
+if (lj.jobs.some((x: any) => x.result === undefined) || "undefined" in lj.results) throw new Error("live jobs: a job has no result");
+const lost = withFact.reduce((a: number, x: any) => a + (x.memories_lost ?? 0), 0);
+const wrongGone = withFact.filter((x: any) => x.result === "gone" && x.still_listed_after > 0).length;
+const goneJobs = withFact.filter((x: any) => x.result === "gone").length;
+claim("live jobs", `${goneJobs} of ${withFact.length} Gone, ${lj.results.hidden_not_erased ?? 0} hidden not erased, ${lj.results.cant_tell ?? 0} can't tell; ${lost} memories lost and ${wrongGone} wrong Gone; ${lj.used.memorySearches} memory searches, ${lj.used.kbSearches} knowledge searches and ${lj.used.turns} turns`);
+
 let bad = 0;
 for (const c of claims) {
   const ok = readme.includes(c.text);
