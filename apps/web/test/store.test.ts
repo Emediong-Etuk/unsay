@@ -219,17 +219,31 @@ if (!PG) {
       process.env.DATABASE_URL = "postgresql://nobody:nothing@unsay-no-such-host.invalid/db";
       await assert.rejects(countOnProduction({ memory_search: 1 }, "test"), "an unreachable database fails");
       await closeProductionCount(); // must not throw after a failed open
-      const u = new URL(PG);
-      u.searchParams.set("options", `-c search_path=${schema}`);
-      process.env.DATABASE_URL = u.toString();
+      process.env.DATABASE_URL = PG;
+      process.env.UNSAY_COUNT_SCHEMA = schema;
       assert.equal(await countOnProduction({ memory_search: 2, conversation_add_message: 1 }, "test"), true, "the next call opens again and counts");
       await closeProductionCount();
       const n = await admin.query(`SELECT count(*)::int n FROM ${schema}.unsay_usage_log`);
       assert.equal(n.rows[0].n, 1);
     } finally {
       if (before === undefined) delete process.env.DATABASE_URL; else process.env.DATABASE_URL = before;
+      delete process.env.UNSAY_COUNT_SCHEMA;
       await closeProductionCount();
     }
+  });
+
+  test("five servers starting at once on one database: one creates the tables, none waits forever, and a sixth starts after", async () => {
+    await ready;
+    const schema = `unsay_test_${randomBytes(4).toString("hex")}`;
+    await admin.query(`CREATE SCHEMA ${schema}`);
+    schemas.push(schema);
+    const stores = Array.from({ length: 5 }, () => new PgStore(PG, { schema, max: 1 }));
+    await Promise.all(stores.map((x) => x.init()));
+    const held = await admin.query("SELECT count(*)::int n FROM pg_locks WHERE locktype = 'advisory' AND objid = 727274");
+    assert.equal(held.rows[0].n, 0, "no advisory lock is left held");
+    const sixth = new PgStore(PG, { schema, max: 1 });
+    await sixth.init();
+    await Promise.all([...stores, sixth].map((x) => x.close()));
   });
 
   test("Postgres store makes every table it lists", async () => {

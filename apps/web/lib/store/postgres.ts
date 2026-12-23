@@ -14,6 +14,8 @@ export const TABLES = [
   "unsay_jobs", "unsay_receipts", "unsay_values", "unsay_demo_budget", "unsay_demo_tally", "unsay_demo_reservations",
   "unsay_usage_log", "unsay_allowance_readings",
 ] as const;
+/** A table name standing alone (not part of a longer name such as an index's). */
+const TABLE_NAME = new RegExp(`(?<![\\w.])(${TABLES.join("|")})(?!\\w)`, "g");
 
 const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS unsay_jobs (
@@ -100,7 +102,14 @@ export class PgStore implements AppStore {
     if (this.#schema) {
       const schema = this.#schema;
       if (!/^[a-z_][a-z0-9_]{0,40}$/.test(schema)) throw new Error("bad schema name");
-      this.pool.on("connect", (c) => { void c.query(`SET search_path TO ${schema}`); });
+      // Tests only (production uses the default schema). Every table name in the SQL text is
+      // qualified with the schema, on the client side, so no per-connection state (SET search_path)
+      // is needed: that works through a pooler in transaction mode as well as on a direct address.
+      const qualify = (sql: unknown) => (typeof sql === "string" ? sql.replace(TABLE_NAME, (t) => `${schema}.${t}`) : sql);
+      this.pool.on("connect", (c) => {
+        const q = c.query.bind(c) as (...a: unknown[]) => unknown;
+        (c as unknown as { query: (...a: unknown[]) => unknown }).query = (text: unknown, ...rest: unknown[]) => q(qualify(text), ...rest);
+      });
     }
   }
 
@@ -108,9 +117,15 @@ export class PgStore implements AppStore {
     return (this.#ready ??= (async () => {
       const c = await this.pool.connect();
       try {
-        if (this.#schema) await c.query(`SET search_path TO ${this.#schema}`);
-        await c.query("SELECT pg_advisory_lock(727274)"); // one server at a time creates tables
-        try { await c.query(SCHEMA_SQL); } finally { await c.query("SELECT pg_advisory_unlock(727274)"); }
+        // One server at a time creates tables. A transaction-scoped lock, held until COMMIT or
+        // ROLLBACK, so it works through a pooler in transaction mode as well as on a direct address
+        // (a session lock and its unlock could land on different server connections there).
+        await c.query("BEGIN");
+        try {
+          await c.query("SELECT pg_advisory_xact_lock(727274)");
+          await c.query(SCHEMA_SQL);
+          await c.query("COMMIT");
+        } catch (e) { await c.query("ROLLBACK").catch(() => undefined); throw e; }
         const open = await c.query<{ id: string; state: JobState }>("SELECT id, state FROM unsay_jobs WHERE state IS NOT NULL AND state->>'finishedAt' IS NULL");
         for (const r of open.rows) this.#cache.set(r.id, JSON.stringify(r.state));
       } finally { c.release(); }

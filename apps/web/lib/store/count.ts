@@ -21,7 +21,9 @@ export function productionUrl(): string | null {
 let st: Promise<PgStore> | null = null;
 /** Opens once; a failed open is forgotten, so the next call tries again (a cached failure made every retry fail at once). */
 const open = (url: string) => (st ??= (async () => {
-  const s = new PgStore(url, { max: 1, exitOnIdle: true });
+  // UNSAY_COUNT_SCHEMA: tests only, so they count into their own schema of the test database.
+  const schema = process.env.UNSAY_COUNT_SCHEMA;
+  const s = new PgStore(url, { max: 1, exitOnIdle: true, ...(schema ? { schema } : {}) });
   try { await s.init(); return s; } catch (e) { st = null; await s.close().catch(() => undefined); throw e; }
 })());
 
