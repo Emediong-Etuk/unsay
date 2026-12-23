@@ -562,5 +562,10 @@ No Meko calls. Everything below is read from `evidence/jobs/live-jobs.json`.
     reads);
   - a re-check by label and code shape couldn't tell job 41's code from job 21's, because job 21
     has the same label ("locker combination at the Elmstead rowing club"). Job 21 is Gone.
-- **README:** the after-follow-ups line now gives this reason. `npm run evidence` builds that text
-  from job 41's receipt and fails if the README says anything else.
+- **README:** the after-follow-ups cell is one sentence: 49 of 50 Gone after 1 follow-up (job 38);
+  job 41 stays Can't tell because its conversation-store control didn't come back, and it can't be
+  re-checked because Unsay never keeps the words, pointing here. `npm run evidence` builds that
+  sentence from the jobs and receipts, and fails if the README says anything else. It also fails if
+  any job is neither Gone nor Can't tell after follow-ups, if a Can't tell receipt has any other
+  cause than a control that did not come back with nothing found, or if no other job shares the
+  label. The full reasoning stays here.

@@ -81,22 +81,25 @@ const fus = withFact.flatMap((x: any) => (x.follow_ups ?? []).map((f: any) => ({
 const kindOf = (c: Record<string, number>) => ({ ms: (c["context_search"] ?? 0) + (c["memory_search"] ?? 0), kb: c["knowledgebase_search"] ?? 0, t: c["conversation_add_message"] ?? 0 });
 const fuUsed = fus.reduce((a: any, f: any) => { const k = kindOf(f.calls ?? {}); return { ms: a.ms + k.ms, kb: a.kb + k.kb, t: a.t + k.t }; }, { ms: 0, kb: 0, t: 0 });
 claim("live jobs, first try", `${goneJobs} of ${withFact.length} Gone, ${lj.results.hidden_not_erased ?? 0} hidden not erased, ${lj.results.cant_tell ?? 0} can't tell; ${lost} memories lost and ${wrongGone} wrong Gone; ${lj.used.memorySearches - fuUsed.ms} memory searches, ${lj.used.kbSearches - fuUsed.kb} knowledge searches and ${lj.used.turns - fuUsed.t} turns`);
+const nothingFound = (c: any) => Object.values(c.found).every((v) => v === 0);
 const latest = (x: any) => (x.follow_ups?.length ? x.follow_ups.at(-1).result : x.result);
 const after: Record<string, number> = {};
 for (const x of withFact) after[latest(x)] = (after[latest(x)] ?? 0) + 1;
 const fuLost = fus.reduce((a: number, f: any) => a + (f.memories_lost ?? 0), 0);
-claim("live jobs, after follow-ups", `${after["gone"] ?? 0} of ${withFact.length} Gone, ${after["hidden_not_erased"] ?? 0} hidden not erased, ${after["cant_tell"] ?? 0} can't tell, after ${fus.length} follow-up${fus.length === 1 ? "" : "s"} (${fus.map((f: any) => `job ${f.job}: ${f.first_result.replace(/_/g, " ")} to ${f.result}`).join("; ")}); ${fuLost} memories lost; ${fuUsed.ms} memory searches, ${fuUsed.kb} knowledge search${fuUsed.kb === 1 ? "" : "es"} and ${fuUsed.t} turns more`);
-// Job 41 stays Can't tell: the reason, read from its own receipt.
+// After follow-ups, in one sentence. Every part is checked against the jobs and the receipts:
+// each job not Gone stays Can't tell only because a store's control did not come back.
 {
-  const j41 = lj.jobs.find((x: any) => x.job === 41);
-  const twin = lj.jobs.find((x: any) => x.job !== 41 && x.label === j41.label);
-  const chk = (s: string) => j41.receipt.checks.find((c: any) => c.store === s);
-  const m = chk("memory"), c = chk("conversation");
-  const nothing = (k: any) => Object.values(k.found).every((v) => v === 0);
-  if (j41.result !== "cant_tell" || j41.receipt.result !== "cant_tell" || (j41.follow_ups ?? []).length || (j41.rechecks ?? []).length) throw new Error("job 41: expected Can't tell, with no follow-up or re-check");
-  if (!twin) throw new Error("job 41: no other job shares its label");
-  const said = (x: any) => (x.result === "gone" ? "Gone" : x.result === "cant_tell" ? "Can't tell" : x.result.replace(/_/g, " "));
-  claim("job 41", `Job 41 stays Can't tell. Its receipt: memory ${said(m)}, its control (${m.control.kind}) ${m.control.found ? "found" : "not found"}; conversation ${said(c)}: ${c.listing.read} of ${c.listing.total} conversations read and ${c.questions_asked} questions asked, ${nothing(c) ? "nothing found" : "something found"}, but its control did not come back${c.control.found === false && c.control.kind.startsWith("search off: setting re-read and a fresh test message") ? ": with search off, the control is to re-read the setting and send a fresh test message, which Meko must answer datapack_opted_out, and the receipt records it as not found, without saying which of the two steps failed" : " (unexpected control)"}. Not re-checked: Unsay never keeps the words, so an exact re-check is impossible afterwards, and a re-check by label and code shape couldn't tell job 41's code from job ${twin.job}'s, which has the same label`);
+  const notGone = withFact.filter((x: any) => latest(x) !== "gone");
+  if (notGone.some((x: any) => latest(x) !== "cant_tell") || fuLost !== 0) throw new Error("after follow-ups: a job is neither Gone nor Can't tell, or a follow-up lost a memory");
+  const why = notGone.map((x: any) => {
+    if ((x.follow_ups ?? []).length || (x.rechecks ?? []).length) throw new Error(`job ${x.job}: Can't tell after a follow-up or re-check is not covered by this line`);
+    const failed = x.receipt.checks.filter((c: any) => c.result === "cant_tell");
+    if (x.receipt.result !== "cant_tell" || x.receipt.checks.some((c: any) => c.result !== "gone" && c.result !== "cant_tell")) throw new Error(`job ${x.job}: receipt does not match`);
+    if (!failed.length || failed.some((c: any) => c.control.found !== false || !nothingFound(c))) throw new Error(`job ${x.job}: Can't tell for a reason other than a control that did not come back`);
+    if (!lj.jobs.some((y: any) => y.job !== x.job && y.label === x.label)) throw new Error(`job ${x.job}: no other job shares its label (run 16 says one does)`);
+    return `job ${x.job} stays Can't tell because its ${failed.map((c: any) => `${c.store}-store`).join(" and ")} control didn't come back, and it can't be re-checked because Unsay never keeps the words`;
+  });
+  claim("live jobs, after follow-ups", `${after["gone"] ?? 0} of ${withFact.length} Gone after ${fus.length} follow-up${fus.length === 1 ? "" : "s"} (${fus.map((f: any) => `job ${f.job}`).join(", ")}); ${why.join("; ")} (TEST_REPORT, run 16).`);
 }
 
 // Learning (section 6.6), fake server.
