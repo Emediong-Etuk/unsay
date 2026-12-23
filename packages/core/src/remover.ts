@@ -25,8 +25,22 @@ export type CopyOutcome = {
   action: string;
   outcome: Outcome;
   detail?: string;
+  /** For a step that failed: Meko's error code and detail, with the words masked. Never the words. */
+  error?: StepError;
   tries?: number;
 };
+
+export type StepError = { code: string; detail?: string };
+export const ERROR_DETAIL_MAX = 300;
+/** Meko's reply as a step result: "ok", or its error code and detail with the words masked and capped. */
+export function stepResult(r: Result<unknown>, m: Matcher): StepError {
+  if (r.ok) return { code: "ok" };
+  const d = r.error.detail ? m.mask(r.error.detail).slice(0, ERROR_DETAIL_MAX) : undefined;
+  return d ? { code: r.error.code, detail: d } : { code: r.error.code };
+}
+/** A step result stored by an older version was only the code. */
+const asStep = (x: StepError | string): StepError => (typeof x === "string" ? { code: x } : x);
+const errorPart = (e: StepError) => ({ error: e.detail ? { code: e.code, detail: e.detail } : { code: e.code } });
 
 export type QuickOptions = {
   /** Wait after cleaning, before deleting memories. Set from past jobs' timings. */
@@ -43,28 +57,30 @@ export type QuickOptions = {
   stats?: { listings: number; waitedMs: number };
 };
 
-const code = (r: Result<unknown>) => (r.ok ? "ok" : r.error.code);
 
 async function cleanMessage(w: MekoWriter, run: JobRunner, m: Matcher, dp: string, c: Copy, seed: string): Promise<CopyOutcome> {
   const conv = c.conversationId!;
   const agent = c.agentId ?? "meko_agent";
+  let lastReadError: StepError | null = null;
   for (let t = 1; t <= READBACK_WAITS_MS.length; t++) {
-    const saved = await run.step(`clean:${c.key}:save:${t}`, async () => code(await w.addMessage(dp, conv, agent, seed, CLEAN_INPUT, CLEAN_OUTPUT)));
-    if (saved !== "ok" && saved !== "not_found") {
-      return { key: c.key, store: c.store, action: "conversation_add_message (clean)", outcome: "failed", detail: saved, tries: t };
+    const saved = asStep(await run.step(`clean:${c.key}:save:${t}`, async () => stepResult(await w.addMessage(dp, conv, agent, seed, CLEAN_INPUT, CLEAN_OUTPUT), m)));
+    if (saved.code !== "ok" && saved.code !== "not_found") {
+      return { key: c.key, store: c.store, action: "conversation_add_message (clean)", outcome: "failed", detail: saved.code, ...errorPart(saved), tries: t };
     }
     const read = await run.step(`clean:${c.key}:read:${t}`, async () => {
       await run.clock.sleep(READBACK_WAITS_MS[t - 1]!);
       const r = await w.conversationGet(dp, conv, agent);
-      if (!r.ok) return { clean: false, error: r.error.code };
+      if (!r.ok) return { clean: false, error: stepResult(r, m) };
       const msg = r.value.messages.find((x) => x.message_id === c.messageId);
       return { clean: !!msg && !m.testValue(msg) && msg.input === CLEAN_INPUT, error: null };
     });
+    if (read.error) lastReadError = asStep(read.error as StepError | string);
     if (read.clean) return { key: c.key, store: c.store, action: "conversation_add_message (clean), read back", outcome: "cleaned", tries: t };
   }
   return {
     key: c.key, store: c.store, action: "conversation_add_message (clean), read back", outcome: "hidden_not_erased",
     detail: "The cleaned text never showed when read back after 5 tries. Agents cannot search it, but the stored conversation still holds it.",
+    ...(lastReadError ? errorPart(lastReadError) : {}),
     tries: READBACK_WAITS_MS.length,
   };
 }
@@ -94,9 +110,9 @@ export async function quickRoute(w: MekoWriter, run: JobRunner, inv: Inventory, 
     // No known seed (or the words are in the title or metadata): the message cannot be
     // overwritten. Delete the conversation. Its stored copy stays until Meko removes it.
     if (!deletedConvs.has(conv)) {
-      const r = await run.step(`delete_conversation:${conv}`, async () => code(await w.conversationDelete(dp, conv, c.agentId ?? "meko_agent")));
+      const r = asStep(await run.step(`delete_conversation:${conv}`, async () => stepResult(await w.conversationDelete(dp, conv, c.agentId ?? "meko_agent"), m)));
       deletedConvs.add(conv);
-      if (r !== "ok" && r !== "not_found") { out.push({ key: c.key, store: c.store, action: "conversation_delete", outcome: "failed", detail: r }); continue; }
+      if (r.code !== "ok" && r.code !== "not_found") { out.push({ key: c.key, store: c.store, action: "conversation_delete", outcome: "failed", detail: r.code, ...errorPart(r) }); continue; }
     }
     out.push({
       key: c.key, store: c.store, action: "conversation_delete", outcome: "hidden_not_erased",
@@ -130,10 +146,10 @@ export async function quickRoute(w: MekoWriter, run: JobRunner, inv: Inventory, 
       out.push({ key, store, action: "none", outcome: "waiting_on_someone_else", detail: "A teammate wrote this memory. Only they can delete it." });
       continue;
     }
-    const r = await run.step(`delete_memory:${t.id}`, async () => code(await w.memoryDelete(dp, t.id, t.agentId ?? "meko_agent")));
-    if (r === "ok" || r === "not_found") out.push({ key, store, action: "memory_delete_by_id", outcome: "removed", ...(t.created ? { detail: "Created by the cleaning." } : {}) });
-    else if (r === "agent_id_mismatch") out.push({ key, store, action: "memory_delete_by_id", outcome: "waiting_on_someone_else", detail: "Written by another agent or person. Only they can delete it." });
-    else out.push({ key, store, action: "memory_delete_by_id", outcome: "failed", detail: r });
+    const r = asStep(await run.step(`delete_memory:${t.id}`, async () => stepResult(await w.memoryDelete(dp, t.id, t.agentId ?? "meko_agent"), m)));
+    if (r.code === "ok" || r.code === "not_found") out.push({ key, store, action: "memory_delete_by_id", outcome: "removed", ...(t.created ? { detail: "Created by the cleaning." } : {}) });
+    else if (r.code === "agent_id_mismatch") out.push({ key, store, action: "memory_delete_by_id", outcome: "waiting_on_someone_else", detail: "Written by another agent or person. Only they can delete it.", ...errorPart(r) });
+    else out.push({ key, store, action: "memory_delete_by_id", outcome: "failed", detail: r.code, ...errorPart(r) });
   }
   // Confirm: late memories (extraction slower than the wait) are found and deleted too.
   if (opts.confirmMs !== undefined) {
@@ -151,8 +167,9 @@ export async function quickRoute(w: MekoWriter, run: JobRunner, inv: Inventory, 
       if (late.length === 0) break;
       for (const t of late) {
         handled.add(t.id);
-        const r = await run.step(`delete_memory:${t.id}`, async () => code(await w.memoryDelete(dp, t.id, t.agentId ?? "meko_agent")));
-        out.push({ key: `memory:${t.id}`, store: "memory_derived", action: "memory_delete_by_id", outcome: r === "ok" || r === "not_found" ? "removed" : "failed", detail: `Appeared after the wait (confirm round ${round}).` });
+        const r = asStep(await run.step(`delete_memory:${t.id}`, async () => stepResult(await w.memoryDelete(dp, t.id, t.agentId ?? "meko_agent"), m)));
+        const ok = r.code === "ok" || r.code === "not_found";
+        out.push({ key: `memory:${t.id}`, store: "memory_derived", action: "memory_delete_by_id", outcome: ok ? "removed" : "failed", detail: `Appeared after the wait (confirm round ${round}).`, ...(ok ? {} : errorPart(r)) });
       }
     }
   }
@@ -165,23 +182,24 @@ export async function quickRoute(w: MekoWriter, run: JobRunner, inv: Inventory, 
   for (const c of approved.filter((x) => x.store === "promoted")) {
     const r = await run.step(`delete_promoted:${c.id}`, async () => {
       const res = await w.promotedDelete(dp, c.id);
-      return res.ok ? "ok" : res.error.status === 404 ? "not_found" : res.error.status === 403 ? "forbidden" : res.error.code;
-    });
-    if (r === "ok" || r === "not_found") out.push({ key: c.key, store: c.store, action: "DELETE /promoted-memories", outcome: "removed" });
-    else if (r === "forbidden") out.push({ key: c.key, store: c.store, action: "DELETE /promoted-memories", outcome: "waiting_on_someone_else", detail: "Only the datapack's owner or a maintainer can delete a promoted memory." });
-    else out.push({ key: c.key, store: c.store, action: "DELETE /promoted-memories", outcome: "failed", detail: r });
+      if (!res.ok && (res.error.status === 404 || res.error.status === 403)) return { code: res.error.status === 404 ? "not_found" : "forbidden" };
+      return stepResult(res, m);
+    }).then(asStep);
+    if (r.code === "ok" || r.code === "not_found") out.push({ key: c.key, store: c.store, action: "DELETE /promoted-memories", outcome: "removed" });
+    else if (r.code === "forbidden") out.push({ key: c.key, store: c.store, action: "DELETE /promoted-memories", outcome: "waiting_on_someone_else", detail: "Only the datapack's owner or a maintainer can delete a promoted memory." });
+    else out.push({ key: c.key, store: c.store, action: "DELETE /promoted-memories", outcome: "failed", detail: r.code, ...errorPart(r) });
   }
 
   // 5. Knowledge-base files.
   for (const c of approved.filter((x) => x.store === "knowledge_base")) {
     const r = await run.step(`delete_file:${c.id}`, async () => {
       const res = await w.kbDeleteDocument(dp, c.id);
-      return res.ok ? (res.value.s3_deleted === false ? "ok_file_may_remain" : "ok") : res.error.code;
-    });
-    if (r === "ok" || r === "not_found") out.push({ key: c.key, store: c.store, action: "knowledgebase_delete_document", outcome: "removed" });
-    else if (r === "ok_file_may_remain") out.push({ key: c.key, store: c.store, action: "knowledgebase_delete_document", outcome: "removed", detail: "Meko removed the searchable text but says the stored file may still exist." });
-    else if (r === "FORBIDDEN") out.push({ key: c.key, store: c.store, action: "knowledgebase_delete_document", outcome: "waiting_on_someone_else", detail: "Only the owner, a maintainer or the person who uploaded the file can delete it." });
-    else out.push({ key: c.key, store: c.store, action: "knowledgebase_delete_document", outcome: "failed", detail: r });
+      return res.ok ? { code: res.value.s3_deleted === false ? "ok_file_may_remain" : "ok" } : stepResult(res, m);
+    }).then(asStep);
+    if (r.code === "ok" || r.code === "not_found") out.push({ key: c.key, store: c.store, action: "knowledgebase_delete_document", outcome: "removed" });
+    else if (r.code === "ok_file_may_remain") out.push({ key: c.key, store: c.store, action: "knowledgebase_delete_document", outcome: "removed", detail: "Meko removed the searchable text but says the stored file may still exist." });
+    else if (r.code === "FORBIDDEN") out.push({ key: c.key, store: c.store, action: "knowledgebase_delete_document", outcome: "waiting_on_someone_else", detail: "Only the owner, a maintainer or the person who uploaded the file can delete it." });
+    else out.push({ key: c.key, store: c.store, action: "knowledgebase_delete_document", outcome: "failed", detail: r.code, ...errorPart(r) });
   }
 
   // 6. Copies only search can reach (a deleted conversation still in the index): the quick

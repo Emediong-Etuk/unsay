@@ -13,7 +13,8 @@ export const LIMITS_TEXT =
 
 export type OverallResult = StoreResult | "came_back";
 
-export type ReceiptAction = { store: string; item: string; tool: string; result: string; at: string };
+/** `error` only on a step that failed: Meko's code and detail, with the words masked. */
+export type ReceiptAction = { store: string; item: string; tool: string; result: string; at: string; error?: { code: string; detail?: string } };
 
 export type ReceiptCheck = {
   store: StoreName;
@@ -27,7 +28,8 @@ export type ReceiptCheck = {
 
 export type Receipt = {
   version: string;
-  kind: "check" | "recheck";
+  /** check: the first job. recheck: the Checker again, no removal. follow_up: a later removal and check. */
+  kind: "check" | "recheck" | "follow_up";
   job_id: string;
   route: "clean_in_place" | "move" | "first_aid";
   started_at: string;
@@ -93,7 +95,7 @@ export function toReceiptChecks(report: CheckReport): ReceiptCheck[] {
 }
 
 export type BuildInput = {
-  kind?: "check" | "recheck";
+  kind?: Receipt["kind"];
   jobId: string;
   route: Receipt["route"];
   startedAt: string;
@@ -103,7 +105,7 @@ export type BuildInput = {
   /** Only if the user ticked the box. */
   label?: string | null;
   countsBefore: Record<string, number>;
-  actions: { key: string; store: string; tool: string; result: string; at: string }[];
+  actions: { key: string; store: string; tool: string; result: string; at: string; error?: { code: string; detail?: string } | undefined }[];
   report: CheckReport;
   oldDatapackRefused?: boolean | null;
   previous?: SignedReceipt | null;
@@ -127,7 +129,7 @@ export function buildReceipt(i: BuildInput): Receipt {
     questions: i.label ? i.report.questionTexts : null,
     counts_before: { ...i.countsBefore },
     counts_after: countsAfter,
-    actions: i.actions.map((a) => ({ store: a.store, item: hashKey(a.key), tool: a.tool, result: a.result, at: a.at })),
+    actions: i.actions.map((a) => ({ store: a.store, item: hashKey(a.key), tool: a.tool, result: a.result, at: a.at, ...(a.error ? { error: { ...a.error } } : {}) })),
     checks,
     old_datapack_refused: i.oldDatapackRefused ?? null,
     previous: i.previous ? receiptHash(i.previous) : null,

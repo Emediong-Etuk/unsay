@@ -88,6 +88,8 @@ export type Faults = {
   quota: { turns: number; searches: number; memoryAdds: number };
   /** memory_add stores this instead of the text it was given. */
   rewordOnAdd: ((text: string) => string) | null;
+  /** The next `times` overwrites of a saved message answer this error instead of saving. */
+  failOverwrite: { code: string; detail: string; times: number } | null;
 };
 
 const DAY = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -131,7 +133,7 @@ export class FakeMeko {
   readonly opts: Required<FakeOptions>;
   readonly faults: Faults = {
     silentStoreFailure: new Set(), deleteDelayMs: 0, deletedWithoutDeleting: false, totalsChangeDuringPaging: false,
-    dropNextWrites: 0, rateLimitAfter: Infinity, quota: { turns: Infinity, searches: Infinity, memoryAdds: Infinity }, rewordOnAdd: null,
+    dropNextWrites: 0, rateLimitAfter: Infinity, quota: { turns: Infinity, searches: Infinity, memoryAdds: Infinity }, rewordOnAdd: null, failOverwrite: null,
   };
   now: number;
   calls = 0;
@@ -375,6 +377,11 @@ export class FakeMeko {
         const seed = s("seed");
         const message_id = seed ? createHash("sha256").update(`${c.id}:${seed}`).digest("hex").slice(0, 32) : hex();
         const overwrite = c.messages.has(message_id);
+        if (overwrite && this.faults.failOverwrite && this.faults.failOverwrite.times > 0) {
+          this.faults.failOverwrite.times--;
+          used.turns--;
+          return err(this.faults.failOverwrite.code, this.faults.failOverwrite.detail);
+        }
         const input = s("input") ?? "";
         const output = s("output") ?? "";
         const long = input.length + output.length >= this.opts.minIndexChars;

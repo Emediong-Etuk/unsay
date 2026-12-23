@@ -183,7 +183,7 @@ async function finish(j: Job, report: CheckReport, extra: { route: "clean_in_pla
   const saved = await saveReceipt(buildReceipt({
     jobId: j.id, route: extra.route, startedAt: j.startedAt ?? j.createdAt, endedAt: now(), datapackId: extra.datapackId,
     oldDatapackId: extra.oldDatapackId ?? null, countsBefore: counts,
-    actions: j.outcomes.map((o) => ({ key: o.key, store: o.store, tool: o.action, result: o.outcome, at: now() })),
+    actions: j.outcomes.map((o) => ({ key: o.key, store: o.store, tool: o.action, result: o.outcome, at: now(), error: o.error })),
     report, oldDatapackRefused: extra.oldRefused ?? null,
   }));
   j.receiptId = saved.id;

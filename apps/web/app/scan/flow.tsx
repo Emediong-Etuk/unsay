@@ -70,7 +70,7 @@ export function ScanFlow() {
     const o = job?.outcomes.find((x) => x.key === c.key);
     const state: Place["state"] = !o ? (job?.state === "running" && chosen.has(c.key) ? "removing" : "found")
       : ["removed", "cleaned"].includes(o.outcome) ? "removed" : "kept";
-    return { key: c.key, place: c.place, preview: c.preview, state, ...(o && state === "kept" ? { note: resultWords(o.outcome) } : {}) };
+    return { key: c.key, place: c.place, preview: c.preview, state, ...(o && state === "kept" ? { note: resultWords(o.outcome) + (o.error ? ` Meko answered ${o.error.code}${o.error.detail ? `: ${o.error.detail}` : ""}.` : "") } : {}) };
   }), [job, chosen]);
 
   if (!datapackId) return <p className="mt-8">Pick a datapack first on <a className="underline" href="/connect">Your datapack</a>.</p>;

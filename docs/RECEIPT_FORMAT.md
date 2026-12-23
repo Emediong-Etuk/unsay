@@ -26,7 +26,7 @@ Object keys are sorted, there are no spaces, and arrays keep their order. The st
 | Field | Meaning |
 |---|---|
 | `version` | `unsay-receipt/1` |
-| `kind` | `check` or `recheck` |
+| `kind` | `check` (the first job), `recheck` (the Checker again, nothing removed) or `follow_up` (a later removal and check of the same job). A `recheck` or `follow_up` links to the receipt before it through `previous` |
 | `job_id` | The job |
 | `route` | `clean_in_place`, `move` or `first_aid` |
 | `started_at`, `ended_at`, `checked_at` | ISO times |
@@ -35,10 +35,10 @@ Object keys are sorted, there are no spaces, and arrays keep their order. The st
 | `label`, `questions` | The label and the three questions, only if the user allowed it, otherwise `null` |
 | `counts_before` | Copies the Finder found, per store |
 | `counts_after` | Copies the Checker still found, per store |
-| `actions` | Each action: `store`, `item` (store plus a hashed item ID), `tool`, `result`, `at` |
+| `actions` | Each action: `store`, `item` (store plus a hashed item ID), `tool`, `result`, `at`. A step that failed also has `error`: Meko's `code`, and its `detail` when it gave one, with the words masked and at most 300 characters. Receipts made before 24 Dec 2026 have no `error` |
 | `checks` | Each store's check (below) |
 | `old_datapack_refused` | After a move: whether Meko now answers `datapack_access_denied` for the old ID |
-| `previous` | Hash of the receipt before this re-check, otherwise `null` |
+| `previous` | Hash of the receipt this one follows (a re-check or a follow-up), otherwise `null` |
 | `result` | Overall result |
 | `limits` | The limits text, on every receipt |
 | `signature` | `{ alg: "Ed25519", key_id, value }`, with `value` in base64 |

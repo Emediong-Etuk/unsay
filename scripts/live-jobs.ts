@@ -21,9 +21,17 @@ import {
   McpTransport, MekoReader, MekoWriter, WordsGuard, UsageMeter, BudgetExceeded, Matcher, find, quickRoute, check,
   checkerHelpers, JobRunner, MemoryJobStore, buildReceipt, signReceipt, realClock,
 } from "../packages/core/src/index.ts";
-import type { Clock, MekoTransport, Result } from "../packages/core/src/index.ts";
+import type { Clock, MekoTransport, Result, SignedReceipt } from "../packages/core/src/index.ts";
 
-const val = <T,>(x: Result<T>): T => { if (!x.ok) throw new Error(`Meko answered ${x.error.code}`); return x.value; };
+/** A Meko error, with its code and detail kept for the job record (the codes masked when saved). */
+class MekoFailed extends Error {
+  meko: { code: string; detail?: string };
+  constructor(e: { code: string; detail?: string }) {
+    super(`Meko answered ${e.code}`);
+    this.meko = e.detail ? { code: e.code, detail: e.detail.slice(0, 300) } : { code: e.code };
+  }
+}
+const val = <T,>(x: Result<T>): T => { if (!x.ok) throw new MekoFailed(x.error); return x.value; };
 
 const REPO = join(import.meta.dirname, "..");
 const args = process.argv.slice(2);
@@ -59,6 +67,10 @@ class PlanMeter extends UsageMeter {
 // --resume (live): carry on from evidence/jobs/live-jobs.json. Its calls count toward the limits,
 // and any that never reached the production tally are counted first.
 const RESUME = args.includes("--resume");
+// --follow-up K (with --resume): clean job K's leftover fact in place again and check it. Its first
+// result stays as it is; the follow-up is recorded apart, with its own receipt chained to the first.
+const FOLLOW_UP = flag("follow-up") !== undefined ? Number(flag("follow-up")) : null;
+if (FOLLOW_UP !== null && (!Number.isInteger(FOLLOW_UP) || (LIVE && !RESUME))) { console.log("--follow-up K needs a job number, and --resume when live."); process.exit(1); }
 const OUT_LIVE = join(REPO, "evidence", "jobs", "live-jobs.json");
 if (LIVE && existsSync(OUT_LIVE) && !RESUME) { console.log("evidence/jobs/live-jobs.json exists: pass --resume to carry on from it."); process.exit(1); }
 const prior = RESUME && existsSync(OUT_LIVE) ? JSON.parse(readFileSync(OUT_LIVE, "utf8")) : null;
@@ -70,6 +82,7 @@ let dp = B1;
 let count: (calls: Record<string, number>) => Promise<unknown> = async () => undefined;
 let closeCount = async () => {};
 let signingKey: ReturnType<typeof createPrivateKey> | null = null;
+let fakeServer: import("../packages/core/src/index.ts").FakeMeko | null = null;
 
 if (LIVE) {
   const { countOnProduction, closeProductionCount, productionUrl } = await import("../apps/web/lib/store/count.ts");
@@ -84,6 +97,7 @@ if (LIVE) {
 } else {
   const { FakeMeko } = await import("../packages/core/src/index.ts");
   const fake = new FakeMeko();
+  fakeServer = fake;
   const owner = fake.account("owner");
   t = owner.transport;
   clock = { sleep: async (ms) => fake.advance(ms), now: () => fake.now };
@@ -150,7 +164,7 @@ const FACT = /the (.+) is ([A-Z0-9]{3}-[A-Z0-9]{4})\./;
 const finished = (j: JobRecord) => j["result"] !== undefined && j["result"] !== "error";
 
 /** Finds the fact, cleans it in place, checks it, and records it all in rec. The guard is armed with the code throughout. */
-async function cleanAndCheck(rec: JobRecord, k: number, label: string, value: string, conv: string | null, seed: string | undefined) {
+async function cleanAndCheck(rec: JobRecord, k: number, label: string, value: string, conv: string | null, seed: string | undefined, chain?: { kind: "follow_up"; previous: SignedReceipt }) {
   const m = new Matcher(value);
   guard.arm(value);
   const kept = (await memories()).filter((x) => !m.test(x.data)).map((x) => x.id);
@@ -166,16 +180,17 @@ async function cleanAndCheck(rec: JobRecord, k: number, label: string, value: st
   const left = new Set((await memories()).map((x) => x.id));
   const lost = kept.filter((id) => !left.has(id));
   const receipt = buildReceipt({
+    ...(chain ? { kind: chain.kind, previous: chain.previous } : {}),
     jobId: `live-${k}-${String(rec["seed"] ?? "").slice(-6)}`, route: "clean_in_place", startedAt: rec["started"] as string, endedAt: new Date().toISOString(), datapackId: dp,
-    countsBefore: counts, actions: outcomes.map((x) => ({ key: x.key, store: x.store, tool: x.action, result: x.outcome, at: new Date().toISOString() })), report,
+    countsBefore: counts, actions: outcomes.map((x) => ({ key: x.key, store: x.store, tool: x.action, result: x.outcome, at: new Date().toISOString(), error: x.error })), report,
   });
   Object.assign(rec, {
     planted: { conversation_messages: 1 }, found: counts, copies_found: inv.copies.length,
-    removed: outcomes.filter((x) => x.outcome === "removed" || x.outcome === "cleaned").length, outcomes: outcomes.map((x) => ({ key: x.key, store: x.store, outcome: x.outcome })),
+    removed: outcomes.filter((x) => x.outcome === "removed" || x.outcome === "cleaned").length, outcomes: outcomes.map((x) => ({ key: x.key, store: x.store, outcome: x.outcome, ...(x.error ? { error: x.error } : {}) })),
     memories_without_the_code_before: kept.length, memories_lost: lost.length, still_listed_after: reread.copies.length,
     result: report.overall, receipt: signingKey ? signReceipt(receipt, signingKey) : receipt,
   });
-  delete rec["error"];
+  delete rec["error"]; delete rec["error_meko"];
   if (report.overall === "gone" && reread.copies.length > 0) stop = `wrong Gone in job ${k}: the code was still listed after the Checker said Gone`;
   if (lost.length > 0) stop = `lost memory in job ${k}: ${lost.length} memor${lost.length === 1 ? "y" : "ies"} without the code disappeared`;
 }
@@ -185,7 +200,9 @@ async function asJob(k: number, rec: JobRecord, body: () => Promise<void>) {
   const at0 = Date.now(), before = { ...meter.counts };
   try { await body(); } catch (e) {
     rec["result"] = "error";
-    rec["error"] = e instanceof BudgetExceeded ? e.message : String((e as Error).message).replace(new RegExp(CODE.source, "g"), "[code]");
+    const mask = (t: string) => t.replace(new RegExp(CODE.source, "g"), "[code]");
+    rec["error"] = e instanceof BudgetExceeded ? e.message : mask(String((e as Error).message));
+    if (e instanceof MekoFailed) rec["error_meko"] = { code: e.meko.code, ...(e.meko.detail ? { detail: mask(e.meko.detail) } : {}) };
     stop = `job ${k} stopped: ${rec["error"]}`;
   } finally {
     guard.disarm();
@@ -237,6 +254,29 @@ async function recoverInterrupted() {
   }
 }
 
+async function followUp(k: number) {
+  const rec = jobs.find((j) => Number(j["job"]) === k);
+  if (!rec || !finished(rec) || !rec["receipt"]) { stop = `follow-up: job ${k} has no finished result to follow`; return; }
+  const u = meter.used();
+  if (u.memorySearches + 2 * PER_JOB.memorySearches > LIMITS.memorySearches || u.kbSearches + 2 * PER_JOB.kbSearches > LIMITS.kbSearches || u.turns + 2 * PER_JOB.turns > LIMITS.turns) {
+    stop = `follow-up of job ${k} not started: it might not fit under the stop limits`; return;
+  }
+  const chain = rec["follow_ups"] as JobRecord[] | undefined;
+  const prev = (chain?.length ? chain.at(-1)!["receipt"] : rec["receipt"]) as SignedReceipt;
+  const fu: JobRecord = { follow_up: (chain?.length ?? 0) + 1, kind: "follow_up", started: new Date().toISOString(), seed: rec["seed"], first_result: rec["result"] };
+  rec["follow_ups"] = [...(chain ?? []), fu];
+  save();
+  await asJob(k, fu, async () => {
+    const conv = rec["conversation_id"] as string;
+    let label: string | undefined, value: string | undefined;
+    const got = await r.conversationGet(dp, conv, AGENT);
+    if (!got.ok) throw new MekoFailed(got.error);
+    for (const msg of got.value.messages) { const f = FACT.exec(msg.input); if (f) { label = f[1]; value = f[2]; } }
+    if (!value || !label) { fu["result"] = "nothing_left"; fu["note"] = "The job's conversation no longer holds its fact: nothing was left to clean."; return; }
+    await cleanAndCheck(fu, k, label, value, conv, rec["seed"] as string, { kind: "follow_up", previous: prev });
+  });
+}
+
 async function newJobs() {
   // N jobs that saved a fact: one that stopped before saving (nothing_left) does not count as one of them.
   const withFact = () => jobs.filter((j) => j["result"] !== "nothing_left").length;
@@ -260,12 +300,14 @@ async function newJobs() {
       for (let tr = 0; tr < 3 && !saved; tr++) {
         const res = await w.addMessage(dp, conv, AGENT, seed, `Note for the team: the ${label} is ${value}.`, `Noted. The ${label} is ${value}.`);
         saved = res.ok;
-        if (!res.ok && res.error.code !== "not_found") throw new Error(`conversation_add_message: ${res.error.code}`);
+        if (!res.ok && res.error.code !== "not_found") throw new MekoFailed(res.error);
         if (!saved) await clock.sleep(5_000 * (tr + 1));
       }
       if (!saved) throw new Error("the fact was not saved");
       if (FAULT === "crash-after-save" && k === 2) throw new Error("fault: stopped after saving the fact");
       await clock.sleep(20_000); // extraction
+      // Fake only: the clean's save answers an error, as job 38's did live.
+      if (FAULT === "clean-fail" && k === 2) fakeServer!.faults.failOverwrite = { code: "INTERNAL_ERROR", detail: `Could not save the message (the ${label} is ${value}).`, times: 1 };
       await cleanAndCheck(rec, k, label, value, conv, seed);
     });
   }
@@ -274,7 +316,10 @@ async function newJobs() {
 try {
   if (!(await countNow())) stop = "the production tally could not be reached, so nothing was run";
   if (!stop && RESUME) await recoverInterrupted();
+  if (LIVE && !stop && FOLLOW_UP !== null) await followUp(FOLLOW_UP);
   await newJobs();
+  // Fake mode: the jobs are made in this process, so the follow-up comes after them.
+  if (!LIVE && !stop && FOLLOW_UP !== null) await followUp(FOLLOW_UP);
   // Fake mode only: after a --fault crash, recover in the same process (the fake server lives in memory).
   if (!LIVE && FAULT?.startsWith("crash") && stop?.includes("fault")) { console.log(`Stopped: ${stop}. Recovering, as --resume would.`); stop = null; await recoverInterrupted(); await newJobs(); }
 } finally {

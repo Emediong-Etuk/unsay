@@ -346,7 +346,7 @@ export async function step3(run: DemoRun): Promise<void> {
       for (const c of inv.copies) counts[c.store] = (counts[c.store] ?? 0) + 1;
       const saved = await saveReceipt(buildReceipt({
         jobId: run.id, route: "clean_in_place", startedAt, endedAt: new Date().toISOString(), datapackId: o.ids.step2, countsBefore: counts,
-        actions: outcomes.map((x) => ({ key: x.key, store: x.store, tool: x.action, result: x.outcome, at: new Date().toISOString() })), report,
+        actions: outcomes.map((x) => ({ key: x.key, store: x.store, tool: x.action, result: x.outcome, at: new Date().toISOString(), error: x.error })), report,
       }));
       s.result = saved.receipt.result;
       s.receiptId = saved.id;

@@ -127,3 +127,50 @@ test("the job store never holds the words", async () => {
   await quickRoute(s.w, run, s.inv, s.m, { seedFor: s.seedFor });
   assert.equal(has(store.dump()), false);
 });
+
+test("a failed step keeps Meko's error code and detail, with the words masked, in the outcome and on the receipt", async () => {
+  const { buildReceipt } = await import("../src/receipt.ts");
+  const { check } = await import("../src/checker.ts");
+  const s = await setup();
+  s.fake.faults.failOverwrite = { code: "INTERNAL_ERROR", detail: `Could not save: the value ${VALUE} was rejected. ${"x".repeat(400)}`, times: 1 };
+  const { run } = runner(s);
+  const out = await quickRoute(s.w, run, s.inv, s.m, { seedFor: s.seedFor });
+  const failed = out.filter((o) => o.outcome === "failed");
+  assert.equal(failed.length, 1);
+  assert.equal(failed[0]!.error?.code, "INTERNAL_ERROR");
+  assert.match(failed[0]!.error!.detail!, /^Could not save: the value ••• was rejected\./);
+  assert.ok(failed[0]!.error!.detail!.length <= 300, "the detail is capped");
+  const report = await check(s.r, { datapackId: s.dp, label: LABEL, matcher: s.m, now: () => s.fake.now });
+  const r = buildReceipt({ jobId: "j", route: "clean_in_place", startedAt: "a", endedAt: "b", datapackId: s.dp, countsBefore: {}, report,
+    actions: out.map((o) => ({ key: o.key, store: o.store, tool: o.action, result: o.outcome, at: "t", error: o.error })) });
+  const acts = r.actions.filter((a) => a.error);
+  assert.deepEqual(acts.map((a) => a.error!.code), ["INTERNAL_ERROR"]);
+  assert.ok(!has(out) && !has(r), "neither the outcomes nor the receipt hold the words");
+  assert.ok(r.actions.filter((a) => a.result !== "failed").every((a) => !("error" in a)), "steps that worked carry no error");
+});
+
+test("a follow-up receipt is chained to the first and verifies; the first is left as it was", async () => {
+  const { buildReceipt, signReceipt, verifyReceipt, newKeyPair, receiptHash } = await import("../src/receipt.ts");
+  const { check } = await import("../src/checker.ts");
+  const { checkerHelpers } = await import("../src/checker-helpers.ts");
+  const s = await setup();
+  s.fake.faults.failOverwrite = { code: "INTERNAL_ERROR", detail: "Could not save the message.", times: 1 };
+  const kp = newKeyPair();
+  const first = await quickRoute(s.w, runner(s).run, s.inv, s.m, { seedFor: s.seedFor });
+  const rep1 = await check(s.r, { datapackId: s.dp, label: LABEL, matcher: s.m, helpers: checkerHelpers(s.w, s.clock), now: () => s.fake.now });
+  const r1 = signReceipt(buildReceipt({ jobId: "j", route: "clean_in_place", startedAt: "a", endedAt: "b", datapackId: s.dp, countsBefore: {}, report: rep1,
+    actions: first.map((o) => ({ key: o.key, store: o.store, tool: o.action, result: o.outcome, at: "t", error: o.error })) }), kp.privateKey);
+  assert.notEqual(r1.result, "gone");
+  const saved1 = JSON.stringify(r1);
+  const inv2 = await find(s.r, { datapackId: s.dp, label: LABEL, matcher: s.m, myUserId: s.owner.userId });
+  const second = await quickRoute(s.w, runner(s, inv2.copies.map((c) => c.key), new MemoryJobStore(), "job-2").run, inv2, s.m, { seedFor: s.seedFor });
+  const rep2 = await check(s.r, { datapackId: s.dp, label: LABEL, matcher: s.m, helpers: checkerHelpers(s.w, s.clock), now: () => s.fake.now });
+  const r2 = signReceipt(buildReceipt({ kind: "follow_up", previous: r1, jobId: "j", route: "clean_in_place", startedAt: "c", endedAt: "d", datapackId: s.dp, countsBefore: {}, report: rep2,
+    actions: second.map((o) => ({ key: o.key, store: o.store, tool: o.action, result: o.outcome, at: "t", error: o.error })) }), kp.privateKey);
+  assert.equal(r2.kind, "follow_up");
+  assert.equal(r2.previous, receiptHash(r1));
+  assert.equal(r2.result, "gone");
+  const v = verifyReceipt(r2, kp.publicKey, r1);
+  assert.ok(v.signature && v.resultsFollow && v.link, v.problems.join("; "));
+  assert.equal(JSON.stringify(r1), saved1, "the first receipt is unchanged");
+});

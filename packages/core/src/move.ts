@@ -30,7 +30,9 @@ export type MoveInput = {
   isDefault: boolean;
 };
 
-export type MoveCopy = { from: string; to: string | null; exact: boolean; restored: boolean; error?: string };
+/** `error` is Meko's code; `errorDetail` its detail, capped. Moved memories never hold the words. */
+export type MoveCopy = { from: string; to: string | null; exact: boolean; restored: boolean; error?: string; errorDetail?: string };
+const detailOf = (e: { detail?: string }) => (e.detail ? { errorDetail: e.detail.slice(0, 300) } : {});
 
 export type MovePrepared =
   | { status: "refused"; reason: string; firstAid: string[] }
@@ -161,7 +163,7 @@ async function copyOne(w: MekoWriter, run: JobRunner, neu: string, r: Memory, st
   }
   if (!id) {
     const add = await w.memoryAdd(neu, agent, r.data, { unsay_original_memory_id: r.id, unsay_original_created_at: r.created_at ?? null, unsay_job: run.state.id });
-    if (!add.ok) return { from: r.id, to: null, exact: false, restored: false, error: add.error.code };
+    if (!add.ok) return { from: r.id, to: null, exact: false, restored: false, error: add.error.code, ...detailOf(add.error) };
     id = add.value[0]?.id ?? null;
     if (!id) return { from: r.id, to: null, exact: false, restored: false, error: "memory_add stored nothing" };
   }
@@ -170,7 +172,7 @@ async function copyOne(w: MekoWriter, run: JobRunner, neu: string, r: Memory, st
   const text = (x: typeof back) => (x.ok ? (x.value.memory ?? x.value.data) : null);
   if (text(back) !== r.data) {
     const u = await w.memoryUpdate(neu, id, agent, r.data);
-    if (!u.ok) return { from: r.id, to: id, exact: false, restored: false, error: u.error.code };
+    if (!u.ok) return { from: r.id, to: id, exact: false, restored: false, error: u.error.code, ...detailOf(u.error) };
     restored = true;
     back = await w.memoryGetById(neu, id, agent);
   }
