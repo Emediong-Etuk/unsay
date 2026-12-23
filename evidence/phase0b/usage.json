@@ -1,7 +1,7 @@
 {
   "by_tool": {
-    "datapack_list": 4,
-    "datapack_create": 5,
+    "datapack_list": 5,
+    "datapack_create": 6,
     "datapack_update": 2,
     "conversation_create": 36,
     "conversation_add_message": 67,
@@ -2457,6 +2457,16 @@
     },
     {
       "at": "2026-12-22T14:51:39.848Z",
+      "tool": "datapack_create",
+      "label": "log create"
+    },
+    {
+      "at": "2026-12-23T14:02:07.871Z",
+      "tool": "datapack_list",
+      "label": "log list"
+    },
+    {
+      "at": "2026-12-23T14:02:18.144Z",
       "tool": "datapack_create",
       "label": "log create"
     }
