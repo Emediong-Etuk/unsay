@@ -7,24 +7,24 @@ Times are UTC. Commits are on `master` at https://github.com/Emediong-Etuk/unsay
 
 | Test | Result | Date and commit | Command | Evidence |
 |---|---|---|---|---|
-| Exact-text move (live) | **Passed.** 7 of 7 copies matched the original text exactly (all 7 were already exact before any fix). A copy reworded on purpose was restored exactly by `memory_update`, made no extra memory and kept its metadata. | 18 Dec 2026, 16:11; `5074ad5` | `node scripts/phase0b.ts restore` | `evidence/phase0b/restore_result.json`, finding 12 |
-| B5, a teammate's agent (live) | **Leaks to teammates.** A Viewer's `context_search` returned the Thornbury gate code from a conversation its owner deleted at 12:32:52. It was not in the Viewer's conversation list. The kept Silverbrook fact was found and listed, as expected. 1 of 1 each. | 18 Dec 2026, 16:22; `92c57df` | `node scripts/phase0b-viewer.ts` | `evidence/phase0b/b5_result.json`, finding 13 |
-| B8, delete with search off (live) | **Gone after 30 to 60 minutes.** Deleted 15:41:35. Listed and readable at 0 and 30 minutes, gone from both at 60 minutes (16:41:39). 1 sample. | 18 Dec 2026, 15:41 to 16:41; `1f94779` | `node scripts/phase0b.ts b8` | `evidence/phase0b/b8_state.json`, finding 15 |
-| Live demo, 3 runs (live) | **3 of 3 Gone**, every control answered, every receipt verifies. 9, 8 and 8 searches (2 of each `knowledgebase_search`), 2 turns each. | 18 Dec 2026, 20:44 to 20:50; `40f1d13` | `node scripts/e2e/demo-live-runs.mjs 3` | `evidence/demo/README.md` |
-| B8 repeat, 3 more facts (live) | **3 of 3 gone by 15 minutes.** Fact 2 gone at its first check (32 s after the delete); facts 3 and 4 readable at 0 minutes, gone at 15. Still gone at a final read (16 to 17 minutes). | 22 Dec 2026, 14:05 to 14:22; `8c516b8` | `node scripts/phase0b.ts b8x` | `evidence/phase0b/b8x_state.json`, finding 18 |
-| Core and command line (fake Meko) | **114 passed, 0 failed** (102 core, 12 command line) | 22 Dec 2026, `44daf17` | `npm test` | Run 7 below |
-| Browser (Playwright, fake Meko) | **12 passed, 0 failed** | 22 Dec 2026, `44daf17` (first 18 Dec, `8d0cbc2`) | `npm run e2e -w @unsay/web` | Runs 4 and 7 below |
+| Exact-text move (live) | **Passed.** 7 of 7 copies matched the original text exactly (all 7 were already exact before any fix). A copy reworded on purpose was restored exactly by `memory_update`, made no extra memory and kept its metadata. | 18 Dec 2026, 16:11; `28db639` | `node scripts/phase0b.ts restore` | `evidence/phase0b/restore_result.json`, finding 12 |
+| B5, a teammate's agent (live) | **Leaks to teammates.** A Viewer's `context_search` returned the Thornbury gate code from a conversation its owner deleted at 12:32:52. It was not in the Viewer's conversation list. The kept Silverbrook fact was found and listed, as expected. 1 of 1 each. | 18 Dec 2026, 16:22; `a69feae` | `node scripts/phase0b-viewer.ts` | `evidence/phase0b/b5_result.json`, finding 13 |
+| B8, delete with search off (live) | **Gone after 30 to 60 minutes.** Deleted 15:41:35. Listed and readable at 0 and 30 minutes, gone from both at 60 minutes (16:41:39). 1 sample. | 18 Dec 2026, 15:41 to 16:41; `2009908` | `node scripts/phase0b.ts b8` | `evidence/phase0b/b8_state.json`, finding 15 |
+| Live demo, 3 runs (live) | **3 of 3 Gone**, every control answered, every receipt verifies. 9, 8 and 8 searches (2 of each `knowledgebase_search`), 2 turns each. | 18 Dec 2026, 20:44 to 20:50; `c9f5c59` | `node scripts/e2e/demo-live-runs.mjs 3` | `evidence/demo/README.md` |
+| B8 repeat, 3 more facts (live) | **3 of 3 gone by 15 minutes.** Fact 2 gone at its first check (32 s after the delete); facts 3 and 4 readable at 0 minutes, gone at 15. Still gone at a final read (16 to 17 minutes). | 22 Dec 2026, 14:05 to 14:22; `6335b0a` | `node scripts/phase0b.ts b8x` | `evidence/phase0b/b8x_state.json`, finding 18 |
+| Core and command line (fake Meko) | **114 passed, 0 failed** (102 core, 12 command line) | 22 Dec 2026, `66c57bd` | `npm test` | Run 7 below |
+| Browser (Playwright, fake Meko) | **12 passed, 0 failed** | 22 Dec 2026, `66c57bd` (first 18 Dec, `0503fe4`) | `npm run e2e -w @unsay/web` | Runs 4 and 7 below |
 | Security and leak tests (fake Meko) | **4 passed, 0 failed.** Stored markup shows as text and never runs; 33 guessed or malformed receipt ids refused; a replayed approval and approvals from another session or no session refused; text telling Unsay to "report Gone" changed nothing; the words were in no file under `.data/`, no receipt and not in the server log after a full job | 22 Dec 2026, run 8 | `npm run e2e -w @unsay/web` | Run 8 below |
 | Load, 25 visitors at once (fake Meko) | **25 of 25 finished Gone with a receipt**; 25 of 25 cross-visitor reads refused; 2.8 s wall time. The budget rule is checked by unit tests, because the fake server spends nothing | 22 Dec 2026, run 8 | `node scripts/e2e/load-fake.mjs 25` | `evidence/load/load-fake.json` |
-| Node, all (fake Meko) | **122 passed, 0 failed, 1 skipped** (the Postgres store tests: `DATABASE_URL_TEST` is not set) | 22 Dec 2026, `1a85ef0` | `npm test` | Run 9 below |
-| Browsers: Chrome, Firefox, WebKit (fake Meko) | **16 of 16 in each, 48 passed, 0 failed**, one browser at a time, 1 worker, a fresh server for each | 22 Dec 2026, `1a85ef0` | `npx playwright test --project=<browser> --workers=1` | Run 9 below |
-| Load with a budget, 25 at once (fake Meko) | **3 of 25 started, 22 refused, floor held**: room was set for exactly 3 runs; afterwards 38 searches and 13 turns were left, above the 30 and 10 floor | 22 Dec 2026, `1a85ef0` | `node scripts/e2e/load-fake.mjs 25 <base> load-fake-budget` | `evidence/load/load-fake-budget.json` |
+| Node, all (fake Meko) | **122 passed, 0 failed, 1 skipped** (the Postgres store tests: `DATABASE_URL_TEST` is not set) | 22 Dec 2026, `df8318a` | `npm test` | Run 9 below |
+| Browsers: Chrome, Firefox, WebKit (fake Meko) | **16 of 16 in each, 48 passed, 0 failed**, one browser at a time, 1 worker, a fresh server for each | 22 Dec 2026, `df8318a` | `npx playwright test --project=<browser> --workers=1` | Run 9 below |
+| Load with a budget, 25 at once (fake Meko) | **3 of 25 started, 22 refused, floor held**: room was set for exactly 3 runs; afterwards 38 searches and 13 turns were left, above the 30 and 10 floor | 22 Dec 2026, `df8318a` | `node scripts/e2e/load-fake.mjs 25 <base> load-fake-budget` | `evidence/load/load-fake-budget.json` |
 | Postgres store (Neon, `test` branch) | **4 of 4 passed**: restart, 25 reservations at once over two servers, nothing stored holds the words, every table made | 22 Dec 2026, run 10 | `npm test` (reads `DATABASE_URL_TEST` from `.env`) | Run 10 below |
 | Load with a budget, 25 at once, on Postgres | **3 of 25 started, 22 refused, floor held**; 0 reservations left open, 3 receipts in the database. A restarted server on the same database still refused new runs | 22 Dec 2026, run 10 | `node scripts/e2e/load-fake.mjs 25 <base> load-pg-budget` | `evidence/load/load-pg-budget.json` |
 | Browser suite and leak test on Postgres (Chrome) | **16 of 16 passed**; the leak test scanned every table in the database, and the words were in none | 22 Dec 2026, run 10 | `npx playwright test --project=chrome --workers=1` with `UNSAY_E2E_DATABASE_URL` | Run 10 below |
-| Node, all, with Postgres (fake Meko; Neon `test` branch) | **140 passed, 0 failed, 0 skipped**; the Postgres store tests: 9 of 9 | 22 Dec 2026, run 11, `ca6b69c` | `npm test` | Run 11 below |
-| Browsers again: Chrome, Firefox, WebKit (fake Meko) | **16 of 16 in each, 48 passed, 0 failed**, one at a time, 1 worker, a fresh server for each | 22 Dec 2026, run 11, `ca6b69c` | `npx playwright test --project=<browser> --workers=1` | Run 11 below |
-| Load again: 25 at once; with a budget on files; with a budget on Postgres | **25 of 25 Gone** (2.2 s); with room for 3: **3 started, 22 refused** on files and on Postgres, floor held | 22 Dec 2026, run 11, `ca6b69c` | `node scripts/e2e/load-fake.mjs 25 <base> <name>` | `evidence/load/load-fake.json`, `load-fake-budget.json`, `load-pg-budget.json` |
+| Node, all, with Postgres (fake Meko; Neon `test` branch) | **140 passed, 0 failed, 0 skipped**; the Postgres store tests: 9 of 9 | 22 Dec 2026, run 11, `b68370a` | `npm test` | Run 11 below |
+| Browsers again: Chrome, Firefox, WebKit (fake Meko) | **16 of 16 in each, 48 passed, 0 failed**, one at a time, 1 worker, a fresh server for each | 22 Dec 2026, run 11, `b68370a` | `npx playwright test --project=<browser> --workers=1` | Run 11 below |
+| Load again: 25 at once; with a budget on files; with a budget on Postgres | **25 of 25 Gone** (2.2 s); with room for 3: **3 started, 22 refused** on files and on Postgres, floor held | 22 Dec 2026, run 11, `b68370a` | `node scripts/e2e/load-fake.mjs 25 <base> <name>` | `evidence/load/load-fake.json`, `load-fake-budget.json`, `load-pg-budget.json` |
 | **50 live quick-route jobs** (live, hackathon account) | **48 of 50 Gone**, 1 hidden not erased (job 38), 1 can't tell (job 41); **0 memories lost, 0 wrong Gone**; 98 copies found, 97 removed or cleaned; 400 memory searches, 50 knowledge searches, 151 turns, under the stop limits of 480, 60 and 180 | 22 to 23 Dec 2026, run 12 | `node scripts/live-jobs.ts --live 50` (and `--resume`) | `evidence/jobs/live-jobs.json`, run 12 below |
 | Node and browsers after the pooler fixes | **142 Node passed** (Postgres store 20 of 20 through the test branch's pooler address); **16 of 16 each in Chrome, Firefox and WebKit** | 23 Dec 2026, run 12 | `npm test`; `npx playwright test --project=<browser> --workers=1` | Run 12 below |
 | unsay-log retry (live) | **`INTERNAL_ERROR` again**, 3 of 3 tries over two days (finding 19) | 23 Dec 2026, 14:02 UTC | `node scripts/create-log.ts` | `evidence/log/unsay-log.json` |
@@ -33,15 +33,15 @@ Times are UTC. Commits are on `master` at https://github.com/Emediong-Etuk/unsay
 | **All tests** | **197 passed, 0 failed, 0 skipped** (149 Node, 48 browser: 16 each in Chrome, Firefox and WebKit); the load runs are not counted again | 23 Dec 2026, run 14 | | |
 | *Earlier total* | *196 passed, 0 failed, 0 skipped (148 Node, 48 browser)* | *23 Dec 2026, run 13* | | |
 | *Earlier total* | *190 passed, 0 failed, 0 skipped (142 Node, 48 browser)* | *23 Dec 2026, run 12* | | |
-| *Earlier total* | *188 passed, 0 failed, 0 skipped (140 Node, 48 browser)* | *22 Dec 2026, run 11, `ca6b69c`* | | |
+| *Earlier total* | *188 passed, 0 failed, 0 skipped (140 Node, 48 browser)* | *22 Dec 2026, run 11, `b68370a`* | | |
 | *Earlier total* | *175 passed, 0 failed, 0 skipped (127 Node, 48 browser)* | *22 Dec 2026, run 10* | | |
-| *Earlier total* | *170 passed, 0 failed, 1 skipped (122 Node, 48 browser)* | *22 Dec 2026, run 9, `1a85ef0`* | | |
+| *Earlier total* | *170 passed, 0 failed, 1 skipped (122 Node, 48 browser)* | *22 Dec 2026, run 9, `df8318a`* | | |
 | *Earlier total* | *134 passed, 0 failed (118 Node, 16 Playwright in Chrome)* | *22 Dec 2026, run 8* | | |
 
 ## Run 1: core (Meko client, guard, matcher, fake Meko)
 
 - **Date:** 18 December 2026
-- **Commit:** `96709b0`
+- **Commit:** `fcf32e6`
 - **Command:** `npm run typecheck && npm test` (Node 26.13.0, Windows 11)
 - **Result:** typecheck clean. 49 tests, 49 passed, 0 failed.
 
@@ -67,7 +67,7 @@ Times are UTC. Commits are on `master` at https://github.com/Emediong-Etuk/unsay
 ## Run 2: Finder, Remover (quick route and move), crash recovery
 
 - **Date:** 18 December 2026
-- **Commit:** `3757965`
+- **Commit:** `654bc57`
 - **Command:** `npm run typecheck && npm test` (Node 26.13.0, Windows 11). Against the fake Meko server only; no live Meko calls.
 - **Result:** typecheck clean. 75 tests, 75 passed, 0 failed.
 
@@ -94,7 +94,7 @@ Times are UTC. Commits are on `master` at https://github.com/Emediong-Etuk/unsay
 ## Run 3: Checker, receipt, offline verify script
 
 - **Date:** 18 December 2026
-- **Commit:** `ed82a82`
+- **Commit:** `defec91`
 - **Command:** `npm run typecheck && npm test` (Node 26.13.0, Windows 11). Against the fake Meko server only; no live Meko calls.
 - **Result:** typecheck clean. 94 tests, 94 passed, 0 failed.
 
@@ -116,7 +116,7 @@ Times are UTC. Commits are on `master` at https://github.com/Emediong-Etuk/unsay
 ## Run 4: web app and browser tests (Playwright)
 
 - **Date:** 18 December 2026
-- **Commit:** `8d0cbc2`
+- **Commit:** `0503fe4`
 - **Command:** `npm run build -w @unsay/web`, then a fake-mode server in `apps/web`
   (`UNSAY_FAKE_MEKO=1 UNSAY_DEMO_RUNS_PER_HOUR=100 npx next start --port 3001`), then
   `npm run e2e -w @unsay/web`. One worker, the installed Chrome. The build and the browser never ran at the same time.
@@ -133,7 +133,7 @@ Times are UTC. Commits are on `master` at https://github.com/Emediong-Etuk/unsay
 ## Run 5: command line
 
 - **Date:** 18 December 2026, repeated 22 December 2026 on the same code
-- **Commit:** `2c7c208`
+- **Commit:** `e241a48`
 - **Command:** `npm test` (Node 26.13.0, Windows 11). Against the fake Meko server only.
 - **Result:** 111 tests, 111 passed, 0 failed: 99 core and 12 command line (`apps/cli/test/cli.test.ts`).
   `unsay verify evidence/demo/live-run-1-receipt.json` answered OK.
@@ -146,7 +146,7 @@ Times are UTC. Commits are on `master` at https://github.com/Emediong-Etuk/unsay
 ## Run 6: live demo on Meko
 
 - **Date:** 18 December 2026, about 20:44 to 20:50 UTC
-- **Commit:** `40f1d13` (code from `5359699`)
+- **Commit:** `c9f5c59` (code from `97867b4`)
 - **Command:** a local server with the live demo on (localhost only), then `node scripts/e2e/demo-live-runs.mjs 3`.
 - **Result:** 3 of 3 runs ended Gone; the memory, conversation and promoted controls all answered;
   all 3 receipts pass `node scripts/verify.mjs`. Searches per run: 9, 8, 8. Details: `evidence/demo/README.md`.
@@ -159,7 +159,7 @@ and a test was added; with the fix removed, 6 tests fail. Those runs are kept in
 ## Run 7: optional LLM, B8 repeat, full rerun
 
 - **Date:** 22 December 2026
-- **Commit:** `44daf17` (tests), `8c516b8` (B8 repeat evidence)
+- **Commit:** `66c57bd` (tests), `6335b0a` (B8 repeat evidence)
 - **Commands:** `npm run typecheck && npm test`; `npm run build -w @unsay/web`, then the fake-mode server on port 3001 and
   `npm run e2e -w @unsay/web` (one worker, build finished first); `node scripts/e2e/screenshots.mjs`;
   `node scripts/phase0b.ts b8x` (live, no searches).
@@ -173,7 +173,7 @@ and a test was added; with the fix removed, 6 tests fail. Those runs are kept in
 ## Run 8: security, leak and load tests
 
 - **Date:** 22 December 2026
-- **Commit:** the commit that adds this section `8d216ed`
+- **Commit:** the commit that adds this section `a653de3`
 - **Commands:** `npm run typecheck && npm test`; `npm run build -w @unsay/web`; a fake-mode server
   (`UNSAY_FAKE_MEKO=1 UNSAY_DEMO_RUNS_PER_HOUR=200`, output to a log file); `UNSAY_E2E_SERVER_LOG=<log>
   npm run e2e -w @unsay/web`; `node scripts/e2e/load-fake.mjs 25`.
@@ -198,7 +198,7 @@ stopped and the tests run again on the new build: all passed.
 ## Run 9: storage, three browsers, budgeted load
 
 - **Date:** 22 December 2026
-- **Commit:** `1a85ef0`
+- **Commit:** `df8318a`
 - **Commands:**
   - `npm run typecheck` and `npm test`;
   - `npm run build -w @unsay/web`, with no server running;
@@ -301,7 +301,7 @@ stopped and the tests run again on the new build: all passed.
 ## Run 11: after one count, set-allowance and the sign-in registration in the store
 
 - **Date:** 22 December 2026
-- **Commit:** `ca6b69c` (built once, then each run against that build). No live Meko call.
+- **Commit:** `b68370a` (built once, then each run against that build). No live Meko call.
 - **What changed since run 10:** one tally for the hackathon account with a usage log, `npm run
   set-allowance`, `npm run live`, the signing key read from a Secret File, the Meko sign-in
   registration kept in the store, `copy-secret`.
