@@ -27,7 +27,10 @@ Times are UTC. Commits are on `master` at https://github.com/Emediong-Etuk/unsay
 | Load again: 25 at once; with a budget on files; with a budget on Postgres | **25 of 25 Gone** (2.2 s); with room for 3: **3 started, 22 refused** on files and on Postgres, floor held | 22 Dec 2026, run 11, `ca6b69c` | `node scripts/e2e/load-fake.mjs 25 <base> <name>` | `evidence/load/load-fake.json`, `load-fake-budget.json`, `load-pg-budget.json` |
 | **50 live quick-route jobs** (live, hackathon account) | **48 of 50 Gone**, 1 hidden not erased (job 38), 1 can't tell (job 41); **0 memories lost, 0 wrong Gone**; 98 copies found, 97 removed or cleaned; 400 memory searches, 50 knowledge searches, 151 turns, under the stop limits of 480, 60 and 180 | 22 to 23 Dec 2026, run 12 | `node scripts/live-jobs.ts --live 50` (and `--resume`) | `evidence/jobs/live-jobs.json`, run 12 below |
 | Node and browsers after the pooler fixes | **142 Node passed** (Postgres store 20 of 20 through the test branch's pooler address); **16 of 16 each in Chrome, Firefox and WebKit** | 23 Dec 2026, run 12 | `npm test`; `npx playwright test --project=<browser> --workers=1` | Run 12 below |
-| **All tests** | **190 passed, 0 failed, 0 skipped** (142 Node, 48 browser: 16 each in Chrome, Firefox and WebKit); the load runs are not counted again | 23 Dec 2026, run 12 | | |
+| unsay-log retry (live) | **`INTERNAL_ERROR` again**, 3 of 3 tries over two days (finding 19) | 23 Dec 2026, 14:02 UTC | `node scripts/create-log.ts` | `evidence/log/unsay-log.json` |
+| Learning from each job, section 6.6 (fake Meko) | **20 of 20 Gone.** First 10 jobs: 39.9 s in the Remover, 2 memory listings on average; next 10, with the wait from unsay-log: 27 s, 2 listings. Every receipt read back from `artifact_get` intact | 23 Dec 2026, run 13 | `npm run learning-fake` | `evidence/learning/learning-fake.json` |
+| **All tests** | **196 passed, 0 failed, 0 skipped** (148 Node, 48 browser: 16 each in Chrome, Firefox and WebKit); the load runs are not counted again | 23 Dec 2026, run 13 | | |
+| *Earlier total* | *190 passed, 0 failed, 0 skipped (142 Node, 48 browser)* | *23 Dec 2026, run 12* | | |
 | *Earlier total* | *188 passed, 0 failed, 0 skipped (140 Node, 48 browser)* | *22 Dec 2026, run 11, `ca6b69c`* | | |
 | *Earlier total* | *175 passed, 0 failed, 0 skipped (127 Node, 48 browser)* | *22 Dec 2026, run 10* | | |
 | *Earlier total* | *170 passed, 0 failed, 1 skipped (122 Node, 48 browser)* | *22 Dec 2026, run 9, `1a85ef0`* | | |
@@ -397,4 +400,53 @@ searches and 9,849 turns are left. The next portal reading will be compared with
    start was refused (503).
 3. Browsers on the same build, one at a time, 1 worker, a fresh server each: **Chrome 16 of 16,
    Firefox 16 of 16, WebKit 16 of 16.**
+
+## Run 13: the unsay-log retry, and section 6.6 built against the fake server
+
+- **Date:** 23 December 2026.
+- **unsay-log retry (live, one `datapack_create`):** at 14:02:20 UTC, after a `datapack_list` that showed
+  no `unsay-log`, Meko answered `INTERNAL_ERROR` ("Could not create the datapack. Please try again."),
+  as on 22 Dec. That makes 3 of 3 tries (finding 19, `evidence/log/unsay-log.json`). Both calls are
+  in the production tally (source `script`).
+- **Built anyway, behind `UNSAY_LOG=on`** (`packages/core/src/log.ts`):
+  - each job's decisions are written as turns of one conversation in `unsay-log`, in plain words,
+    from counts and results only;
+  - a record that holds the words is refused before it is sent;
+  - the job's extraction timing is saved as a lesson (a memory), and its signed receipt is stored
+    with `artifact_put` and read back with `artifact_get`;
+  - before a job, one `context_search` on the log reads past timings. The Remover keeps the default
+    wait until 3 jobs agree, then waits 1.5 times the slowest, between 5 s and the default;
+  - a confirm pass after the deletes catches a memory that turns up late;
+  - `npm run lessons` lists the lessons, and `--approve` promotes them, only after 3 jobs;
+  - the Why page reads the last jobs' decisions back from Meko, each line anchored to its recorded
+    turn;
+  - in the live demo it adds 1 search and 6 turns to a run's reservation;
+  - without `unsay-log`, every part is skipped and the Why page says why.
+- **Learning, 20 jobs on the fake server** (`npm run learning-fake`,
+  `evidence/learning/learning-fake.json`):
+
+  | | First 10 jobs | Next 10 jobs |
+  |---|---|---|
+  | Gone | 10 | 10 |
+  | Wait before deleting memories (average) | 29.9 s | 17 s |
+  | Memory listings ("checks needed", average) | 2 | 2 |
+  | Time in the Remover (average) | 39.9 s | 27 s |
+  | Time per job (average) | 79.9 s | 67 s |
+
+  - Jobs 1 to 3 waited the default 60 s. From job 4 the wait was 17 s: 1.5 times the 11 s the fake
+    server takes to extract, rounded up.
+  - The checks needed did not change (2 listings: the one after the wait, and the confirm).
+  - The fake server's extraction time is fixed, so this shows the mechanism, not Meko's real timings.
+    Live timings come once `unsay-log` exists.
+- **Site, fake mode, `UNSAY_LOG=on`:** 2 demo runs, both Gone; `/why` showed 2 jobs and 12 turns read
+  back from the log, with no code-shaped string on the page and no error in the server log.
+- **Tests:**
+  - `npm test`: **148 passed, 0 failed, 0 skipped.** New in `packages/core/test/log.test.ts`:
+    - no log means nothing is created;
+    - the wait rule;
+    - decisions, lesson and receipt round trip, with no words and no label;
+    - a record holding the words is refused;
+    - the confirm pass deletes a late memory;
+    - the 20-job measurement.
+  - Browsers on the new build: **Chrome, Firefox and WebKit 16 of 16 each.**
 

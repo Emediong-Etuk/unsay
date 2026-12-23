@@ -78,6 +78,10 @@ const wrongGone = withFact.filter((x: any) => x.result === "gone" && x.still_lis
 const goneJobs = withFact.filter((x: any) => x.result === "gone").length;
 claim("live jobs", `${goneJobs} of ${withFact.length} Gone, ${lj.results.hidden_not_erased ?? 0} hidden not erased, ${lj.results.cant_tell ?? 0} can't tell; ${lost} memories lost and ${wrongGone} wrong Gone; ${lj.used.memorySearches} memory searches, ${lj.used.kbSearches} knowledge searches and ${lj.used.turns} turns`);
 
+// Learning (section 6.6), fake server.
+const lf6 = j("evidence/learning/learning-fake.json");
+claim("learning", `First 10 jobs: ${lf6.first_10.avg_remover_seconds} s in the Remover and ${lf6.first_10.avg_memory_listings} memory listings on average; next 10, with the wait set from unsay-log: ${lf6.next_10.avg_remover_seconds} s and ${lf6.next_10.avg_memory_listings} listings; ${lf6.first_10.gone + lf6.next_10.gone} of 20 Gone`);
+
 let bad = 0;
 for (const c of claims) {
   const ok = readme.includes(c.text);

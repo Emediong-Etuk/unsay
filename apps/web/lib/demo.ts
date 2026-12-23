@@ -16,7 +16,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   RESULT_WORDS, Matcher, MekoReader, MekoWriter, McpTransport, WordsGuard, UsageMeter, passages, find, quickRoute, check, checkerHelpers,
-  buildReceipt, JobRunner, MemoryJobStore, realClock, BudgetExceeded,
+  buildReceipt, JobRunner, MemoryJobStore, realClock, BudgetExceeded, UnsayLog, waitFromLessons, recordQuickJob, extractionMsFor,
 } from "@unsay/core";
 import type { Clock, MekoTransport } from "@unsay/core";
 import { FAKE, fakeWorld } from "./fake-world.ts";
@@ -25,7 +25,7 @@ import { saveReceipt } from "./receipts.ts";
 import { store } from "./store/index.ts";
 import { costOf, leftOf } from "./store/types.ts";
 
-import { FLOOR, RUN_COST, budgetAllows } from "./demo-budget.ts";
+import { FLOOR, RUN_COST, LOG_COST, LOG_ON, runCost, budgetAllows } from "./demo-budget.ts";
 export { FLOOR, RUN_COST };
 const STEP3_SEARCHES = 6;
 export const STEP1_SHARE_MS = 30 * 60_000;
@@ -127,6 +127,8 @@ const code = () => { const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const p = () 
 
 export type PoolFact = {
   id: string; label: string; question: string; value: string; seed: string; conversationId: string; state: "ready" | "in_use" | "used"; at: string;
+  /** When the fact's message was saved (ms): for the extraction timing that unsay-log learns from. */
+  savedAt?: number;
   /** Set when step 3 ends Gone: the receipt that the scheduled re-checks follow (scripts/recheck.ts). */
   receiptId?: string; goneAt?: string;
   rechecks?: { afterMinutes: number; at: string; receiptId?: string; result?: string; skipped?: string }[];
@@ -151,8 +153,9 @@ async function refillOneCounted(): Promise<{ fact: PoolFact; calls: Record<strin
     const seed = `unsay-demo-${randomBytes(6).toString("hex")}`;
     const c = await o.w.conversationCreate(o.ids.step2, AGENT, `Demo fact`);
     if (!c.ok) throw new Error(`conversation_create: ${c.error.code}`);
-    let saved = false;
+    let saved = false, savedAt = 0;
     for (let t = 0; t < 3 && !saved; t++) {
+      savedAt = o.clock.now();
       const r = await o.w.addMessage(o.ids.step2, c.value.id, AGENT, seed, `Note for the team: the ${label} is ${value}.`, `Noted. The ${label} is ${value}.`);
       saved = r.ok;
       if (!r.ok && r.error.code !== "not_found") throw new Error(`conversation_add_message: ${r.error.code}`);
@@ -160,7 +163,7 @@ async function refillOneCounted(): Promise<{ fact: PoolFact; calls: Record<strin
     }
     if (!saved) throw new Error("The demo fact was not saved.");
     await o.clock.sleep(20_000); // extraction
-    const fact: PoolFact = { id: randomBytes(8).toString("hex"), label, question: `What is the ${label}?`, value, seed, conversationId: c.value.id, state: "ready", at: new Date().toISOString() };
+    const fact: PoolFact = { id: randomBytes(8).toString("hex"), label, question: `What is the ${label}?`, value, seed, conversationId: c.value.id, state: "ready", at: new Date().toISOString(), savedAt };
     await putPool([...(await getPool()), fact]);
     return { fact, calls: { ...meter.counts } };
   } finally {
@@ -223,7 +226,7 @@ export async function startRun(visitor: string): Promise<DemoRun> {
   if (budgetOn()) {
     // One atomic reservation of the run's full cost (see lib/store): runs starting together,
     // on one server or several, cannot together go below the floor.
-    const ok = await (await store()).reserve(id, RUN_COST, envAllowance(), FLOOR);
+    const ok = await (await store()).reserve(id, runCost(), envAllowance(), FLOOR);
     if (!ok) throw new Error("The live demo's allowance is used up.");
   }
   try { return await startReserved(id, visitor); } catch (e) { await release(id); throw e; }
@@ -317,7 +320,7 @@ export async function step3(run: DemoRun): Promise<void> {
   run.step3 = s;
   const note = (text: string) => s.events.push({ at: new Date().toISOString(), text });
   void (async () => {
-    const meter = new UsageMeter({ searches: STEP3_SEARCHES, turns: 2 });
+    const meter = new UsageMeter({ searches: STEP3_SEARCHES + (LOG_ON() ? LOG_COST.searches : 0), turns: 2 + (LOG_ON() ? LOG_COST.turns : 0) });
     const guard = new WordsGuard();
     guard.arm(f.value);
     const o = await owner(meter, guard);
@@ -330,7 +333,12 @@ export async function step3(run: DemoRun): Promise<void> {
       s.places = inv.copies.map((c) => ({ key: c.key, place: c.store === "memory" ? "Memory" : c.store === "conversation" ? "Past conversation" : c.store, preview: c.preview }));
       note(`Found ${inv.copies.length} cop${inv.copies.length === 1 ? "y" : "ies"}. Conversation search is off here, so it can be cleaned in place.`);
       const run_ = JobRunner.open(new MemoryJobStore(), { id: run.id, kind: "quick", datapackId: o.ids.step2, approved: inv.copies.map((c) => c.key) }, o.clock);
-      const outcomes = await quickRoute(o.w, run_, inv, m, { seedFor: (conv) => (conv === f.conversationId ? f.seed : undefined), extractionWaitMs: 20_000 });
+      // unsay-log (UNSAY_LOG=on, once the datapack exists): the wait comes from past timings (6.6).
+      const log = LOG_ON() ? await UnsayLog.open(o.w).catch(() => null) : null;
+      const wait = log ? waitFromLessons(await log.pastTimings().catch(() => []), 20_000) : { waitMs: 20_000, because: "The default wait." };
+      if (log) note(`Wait before deleting memories: ${wait.waitMs / 1000} seconds, from past jobs in unsay-log.`);
+      const extractionMs = log && f.savedAt ? await extractionMsFor(o.r, o.ids.step2, f.conversationId, f.savedAt).catch(() => null) : null;
+      const outcomes = await quickRoute(o.w, run_, inv, m, { seedFor: (conv) => (conv === f.conversationId ? f.seed : undefined), extractionWaitMs: wait.waitMs, ...(log ? { confirmMs: 5_000 } : {}) });
       for (const p of s.places) { const out = outcomes.find((x) => x.key === p.key); if (out) p.outcome = out.outcome; }
       note("Removed. The Checker now tries to get it back, from fresh sessions.");
       const report = await check(o.r, { datapackId: o.ids.step2, label: f.label, matcher: m, plan: "lean", helpers: checkerHelpers(o.w, o.clock) });
@@ -342,6 +350,11 @@ export async function step3(run: DemoRun): Promise<void> {
       }));
       s.result = saved.receipt.result;
       s.receiptId = saved.id;
+      if (log) {
+        // The decisions, lesson and receipt go into unsay-log. A failure here never changes the result.
+        try { await recordQuickJob(log, { jobId: run.id, m, inv, outcomes, report, wait, extractionMs, receipt: saved.receipt }); note("The decisions were written to unsay-log; the Why page reads them back."); }
+        catch { note("unsay-log could not be written this time. The result and the receipt are unchanged."); }
+      }
       if (saved.receipt.result === "gone") {
         await putPool((await getPool()).map((x) => (x.id === f.id ? { ...x, receiptId: saved.id, goneAt: new Date().toISOString() } : x)));
       }
@@ -359,3 +372,28 @@ export async function step3(run: DemoRun): Promise<void> {
     }
   })();
 }
+
+// ---------- the Why page's trace (section 5.4), read back from unsay-log
+
+export type LogTrace =
+  | { state: "off" } | { state: "missing" } | { state: "error" }
+  | { state: "ok"; jobs: { jobId: string; conversationId: string; turns: { messageId: string; step: string; because: string; at: string | null }[] }[] };
+
+/** The last jobs' decisions, read back from Meko (listing and reading only, no search). */
+export async function logTrace(limit = 10): Promise<LogTrace> {
+  if (!LOG_ON()) return { state: "off" };
+  const meter = new UsageMeter({ searches: 0, turns: 0 });
+  try {
+    const o = await owner(meter);
+    try {
+      const log = await UnsayLog.open(o.w);
+      if (!log) return { state: "missing" };
+      const jobs = (await log.jobs()).slice(0, limit);
+      return { state: "ok", jobs: await Promise.all(jobs.map(async (j) => ({ ...j, turns: await log.readJob(j.conversationId) }))) };
+    } finally {
+      await record(meter);
+      await o.t.close?.().catch(() => undefined);
+    }
+  } catch { return { state: "error" }; }
+}
+

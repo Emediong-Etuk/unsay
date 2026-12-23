@@ -76,7 +76,7 @@ floor is kept on it ([`docs/STORAGE.md`](docs/STORAGE.md)). Putting it online:
 | Knowledge (promoted memories, files) | Finds promoted copies with `knowledgebase_search` (which `context_search` misses, finding 8) and removes them over REST | [`checker.ts`](packages/core/src/checker.ts), [`remover.ts`](packages/core/src/remover.ts) |
 | Search (`context_search`) | The Checker asks three questions from fresh sessions; an empty answer counts only when a control fact in the same store was found | [`checker.ts`](packages/core/src/checker.ts) |
 | Datapacks and sharing | Reads each datapack's search setting to choose the route; a move creates the new datapack, proves search is off, then deletes the old one after a typed name | [`route.ts`](packages/core/src/route.ts), [`move.ts`](packages/core/src/move.ts), [`move-delete.ts`](packages/core/src/move-delete.ts) |
-| Learnings, artifacts, traces | Planned in Unsay's own datapack, `unsay-log`. Not built yet: Meko refused to create it on 22 Dec (finding 19) | |
+| Learnings, artifacts, traces | Built against the fake server, behind `UNSAY_LOG=on`: each job writes its decisions as turns in Unsay's own datapack, `unsay-log`, saves a timing lesson as a memory, and stores its signed receipt with `artifact_put`. Before a job, one `context_search` on the log sets the Remover's wait; the Why page reads the decisions back from Meko. Live, it starts the moment `unsay-log` exists: Meko answered `INTERNAL_ERROR` to all 3 tries on 22 and 23 Dec (finding 19) | [`log.ts`](packages/core/src/log.ts), [`why/page.tsx`](apps/web/app/why/page.tsx) |
 | AMP Postgres | Planned as the app's database, but AMP answers 404 to our key (finding 20). The site already stores everything in Postgres when `DATABASE_URL` is set, so AMP needs only a different address and the steps in `docs/STORAGE.md` | [`store/postgres.ts`](apps/web/lib/store/postgres.ts) |
 
 ## Results
@@ -89,7 +89,8 @@ Every run, with its command, date and commit: [`evidence/TEST_REPORT.md`](eviden
 | Delete with search off (B8 and repeat) | Stored copy gone in 4 of 4 samples: under 1 minute, by 15 minutes twice, between 30 and 60 minutes once |
 | Exact-text move | 7 of 7 copies matched the original text exactly |
 | 50 live quick-route jobs, 22 to 23 Dec | 48 of 50 Gone, 1 hidden not erased, 1 can't tell; 0 memories lost and 0 wrong Gone; 400 memory searches, 50 knowledge searches and 151 turns |
-| Tests on the fake server | 142 Node tests passed, including the Postgres store on a Neon test branch, and 16 of 16 browser tests in each of Chrome, Firefox and WebKit; 0 failed |
+| Learning from each job (fake server, 20 jobs) | First 10 jobs: 39.9 s in the Remover and 2 memory listings on average; next 10, with the wait set from unsay-log: 27 s and 2 listings; 20 of 20 Gone. The fake server's extraction time is fixed, so this shows the mechanism, not Meko's timings |
+| Tests on the fake server | 148 Node tests passed, including the Postgres store on a Neon test branch, and 16 of 16 browser tests in each of Chrome, Firefox and WebKit; 0 failed |
 | 25 visitors at once, with room for 3 runs | 3 started, 22 refused, and the judges' floor held, on files and on Postgres; a restarted server still refused |
 
 The comparison (deleting the memory only, also deleting the conversation, and Unsay, on the same

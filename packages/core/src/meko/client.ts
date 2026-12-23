@@ -19,11 +19,12 @@ export const freshId = (): string => randomBytes(16).toString("hex");
 
 export const READ_TOOLS: ReadonlySet<string> = new Set([
   "datapack_list", "datapack_describe", "conversation_list", "conversation_get", "memory_get_all",
-  "memory_get_by_id", "context_search", "memory_search", "knowledgebase_search",
+  "memory_get_by_id", "context_search", "memory_search", "knowledgebase_search", "artifact_get",
 ]);
 export const WRITE_TOOLS: ReadonlySet<string> = new Set([
   "datapack_create", "datapack_update", "conversation_create", "conversation_add_message", "memory_add",
   "memory_update", "memory_delete_by_id", "conversation_delete", "memory_promote", "knowledgebase_delete_document",
+  "artifact_put",
 ]);
 const READ_REST = /^GET /;
 const WRITE_REST = /^DELETE \/promoted-memories\//;
@@ -162,6 +163,15 @@ export class MekoReader {
     return core(this).tool("memory_get_by_id", { conversation_id: freshId(), datapack_id: datapackId, memory_id: memoryId, agent_id: agentId });
   }
 
+  /** Reads back a stored file by its SHA-256 (artifact_get). Small files come back inline. */
+  async artifactGet(datapackId: string, contentHash: string, agentId: string): Promise<Result<{ bytes: Buffer; filename: string | null; contentType: string | null }>> {
+    const r = await core(this).tool<Record<string, unknown>>("artifact_get", { conversation_id: freshId(), datapack_id: datapackId, content_hash: contentHash, agent_id: agentId });
+    if (!r.ok) return r;
+    const b64 = r.value["content_base64"];
+    if (typeof b64 !== "string") return { ok: false, error: { code: "not_inline", detail: "The artifact did not come back inline." } };
+    return { ok: true, value: { bytes: Buffer.from(b64, "base64"), filename: (r.value["filename"] as string) ?? null, contentType: (r.value["content_type"] as string) ?? null } };
+  }
+
   /** Always a fresh session id unless one is given: a search never returns its own conversation (trap 5). */
   contextSearch(datapackId: string, query: string, opts: SearchOptions = {}): Promise<Result<ContextSearchReply>> {
     return core(this).tool("context_search", {
@@ -223,6 +233,16 @@ export class MekoWriter extends MekoReader {
 
   conversationDelete(datapackId: string, conversationId: string, agentId: string): Promise<Result<{ status: string }>> {
     return core(this).tool("conversation_delete", { conversation_id: conversationId, agent_id: agentId, datapack_id: datapackId });
+  }
+
+  /** Stores a file in the datapack (artifact_put). The same bytes twice return the same artifact. */
+  async artifactPut(datapackId: string, filename: string, bytes: Buffer, contentType: string, agentId: string): Promise<Result<{ contentHash: string }>> {
+    const r = await core(this).tool<Record<string, unknown>>("artifact_put", {
+      conversation_id: freshId(), datapack_id: datapackId, agent_id: agentId, filename, content_type: contentType, content_base64: bytes.toString("base64"),
+    });
+    if (!r.ok) return r;
+    const h = r.value["content_hash"] ?? r.value["sha256"] ?? r.value["hash"];
+    return typeof h === "string" ? { ok: true, value: { contentHash: h } } : { ok: false, error: { code: "no_hash", detail: "artifact_put answered without a content hash." } };
   }
 
   memoryPromote(datapackId: string, memoryIds: string[], agentId: string): Promise<Result<unknown>> {

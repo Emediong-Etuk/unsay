@@ -18,7 +18,9 @@
     "migrate-data": "node scripts/migrate-data.ts",
     "live": "node scripts/live.mjs",
     "set-allowance": "node scripts/set-allowance.ts",
-    "copy-secret": "node scripts/copy-secret.mjs"
+    "copy-secret": "node scripts/copy-secret.mjs",
+    "lessons": "node scripts/lessons.ts",
+    "learning-fake": "node scripts/plan/learning-fake.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3"

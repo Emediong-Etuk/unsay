@@ -1,4 +1,8 @@
+import { logTrace } from "@/lib/demo.ts";
+
 export const metadata = { title: "Why it does what it does · Unsay" };
+// The trace is read from Meko on each visit.
+export const dynamic = "force-dynamic";
 
 // Every statement here comes from a file in evidence/ (see docs/MEKO_FINDINGS.md).
 const DECISIONS: { title: string; because: string; source: string }[] = [
@@ -49,7 +53,8 @@ const DECISIONS: { title: string; because: string; source: string }[] = [
   },
 ];
 
-export default function WhyPage() {
+export default async function WhyPage() {
+  const trace = await logTrace();
   return (
     <section className="max-w-3xl pt-6">
       <h1 className="font-display text-4xl tracking-tight sm:text-5xl">Why it does what it does</h1>
@@ -63,6 +68,36 @@ export default function WhyPage() {
           </li>
         ))}
       </ol>
+
+      <h2 className="mt-16 font-display text-3xl tracking-tight">Each job&apos;s own decisions</h2>
+      {trace.state === "ok" && trace.jobs.length > 0 ? (
+        <>
+          <p className="mt-3 text-ink-soft">Read back from Meko just now: each job writes its decisions into Unsay&apos;s own datapack, <code>unsay-log</code>, as turns of one conversation. Nothing here comes from our own database, and none of it holds the words.</p>
+          <ol className="mt-6 space-y-10">
+            {trace.jobs.map((j) => (
+              <li key={j.conversationId} className="border-t border-rule pt-6">
+                <h3 className="font-display text-xl">Job {j.jobId}</h3>
+                <ol className="mt-3 space-y-4">
+                  {j.turns.map((t) => (
+                    <li key={t.messageId} id={`turn-${t.messageId}`}>
+                      <p className="font-medium">{t.step}</p>
+                      <p className="mt-1">{t.because}</p>
+                      <p className="mt-1 text-sm text-ink-soft">
+                        <a href={`#turn-${t.messageId}`} className="underline">Recorded turn {t.messageId.slice(0, 12)}</a>
+                        {" "}in conversation {j.conversationId.slice(0, 12)} of unsay-log{t.at ? `, ${t.at}` : ""}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </li>
+            ))}
+          </ol>
+        </>
+      ) : (
+        <p className="mt-3 text-ink-soft">
+          {trace.state === "ok" ? "No job has been recorded in unsay-log yet." : trace.state === "error" ? "unsay-log could not be read just now." : "Each job's own decisions will show here, read back from Unsay's own datapack on Meko, unsay-log. Meko has not let us create it yet: three tries on 22 and 23 December answered INTERNAL_ERROR (finding 19)."}
+        </p>
+      )}
     </section>
   );
 }

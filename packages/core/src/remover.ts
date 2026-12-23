@@ -33,6 +33,14 @@ export type QuickOptions = {
   extractionWaitMs?: number;
   /** The seed a message was saved with, if known. Messages saved by our own helper always have one. */
   seedFor?: (conversationId: string, messageId: string) => string | undefined;
+  /**
+   * After deleting memories, wait this long and list again, up to 3 times, deleting any memory with
+   * the words or made from a cleaned conversation that appeared late. Guards a learned wait that
+   * turns out too short (section 6.6). Off when not given.
+   */
+  confirmMs?: number;
+  /** Filled in: memory listings made, and time spent waiting for extraction (section 6.6). */
+  stats?: { listings: number; waitedMs: number };
 };
 
 const code = (r: Result<unknown>) => (r.ok ? "ok" : r.error.code);
@@ -102,11 +110,13 @@ export async function quickRoute(w: MekoWriter, run: JobRunner, inv: Inventory, 
       await run.clock.sleep(opts.extractionWaitMs ?? DEFAULT_EXTRACTION_WAIT_MS);
       return opts.extractionWaitMs ?? DEFAULT_EXTRACTION_WAIT_MS;
     });
+    if (opts.stats) opts.stats.waitedMs += opts.extractionWaitMs ?? DEFAULT_EXTRACTION_WAIT_MS;
   }
 
   // 3. Memories: approved copies, any memory that contains the words, and any memory the cleaning created.
   const targets = await run.step("memory_targets", async () => {
     const { rows } = await listMemories(w, dp, false);
+    if (opts.stats) opts.stats.listings++;
     const beforeSet = new Set(before);
     return rows
       .filter((r) => run.state.approved.includes(`memory:${r.id}`) || m.test(r.data) || (!beforeSet.has(r.id) && !!r.conversation_id && cleanedConvs.has(r.conversation_id.replace(/-/g, ""))))
@@ -124,6 +134,27 @@ export async function quickRoute(w: MekoWriter, run: JobRunner, inv: Inventory, 
     if (r === "ok" || r === "not_found") out.push({ key, store, action: "memory_delete_by_id", outcome: "removed", ...(t.created ? { detail: "Created by the cleaning." } : {}) });
     else if (r === "agent_id_mismatch") out.push({ key, store, action: "memory_delete_by_id", outcome: "waiting_on_someone_else", detail: "Written by another agent or person. Only they can delete it." });
     else out.push({ key, store, action: "memory_delete_by_id", outcome: "failed", detail: r });
+  }
+  // Confirm: late memories (extraction slower than the wait) are found and deleted too.
+  if (opts.confirmMs !== undefined) {
+    const beforeSet = new Set(before);
+    const handled = new Set(targets.map((t) => t.id));
+    for (let round = 1; round <= 3; round++) {
+      const late = await run.step(`memory_confirm:${round}`, async () => {
+        await run.clock.sleep(opts.confirmMs!);
+        const { rows } = await listMemories(w, dp, false);
+        return rows
+          .filter((r) => !handled.has(r.id) && (m.test(r.data) || (!beforeSet.has(r.id) && !!r.conversation_id && cleanedConvs.has(r.conversation_id.replace(/-/g, "")))))
+          .map((r) => ({ id: r.id, agentId: r.agent_id ?? null }));
+      });
+      if (opts.stats) { opts.stats.listings++; opts.stats.waitedMs += opts.confirmMs; }
+      if (late.length === 0) break;
+      for (const t of late) {
+        handled.add(t.id);
+        const r = await run.step(`delete_memory:${t.id}`, async () => code(await w.memoryDelete(dp, t.id, t.agentId ?? "meko_agent")));
+        out.push({ key: `memory:${t.id}`, store: "memory_derived", action: "memory_delete_by_id", outcome: r === "ok" || r === "not_found" ? "removed" : "failed", detail: `Appeared after the wait (confirm round ${round}).` });
+      }
+    }
   }
   // Approved memories that are already gone count as removed.
   for (const c of approved.filter((x) => x.store === "memory")) {

@@ -47,6 +47,8 @@ type DP = {
   conversations: Map<string, Conv>; memories: Map<string, Mem>; promoted: Map<string, Mem>;
   kb: Map<string, { id: string; text: string }>; index: IndexEntry[];
   searchLog: { at: number; user: string; query: string }[];
+  /** artifact_put: keyed by the SHA-256 of the bytes, so the same bytes twice are one artifact. */
+  artifacts: Map<string, { filename: string; contentType: string; b64: string; at: number }>;
 };
 type Account = { id: string; name: string; email: string; created: number };
 
@@ -108,7 +110,7 @@ const uuid = () => {
 const err = (code: string, detail?: string) => (detail ? { error: code, detail } : { error: code });
 const WRITE_TOOLS = new Set([
   "datapack_update", "datapack_delete", "conversation_create", "conversation_add_message", "conversation_delete",
-  "memory_add", "memory_update", "memory_delete_by_id", "memory_promote", "knowledgebase_delete_document",
+  "memory_add", "memory_update", "memory_delete_by_id", "memory_promote", "knowledgebase_delete_document", "artifact_put",
 ]);
 const SEARCH_TOOLS = new Set(["context_search", "memory_search", "knowledgebase_search"]);
 
@@ -236,7 +238,7 @@ export class FakeMeko {
   #newDatapack(owner: string, name: string, description: string, isDefault = false): DP {
     const dp: DP = {
       id: uuid(), name, owner, description, members: new Map([[owner, "owner"]]), optOut: false, deleted: false, isDefault,
-      conversations: new Map(), memories: new Map(), promoted: new Map(), kb: new Map(), index: [], searchLog: [],
+      conversations: new Map(), memories: new Map(), promoted: new Map(), kb: new Map(), index: [], searchLog: [], artifacts: new Map(),
     };
     this.#datapacks.set(dp.id, dp);
     return dp;
@@ -575,6 +577,17 @@ export class FakeMeko {
         }
         results.sort((x, y) => (y["score"] as number) - (x["score"] as number));
         return { results: results.slice(0, limit * 3), match_quality: results.length ? "high" : "none", token_savings: {}, agent_hint: "" };
+      }
+      case "artifact_put": {
+        const b64 = s("content_base64") ?? "";
+        const hash = createHash("sha256").update(Buffer.from(b64, "base64")).digest("hex");
+        if (!dp.artifacts.has(hash)) dp.artifacts.set(hash, { filename: s("filename") ?? "file", contentType: s("content_type") ?? "application/octet-stream", b64, at: this.now });
+        return { content_hash: hash, filename: dp.artifacts.get(hash)!.filename, size_bytes: Buffer.from(b64, "base64").length };
+      }
+      case "artifact_get": {
+        const a = dp.artifacts.get(s("content_hash") ?? "");
+        if (!a) return err("not_found", "No artifact with that hash");
+        return { content_hash: s("content_hash"), filename: a.filename, content_type: a.contentType, content_base64: a.b64 };
       }
       default:
         return { __isError: true, body: `Unknown tool ${name}` };
