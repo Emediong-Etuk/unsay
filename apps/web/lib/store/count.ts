@@ -7,7 +7,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseEnv } from "node:util";
 import { PgStore } from "./postgres.ts";
-import type { Source } from "./types.ts";
+import { costOf, leftOf } from "./types.ts";
+import type { Cost, Source } from "./types.ts";
 
 const REPO = join(import.meta.dirname, "..", "..", "..", "..");
 
@@ -33,6 +34,20 @@ export async function countOnProduction(calls: Record<string, number>, source: S
   if (!url) return false;
   await (await open(url)).addUsage(calls, source);
   return true;
+}
+
+/**
+ * Read-only: the stored portal reading and what the tally has used since it. Null when there is no
+ * production database or no reading stored. Counts only; the address is never returned.
+ */
+export async function productionStanding(): Promise<{ readAt: string; allowance: Cost; used: Cost; left: Cost } | null> {
+  const url = productionUrl();
+  if (!url) return null;
+  const s = await open(url);
+  const a = await s.allowance();
+  if (!a) return null;
+  const used = costOf((await s.usage()).calls);
+  return { readAt: a.readAt, allowance: { searches: a.searches, kbSearches: a.kbSearches, turns: a.turns }, used, left: leftOf(a, used) };
 }
 
 /** Never throws: closing after a failed open has nothing to close. */

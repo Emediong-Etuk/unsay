@@ -1,20 +1,25 @@
-# Plan: 3 live moves on the second account
+# Plan: 3 live moves on the hackathon account
 
-**Status, 24 Dec 2026:** run with your go (`node scripts/live-moves.ts --live 3`), and **stopped at
-the first step**: `datapack_create` for `unsay-move-1-old` answered `INTERNAL_ERROR` at 07:00:22 UTC
-(finding 19). 0 searches, 0 turns, 0 `memory_add`; nothing was created or deleted. Results:
-`evidence/moves/live-moves.json`. Not retried: that waits for your word. A move can now use an
-empty datapack made by hand for the new one (`handMade` in `prepareMove`), but the runner still
-creates both of each move's datapacks itself.
+**Rewritten 24 Dec 2026** for the hackathon account, on your decision of that day. The steps, the
+cost of one move and the stop limits are the same as before.
 
-Written 22 December 2026, rewritten the same day from 5 moves down to 3 (6 datapacks).
-If the second account's datapack limit allows more, say so and the plan goes
-back up; the per-move numbers below do not change.
+**Earlier, on the second account:** run with your go and **stopped at the first step**:
+`datapack_create` for `unsay-move-1-old` answered `INTERNAL_ERROR` at 07:00:22 UTC on 24 Dec
+(finding 19). 0 searches, 0 turns, 0 `memory_add`; nothing was created or deleted. That record
+stays as it is in `evidence/moves/live-moves.json`.
 
 ## Where
 
-The second account (the one that was the B5 Viewer), reached with `MEKO_VIEWER_API_KEY`. Its own
-usage file: `evidence/moves/usage.json`. Account 1 is not touched.
+The hackathon account (Standard tier), reached with `MEKO_API_KEY`:
+- 5,000 searches a month, resetting on 1 January (UTC), so what is spent in December doesn't touch
+  what the judges get in January;
+- room for 42 more datapacks.
+
+Every call goes into the production tally (source `script`). The run starts only if the stored
+portal reading, minus the whole stop limits, still leaves the judges' 400 searches and 300 turns.
+A count that still fails after 5 tries stops the run at the next step, and the calls not counted
+are recorded. Results: `evidence/moves/live-moves-hackathon.json`. The second account is not
+touched.
 
 ## One move, step by step
 
@@ -24,10 +29,16 @@ usage file: `evidence/moves/usage.json`. Account 1 is not touched.
    conversation holding a kept fact, and 6 harmless kept memories. Wait for extraction.
 3. **Before:** the Checker on the old datapack must say **Still there**. If it does not, the move is
    not counted and we stop and look.
-4. **The move** (`prepareMove`): Unsay creates `unsay-move-N-new`, switches search off, proves it
-   with the test message, copies the kept memories with exact-text read-back, leaves out the target.
+4. **The move** (`prepareMove`): the runner creates `unsay-move-N-new` at the start of the move (so the
+   creating rules below apply to it too), and `prepareMove` uses it as a hand-made datapack. It must
+   be empty; search is switched off and read back, the test message must be marked skipped, and a
+   search must not return it. Then the kept memories are copied with exact-text read-back, and the
+   target is left out.
 5. **Check** the new datapack (full Checker plan, with controls). It must pass.
-6. **Delete the old datapack** (`finishMove`, typed name), then confirm the old ID answers
+6. **Delete the old datapack.** First the guard: print its name and ID, and check that the name is one
+   of `unsay-move-1-old`, `unsay-move-2-old` or `unsay-move-3-old` and that the ID is the one listed
+   under that name. It never touches `unsay-log`, `unsay-phase0b-*`, the demo's datapacks or the
+   default datapack. Then `finishMove` deletes it (typed name) and confirms the old ID answers
    `datapack_access_denied`.
 7. **Record:** copies found against copies planted, memories kept and matched, time, searches,
    turns, result. Any wrong **Gone** or lost memory stops the run.
@@ -45,24 +56,40 @@ From `node scripts/plan/move-cost-fake.ts` (one complete move: 2 conversations, 
 | **3 moves** | **about 60** | **about 15** | **about 42** | **6** |
 
 Live Meko may need more: a failed save is retried, and extraction waits add list calls (not searches).
-I will stop at 75 searches, 21 turns and 50 `memory_add` on the second account, whatever happens
+I will stop at 75 searches, 21 turns and 50 `memory_add`, whatever happens
 (the 3-move estimate plus about a quarter).
 
-## Datapacks: the main risk
+## Creating datapacks
 
-- 3 moves create **6 datapacks** on the second account. The 3 old ones are deleted in step 6, but
-  deleted datapacks still count against the plan for at least 7 hours (finding 16).
-- So the second account needs **room for 6 more datapacks** than it has now.
-- The moves run one after another. If one fails, the run stops there, so a failure uses at most
-  its own 2 datapacks.
-- On 22 Dec, `datapack_create` on account 1 answered `INTERNAL_ERROR` twice while the portal showed
-  7 of 50 (finding 19). If it does the same on the second account, the run stops before anything
-  is planted, as a move must.
-- The 3 new datapacks stay afterwards. Deleting them needs your OK.
+`datapack_create` has failed some of the time, through the API and in the portal (finding 19).
+- **Before each `datapack_create`**, the runner lists the datapacks, and it lists them again after
+  each failure.
+- **A failed create is retried at most 3 times**, after waits of 1, 5 and 15 minutes. Each try is
+  recorded with its time and Meko's answer.
+- **If it still fails, the run stops** and prints the exact names to make by hand in the portal,
+  empty: `unsay-move-N-old` with conversation search left on, and `unsay-move-N-new`, for each
+  move not yet done.
+- **`--resume --hand-made`** then uses those, with the same emptiness checks:
+  - each must be the only datapack with its name, owned by the account, and hold no conversations,
+    memories (shared ones included) or files;
+  - an old one must also read search on.
 
-## What I need from you before running
+  Moves already done are skipped. A move that stopped after facts were planted in it is not resumed.
+- **A failed create that leaves a datapack with the name behind** stops the run, and that datapack
+  is not used.
 
-1. The second account's plan limits from its usage page: datapacks used and allowed, searches,
-   turns and memory adds left.
-2. Your go to create 6 datapacks there and delete the 3 old ones as part of the moves.
-3. Whether to delete the 3 new datapacks afterwards.
+## Datapacks
+
+- **3 moves make 6 datapacks.** The 3 old ones are deleted in step 6, but deleted datapacks still
+  count against the plan (finding 16). The account has room for 42 more.
+- **The moves run one after another.** If one fails, the run stops there.
+- **The 3 new datapacks stay.** Deleting them needs your OK.
+
+## Your go
+
+Given on 24 Dec 2026, for the hackathon account:
+- the 3 moves, with these stop limits;
+- deleting only `unsay-move-1-old`, `unsay-move-2-old` and `unsay-move-3-old`, each after its move
+  has been checked, with the typed-name step.
+
+Run with `node scripts/live-moves.ts --live 3`.
