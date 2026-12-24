@@ -630,3 +630,52 @@ No Meko calls. Everything below is read from `evidence/jobs/live-jobs.json`.
 - **The comparison plan** (`docs/COMPARISON_PLAN.md`), rewritten for 20 new facts, from
   `node scripts/plan/comparison-cost-fake.ts`: second account, 2 datapacks made by hand (4 of 10
   used after), 243 searches, 41 turns and 20 `memory_add`; stop limits 305, 52 and 25. Not run.
+
+## Run 19: the live moves on the hackathon account, and the comparison
+
+24 Dec 2026. On the project owner's decision of that day, the live moves and the comparison moved
+to the hackathon account (Standard tier; its counters reset on 1 January).
+
+- **The runners** (`scripts/lib/hackathon-run.ts`, used by `scripts/live-moves.ts` and
+  `scripts/comparison.ts`):
+  - every call is counted in the production tally as `script`;
+  - a run starts only if the stored reading, minus its whole stop limits, leaves the judges' 400
+    searches and 300 turns;
+  - before each `datapack_create` the datapacks are listed, and again after each failure;
+  - a failed create is retried at most 3 times (after 1, 5 and 15 minutes), then the run stops and
+    names the datapacks to make by hand;
+  - `--resume --hand-made` uses hand-made datapacks with the emptiness checks;
+  - before a delete, the name and ID are printed. The name must be one the go covers, never a
+    protected one (`unsay-log`, `unsay-phase0b-*`, `unsay-phase0-delete-check`,
+    `meko_default_datapack`, the demo's), and the ID must be the one listed under that name.
+- **Tests:** 6 new Node tests (`packages/core/test/hackathon-run.test.ts`); 165 of 165 Node tests
+  passed, and the typecheck was clean. Browser tests were not re-run.
+  - The first full run had 10 Postgres tests fail; the same suite passed on the second run with no
+    change.
+- **Rehearsed on the fake server:**
+  - moves: 3 of 3 Gone at 18 searches, 4 turns and 13 `memory_add` each; `create-retry` (2
+    failures, then created on try 3), `create-fail` (stops after 4 tries and names the 4 datapacks
+    to make by hand; `--resume --hand-made` then finishes moves 2 and 3), `wrong-gone` and
+    `not-there` each behave as planned;
+  - comparison: see below.
+- **First live start of the moves, 17:2x UTC:** stopped before any Meko call. Reading the stored
+  allowance for the floor check hit `ENOTFOUND` (Neon's DNS). 0 calls. The empty results file it
+  left was removed. **Fixed:** the reading is retried (0, 2, 5, 15, 30 s), and an error outside a
+  move is recorded as the stop.
+- **The 3 live moves, 17:31 to 17:39 UTC** (`evidence/moves/live-moves-hackathon.json`):
+  - floor check: the reading of 22 Dec 21:19 UTC left 4,592 searches, 4,949 knowledge searches and
+    9,846 turns; minus the stop limits (75, 21), above the judges' floor;
+  - all 6 `datapack_create` calls succeeded on the first try; no failures;
+  - each move: Before check Still there; 7 kept memories (6 planted, plus 1 Meko made from the kept
+    conversation) copied exactly; the new datapack's gate passed (search off read back, test message
+    skipped, not returned by search); the Checker on the new datapack Gone and passed, with nothing
+    still listed and no kept memory missing; the delete guard passed, the old datapack was deleted
+    and its ID refused; a signed receipt;
+  - copies found: move 1, 1 (conversation); moves 2 and 3, 2 each (memory and conversation);
+  - per move: 21 searches, 4 turns (move 3: 5), 13 `memory_add`, 2 `datapack_create`, 1
+    `datapack_delete`; 158 to 172 seconds;
+  - total: **3 of 3 Gone**; 63 searches, 13 turns and 39 `memory_add`, all counted on production
+    (nothing uncounted). The 3 new datapacks are kept.
+  - **Record fault:** in that file, each move's `move` field holds the move's details, not its
+    number (both used the key `move`). The moves are in order 1, 2, 3. **Fixed** in the runner for
+    later runs: the details are now under `prepare`.

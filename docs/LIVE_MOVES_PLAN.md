@@ -3,6 +3,10 @@
 **Rewritten 24 Dec 2026** for the hackathon account, on your decision of that day. The steps, the
 cost of one move and the stop limits are the same as before.
 
+**Run on 24 Dec 2026, 17:31 to 17:39 UTC: 3 of 3 Gone.** All 6 creates succeeded on the first try;
+63 searches, 13 turns and 39 `memory_add`, all counted on production. Results:
+`evidence/moves/live-moves-hackathon.json`; TEST_REPORT run 19.
+
 **Earlier, on the second account:** run with your go and **stopped at the first step**:
 `datapack_create` for `unsay-move-1-old` answered `INTERNAL_ERROR` at 07:00:22 UTC on 24 Dec
 (finding 19). 0 searches, 0 turns, 0 `memory_add`; nothing was created or deleted. That record

@@ -240,11 +240,11 @@ async function oneMove(k: number, rec: Rec) {
   await counted();
   const res = await prepareMove(w, run, { inv, oldName, newName, myUserId: me.userId, isOwner: true, ownedDatapacks: me.owned, isDefault: false, handMade: true }, m);
   if (res.status !== "ready_to_check") {
-    rec["move"] = { status: res.status, reason: res.reason, ...("newDatapackId" in res && res.newDatapackId ? { new_datapack_id: res.newDatapackId } : {}) };
+    rec["prepare"] = { status: res.status, reason: res.reason, ...("newDatapackId" in res && res.newDatapackId ? { new_datapack_id: res.newDatapackId } : {}) };
     throw new Error(`the move stopped: ${res.reason}`);
   }
   rec["new_datapack_id"] = res.newDatapackId;
-  rec["move"] = {
+  rec["prepare"] = {
     gate: res.gate, kept_memories_before: keptBefore.length, copied: res.copies.length, copied_exactly: res.copies.filter((c) => c.exact).length,
     restored: res.copies.filter((c) => c.restored).length, copy_errors: res.copies.filter((c) => c.error).map((c) => ({ code: c.error, ...(c.errorDetail ? { detail: mask(c.errorDetail) } : {}) })),
     kept_all_matched: res.keptAllMatched, left: { teammate_memories: res.left.teammateMemories.length, promoted: res.left.promoted.length, files: res.left.files.length, conversations: res.left.conversations },
