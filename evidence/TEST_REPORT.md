@@ -615,9 +615,9 @@ No Meko calls. Everything below is read from `evidence/jobs/live-jobs.json`.
 - **Adopted** with `node scripts/create-log.ts` at 15:25 UTC, on the hackathon account
   (`evidence/log/unsay-log.json`):
   - found by name, exactly one; it was not created by the script;
-  - empty: 0 conversations, 0 memories, 0 shared memories, 0 files; conversation search read off
-    (`false`) before;
-  - conversation search switched off, and read back as on (`conversation_search_opt_out: true`);
+  - empty: 0 conversations, 0 memories, 0 shared memories, 0 files; conversation search was on
+    before (`conversation_search_opt_out: false`);
+  - conversation search switched off, and read back as off (`conversation_search_opt_out: true`);
   - one full-sentence probe, answered `accepted` with `conversation_search_skipped:
     "datapack_opted_out"`.
 
