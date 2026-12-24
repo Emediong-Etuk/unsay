@@ -1,76 +1,86 @@
 # Plan: the comparison (BUILD_PROMPT section 9), not run
 
-Written 24 December 2026. Nothing here has been run. It waits for your go, and for one datapack
-you make by hand in the Meko portal.
+Written 24 December 2026, rewritten the same day for 20 new facts. Nothing here has been run. It
+waits for your go, and for two datapacks you make by hand in the Meko portal.
 
-Section 9 asks for the same 20 facts handled three ways: by deleting the memory only, by also
-deleting the conversation, and by Unsay, and how many are still retrievable after each. It says to
-reuse the 18 December results for the first.
+20 new made-up facts, saved in a datapack with conversation search **on** (Meko's default). Then,
+on the same 20 facts, one after another: delete their memories and check; delete their
+conversations and check; then Unsay moves the datapack and checks. Each check reports how many of
+the 20 are still retrievable.
 
-## Which account, which datapacks
+## Which account
 
-- **The second account** (`MEKO_VIEWER_API_KEY`), because the 20 facts are there: Phase 0 T1's
-  datapack `67e72a3f-0378-452d-9039-65285917e048`, with conversation search **on** (Meko's
-  default). It was still listed on 24 Dec at 07:01 UTC (`evidence/moves/live-moves.json`,
-  `after_stop`). The hackathon account is not touched, so the judges' reserve and the 1 January
-  reading are not affected.
-- **One new datapack, made by you in the portal** on the second account, empty, named for example
-  `unsay-comparison-new`. `datapack_create` answered `INTERNAL_ERROR` on both accounts, 4 of 4 tries
-  (finding 19), so Unsay does not create it. It uses the new `handMade` option of `prepareMove`:
-  refused unless it is the only one with that name and holds no conversations, memories or files;
-  then search off and read back, a full-sentence test message marked skipped, and a search that
-  does not return it, before anything is copied. Datapacks there: 2 of 10 used, 3 after this.
-- **Deleting the T1 datapack** is the end of Unsay's move (step 9). That needs your explicit OK,
-  separately from the go for the run.
+**The second account** (`MEKO_VIEWER_API_KEY`, Free tier). Its allowance covers the run with room
+to spare (below), and the hackathon account is not touched: its tally, the judges' reserve and the
+1 January reading stay as they are. The other choice is the hackathon account (Standard tier,
+5,000 searches; its counters reset on 1 January): same plan, same numbers, if you prefer it.
 
-## The three arms, on the same 20 facts
+## Which datapacks: 2, both made by you in the portal
 
-Each arm measures the same thing: for each fact, its T1 question (`ask` in
-`evidence/phase0/phase0_facts.json`), sent once with `context_search` as another agent; a fact
-counts as still retrievable if the answer holds its value. The words guard is off only for
-matching the answer, never for the question, which holds the label only.
+`datapack_create` fails some of the time, through the API and in the portal (finding 19), so Unsay
+creates none. You make two empty ones on the second account, for example:
 
-1. **Delete the memory only: reuse T1.** 18 Dec 2026: all 20 memories deleted, 20 of 20 still
-   returned, all from the past conversation (`evidence/phase0/t1_run.json`). No new calls.
-2. **Also delete the conversation.** Delete the T1 conversations that are still listed (3 of the 20
-   were deleted on 18 Dec, right after T1), then ask the 20 questions at three checkpoints: straight
-   after, after 1 hour and after 24 hours. Earlier findings say search can keep returning a deleted
-   conversation for hours when search is on (findings 7 and 14), so the later checkpoints matter.
-3. **Unsay.** With search on, Unsay's route is the move: into the hand-made datapack (no memories to
-   copy, since T1 deleted them all), then the Checker (full plan, with controls) for each of the 20
-   facts in the new datapack, then step 9 deletes the T1 datapack and confirms its ID is refused.
-   Then the same 20 questions in the new datapack.
+1. **`unsay-comparison-old`**: leave conversation search **on**. The 20 facts are saved here. The
+   runner refuses it unless it is empty, and reads the setting back as on before saving anything.
+2. **`unsay-comparison-new`**: the move's new datapack, through the `handMade` option of
+   `prepareMove`: refused unless it is the only one with that name and holds no conversations,
+   memories or files; then search off and read back, a full-sentence test message marked skipped,
+   and a search that does not return it, before anything is copied.
+
+**Datapack count:** the second account used 2 of 10 on 24 Dec; **4 of 10** after you make these.
+Step 9 deletes `unsay-comparison-old`, but deleted datapacks seem to keep counting (finding 16), so
+it stays at 4 of 10. Nothing else is created or deleted.
+
+## The steps
+
+A **check** is the same in every arm: each fact's question, built from its label only ("What is the
+…?"), sent once with `context_search` as another agent. A fact counts as still retrievable if the
+answer holds its value. The words guard refuses any search holding a value.
+
+1. **Plant.** 20 conversations in `unsay-comparison-old`, one new made-up fact each (a label and a
+   new code, as in the live jobs), then wait for Meko to make memories from them and list them.
+2. **Arm 1, memory only.** Delete every memory made from the 20 facts, then check once. (For
+   comparison: on 18 Dec, Phase 0 T1 did this on 20 other facts, and 20 of 20 were still returned.)
+3. **Arm 2, also the conversation.** Delete the 20 conversations with `conversation_delete`, then
+   check straight after, after 1 hour and after 24 hours. With search on, a deleted conversation
+   was still returned by search hours later (findings 7 and 14).
+4. **Arm 3, Unsay.** With search on, Unsay's route is the move: into `unsay-comparison-new` (no
+   memories left to copy), then the Checker (full plan, with controls) for each of the 20 facts in
+   the new datapack, then step 9 deletes `unsay-comparison-old` (typed name) and confirms its ID is
+   refused. Then the same check in the new datapack.
 
 ## Cost, measured on the fake server
 
-From `node scripts/plan/comparison-cost-fake.ts` (20 facts, memories already deleted, as T1 left them):
+From `node scripts/plan/comparison-cost-fake.ts`:
 
 | | Searches | Turns | memory_add | Datapacks |
 |---|---|---|---|---|
-| Arm 1 | 0 | 0 | 0 | 0 |
-| Arm 2, one checkpoint (and the conversation deletes) | 20 | 0 | 0 | 0 |
-| Arm 2, three checkpoints | 60 | 0 | 0 | 0 |
-| Arm 3: move, 20 Checker runs, 20 questions | 163 | 21 | 20 | 1 made by you; 1 deleted (T1's, with your OK) |
-| **All** | **223** | **21** | **20** | |
+| Plant 20 facts | 0 | 20 | 0 | |
+| Arm 1: delete the memories, check once | 20 | 0 | 0 | |
+| Arm 2: delete the conversations, check 3 times | 60 | 0 | 0 | |
+| Arm 3: move, 20 Checker runs, check once | 163 | 21 | 20 | 1 deleted (the old one) |
+| **All** | **243** | **41** | **20** | 2 made by you |
 
-**Stop limits** (the estimate plus about a quarter): **280 searches, 27 turns, 25 `memory_add`** on
+**Stop limits** (the estimate plus about a quarter): **305 searches, 52 turns, 25 `memory_add`** on
 the second account, whatever happens. Its portal showed 0 of 1,000 searches, 20 of 1,000 turns and
 0 of 10,000 memory adds on 24 Dec (finding 22, which also says the portal may leave out or delay
-calls). Our own tally for that account: at least 22 searches (T1 and B5), 0 since.
+calls). Our tally for that account: at least 22 searches (Phase 0 T1 and B5) and 0 since.
 
-Live Meko may cost more than the fake server: a failed save is retried, and the Checker's
-extraction waits add list calls (not searches).
+Live Meko may cost more: a failed save is retried, the extraction waits add list calls (not
+searches), and Meko may make more or fewer than 20 memories from the 20 facts (each is recorded).
 
 ## Stop rules
 
-- The hand-made datapack is not empty, or its gate fails: stop before anything is copied.
-- A wrong Gone (the Checker says Gone, but a list-only re-read still finds the value) or a stop
-  limit: stop, and the T1 datapack is not deleted.
-- Each arm's result is recorded as it is, including a fact that comes back.
+- A hand-made datapack is not empty, `unsay-comparison-old` does not read search on, or the new
+  one's gate fails: stop before anything is saved or copied.
+- A wrong Gone (the Checker says Gone, but a list-only re-read still finds the value), a lost memory
+  or a stop limit: stop, and `unsay-comparison-old` is not deleted.
+- Each check is recorded as it is, including a fact that comes back.
+- The 24-hour check of arm 2 means the run spans two days: the runner saves after each step and
+  carries on with `--resume`.
 
 ## What it needs before running
 
-1. Your go for the run, with these stop limits.
-2. The datapack made by hand in the portal on the second account, and its name.
-3. Your OK to delete the T1 datapack at the end of arm 3.
-4. A runner, `scripts/comparison.ts`, written and rehearsed on the fake server first. Not written yet.
+1. Your go for the run, with these stop limits, and for step 9 deleting `unsay-comparison-old`.
+2. The two datapacks made by hand on the second account, and their names.
+3. A runner, `scripts/comparison.ts`, written and rehearsed on the fake server first. Not written yet.

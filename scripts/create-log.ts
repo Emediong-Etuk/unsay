@@ -41,7 +41,15 @@ try {
   console.log(res.ok ? "unsay-log is ready: empty, conversation search off, and the probe was marked skipped. UNSAY_LOG stays off until you say." : `Refused: ${res.refused}. Nothing else was saved.`);
   code = res.ok ? 0 : 1;
 } finally {
-  if (Object.keys(meter.counts).length) await countOnProduction({ ...meter.counts }, "script").catch(() => console.log("The calls could not be counted on production."));
+  // Neon's address sometimes fails to resolve (ENOTFOUND): retry before giving up.
+  if (Object.keys(meter.counts).length) {
+    let ok = false;
+    for (const wait of [0, 2_000, 5_000, 15_000, 30_000]) {
+      await new Promise((res) => setTimeout(res, wait));
+      try { await countOnProduction({ ...meter.counts }, "script"); ok = true; break; } catch { /* retry */ }
+    }
+    if (!ok) console.log(`The calls could not be counted on production: count these by hand: ${JSON.stringify(meter.counts)}`);
+  }
   await closeProductionCount();
   await t.close?.().catch(() => undefined);
 }

@@ -605,3 +605,28 @@ No Meko calls. Everything below is read from `evidence/jobs/live-jobs.json`.
   picture plays once" (`apps/web/e2e/site.spec.ts:21`): "Still found" was not visible within its
   4-second timeout. Nothing in the picture changed in this run; the rerun passed 16 of 16. Not
   fixed: if it fails again, the timeout is the first thing to look at.
+
+## Run 18: unsay-log adopted, and the comparison plan for 20 new facts
+
+24 Dec 2026.
+
+- **unsay-log, made by hand** in the Meko portal by the project owner at about 15:20 UTC, after
+  portal failures at about 10:55 UTC (`unsay-log`, then `create-test`). Recorded in finding 19.
+- **Adopted** with `node scripts/create-log.ts` at 15:25 UTC, on the hackathon account
+  (`evidence/log/unsay-log.json`):
+  - found by name, exactly one; it was not created by the script;
+  - empty: 0 conversations, 0 memories, 0 shared memories, 0 files; conversation search read off
+    (`false`) before;
+  - conversation search switched off, and read back as on (`conversation_search_opt_out: true`);
+  - one full-sentence probe, answered `accepted` with `conversation_search_skipped:
+    "datapack_opted_out"`.
+
+  **Failure:** at the end, the script could not reach the production tally (`ENOTFOUND`, Neon's
+  intermittent DNS failure). Its 9 calls (1 `datapack_list`, 1 `conversation_list`, 2
+  `memory_get_all`, 2 `datapack_describe`, 1 `datapack_update`, 1 `conversation_create`, 1
+  `conversation_add_message`, 0 searches) were counted by hand from the recorded steps, on the
+  second try. **Fixed:** `create-log.ts` now retries the count, and prints the calls to count if it
+  still cannot. `UNSAY_LOG` stays off live.
+- **The comparison plan** (`docs/COMPARISON_PLAN.md`), rewritten for 20 new facts, from
+  `node scripts/plan/comparison-cost-fake.ts`: second account, 2 datapacks made by hand (4 of 10
+  used after), 243 searches, 41 turns and 20 `memory_add`; stop limits 305, 52 and 25. Not run.

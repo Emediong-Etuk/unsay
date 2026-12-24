@@ -23,6 +23,97 @@
         "error": "INTERNAL_ERROR",
         "detail": "Could not create the datapack. Please try again."
       }
+    },
+    {
+      "at": "2026-12-24T15:25:06.225Z",
+      "step": "adopt: datapack_list",
+      "ok": true,
+      "detail": {
+        "found": 1
+      }
+    },
+    {
+      "at": "2026-12-24T15:25:07.551Z",
+      "step": "adopt: conversation_list",
+      "ok": true,
+      "detail": {
+        "conversations": 0,
+        "has_more": false
+      }
+    },
+    {
+      "at": "2026-12-24T15:25:07.906Z",
+      "step": "adopt: memory_get_all",
+      "ok": true,
+      "detail": {
+        "memories": 0
+      }
+    },
+    {
+      "at": "2026-12-24T15:25:08.216Z",
+      "step": "adopt: promoted memories",
+      "ok": true,
+      "detail": {
+        "memories": 0
+      }
+    },
+    {
+      "at": "2026-12-24T15:25:08.586Z",
+      "step": "adopt: datapack_describe",
+      "ok": true,
+      "detail": {
+        "memory_count": 0,
+        "knowledge_base_file_count": 0,
+        "conversation_search_opt_out": false
+      }
+    },
+    {
+      "at": "2026-12-24T15:25:08.874Z",
+      "step": "adopt: datapack_update opt out",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "at": "2026-12-24T15:25:09.275Z",
+      "step": "adopt: datapack_describe read back",
+      "ok": true,
+      "detail": {
+        "conversation_search_opt_out": true
+      }
+    },
+    {
+      "at": "2026-12-24T15:25:09.657Z",
+      "step": "adopt: conversation_create",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "at": "2026-12-24T15:25:10.525Z",
+      "step": "adopt: probe message",
+      "ok": true,
+      "detail": {
+        "status": "accepted",
+        "conversation_search_skipped": "datapack_opted_out"
+      }
     }
-  ]
+  ],
+  "datapack_id": "9d68b538-3fcd-489a-bae9-2d0b806d0922",
+  "adopted": true,
+  "opt_out": true,
+  "refused": null,
+  "counted_on_production": {
+    "at": "2026-12-24T15:25:51.900Z",
+    "calls": {
+      "datapack_list": 1,
+      "conversation_list": 1,
+      "memory_get_all": 2,
+      "datapack_describe": 2,
+      "datapack_update": 1,
+      "conversation_create": 1,
+      "conversation_add_message": 1
+    },
+    "note": "create-log.ts could not reach the tally at 15:25 UTC (ENOTFOUND); counted by hand from the steps above, on the second try"
+  },
+  "made_by_hand": "in the Meko portal by the project owner, about 15:20 UTC on 24 Dec 2026, after portal failures at about 10:55 UTC",
+  "unsay_log_live": "off: UNSAY_LOG stays off live until the owner says"
 }
