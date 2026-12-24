@@ -658,7 +658,7 @@ to the hackathon account (Standard tier; its counters reset on 1 January).
     to make by hand; `--resume --hand-made` then finishes moves 2 and 3), `wrong-gone` and
     `not-there` each behave as planned;
   - comparison: see below.
-- **First live start of the moves, 17:2x UTC:** stopped before any Meko call. Reading the stored
+- **First live start of the moves, just before 17:31 UTC:** stopped before any Meko call. Reading the stored
   allowance for the floor check hit `ENOTFOUND` (Neon's DNS). 0 calls. The empty results file it
   left was removed. **Fixed:** the reading is retried (0, 2, 5, 15, 30 s), and an error outside a
   move is recorded as the stop.
@@ -679,3 +679,24 @@ to the hackathon account (Standard tier; its counters reset on 1 January).
   - **Record fault:** in that file, each move's `move` field holds the move's details, not its
     number (both used the key `move`). The moves are in order 1, 2, 3. **Fixed** in the runner for
     later runs: the details are now under `prepare`.
+- **The comparison** (`scripts/comparison.ts`). Arm 2's 24-hour check was dropped on the owner's
+  decision of 24 Dec, so the run fits in one process. Stop limits unchanged (305, 52, 25).
+  - **Rehearsed on the fake server:** 223 searches, 41 turns and 20 `memory_add`. `create-fail`,
+    `wrong-gone` and `memory-back` each stop it, with `unsay-comparison-old` kept.
+    `--resume --hand-made` finishes after a create that kept failing, and `--resume` after planting
+    is refused.
+  - **Live, from 17:40 UTC** (`evidence/comparison/comparison.json`): both datapacks were created on
+    the first try, with no failures.
+    - 20 facts planted (24 turns: 4 saves retried); Meko made 20 memories, each holding a code.
+    - **Arm 1** (20 memories deleted, 0 listed after), 17:42:54 UTC: **20 of 20 still
+      retrievable**, all from the conversation bucket (`thread`).
+    - **Arm 2** (20 conversations deleted), straight after, 17:43:43 UTC: **20 of 20 still
+      retrievable**, all from `thread`.
+  - **Stopped, not finished:** Claude Code stopped the runner during arm 2's 1-hour wait because
+    the laptop was critically low on memory. Not done: the 1-hour check and all of arm 3. They can't
+    be resumed, because the codes lived only in the process.
+  - **Spent:** 40 searches and 24 turns. The production tally, read after the stop, shows all of
+    them counted. The file's `uncounted` field is from the last save just before that count, and
+    is out of date (noted in its `after_stop`).
+  - **Left in place:** `unsay-comparison-old` (search on, 0 memories, conversations deleted; not
+    deleted, since its move never ran) and `unsay-comparison-new` (empty).

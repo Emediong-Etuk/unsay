@@ -1,0 +1,205 @@
+{
+ "plan": "docs/COMPARISON_PLAN.md",
+ "mode": "live",
+ "account": "hackathon account (MEKO_API_KEY)",
+ "started": "2026-12-24T17:40:30.346Z",
+ "limits": {
+  "searches": 305,
+  "turns": 52,
+  "memoryAdds": 25
+ },
+ "note": "No code is recorded anywhere: only labels, counts, outcomes and times. unsay-comparison-new is kept.",
+ "floor_check": {
+  "at": "2026-12-24T17:40:33.019Z",
+  "reading_at": "2026-12-22T21:19:00.000Z",
+  "left_before": {
+   "searches": 4541,
+   "kbSearches": 4937,
+   "turns": 9833
+  },
+  "stop_limits": {
+   "searches": 305,
+   "turns": 52,
+   "memoryAdds": 25
+  },
+  "refused": null
+ },
+ "create_old": {
+  "made_by_hand": false,
+  "attempts": [
+   {
+    "try": 1,
+    "at": "2026-12-24T17:40:35.991Z",
+    "listed_before": 9,
+    "same_name_before": 0,
+    "id": "6e9a5aad-67e0-4b89-892d-75f7a2a0d597"
+   }
+  ]
+ },
+ "old_datapack_id": "6e9a5aad-67e0-4b89-892d-75f7a2a0d597",
+ "create_new": {
+  "made_by_hand": false,
+  "attempts": [
+   {
+    "try": 1,
+    "at": "2026-12-24T17:40:37.868Z",
+    "listed_before": 10,
+    "same_name_before": 0,
+    "id": "e41997d5-4ae9-49d2-9b6d-72080ab7d45f"
+   }
+  ]
+ },
+ "new_datapack_id": "e41997d5-4ae9-49d2-9b6d-72080ab7d45f",
+ "labels": [
+  "bike store code at the Greywater community hall",
+  "gate code at the Elmstead allotments",
+  "key box code at the Ivybridge print workshop",
+  "storage cage code at the Brackenfield depot",
+  "bike store code at the Kestrel Point community hall",
+  "bike store code at the Brackenfield community hall",
+  "key box code at the Hartwell print workshop",
+  "key box code at the Kestrel Point print workshop",
+  "storage cage code at the Ivybridge depot",
+  "key box code at the Elmstead print workshop",
+  "bike store code at the Elmstead community hall",
+  "key box code at the Dunmore print workshop",
+  "gate code at the Dunmore allotments",
+  "key box code at the Brackenfield print workshop",
+  "key box code at the Cobble Lane print workshop",
+  "storage cage code at the Dunmore depot",
+  "storage cage code at the Kestrel Point depot",
+  "gate code at the Cobble Lane allotments",
+  "gate code at the Hartwell allotments",
+  "bike store code at the Cobble Lane community hall"
+ ],
+ "planted": {
+  "conversations": 20
+ },
+ "memories_made": {
+  "count": 20,
+  "holding_a_code": 20,
+  "waited_seconds": 40
+ },
+ "checks": [
+  {
+   "check": "arm 1: memories deleted",
+   "at": "2026-12-24T17:42:54.293Z",
+   "asked": 20,
+   "still_retrievable": 20,
+   "facts_returned": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+   ],
+   "by_source": {
+    "hits": 20,
+    "thread": 20
+   },
+   "search_errors": 0
+  },
+  {
+   "check": "arm 2: conversations deleted, straight after",
+   "at": "2026-12-24T17:43:43.313Z",
+   "asked": 20,
+   "still_retrievable": 20,
+   "facts_returned": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+   ],
+   "by_source": {
+    "hits": 20,
+    "thread": 20
+   },
+   "search_errors": 0
+  }
+ ],
+ "arm1": {
+  "memories_deleted": 20,
+  "memories_listed_after": 0
+ },
+ "arm2": {
+  "conversations_deleted": 20,
+  "deleted_at": "2026-12-24T17:43:43.313Z"
+ },
+ "ended": "2026-12-24T17:44:08.241Z",
+ "stopped": null,
+ "used": {
+  "searches": 40,
+  "turns": 24,
+  "memoryAdds": 0
+ },
+ "calls": {
+  "datapack_list": 5,
+  "datapack_create": 2,
+  "datapack_describe": 1,
+  "conversation_create": 20,
+  "conversation_add_message": 24,
+  "memory_get_all": 4,
+  "memory_delete_by_id": 20,
+  "context_search": 40,
+  "conversation_delete": 20
+ },
+ "counted": {
+  "datapack_list": 5,
+  "datapack_create": 2,
+  "datapack_describe": 1,
+  "conversation_create": 20,
+  "conversation_add_message": 24,
+  "memory_get_all": 4,
+  "memory_delete_by_id": 20,
+  "context_search": 20
+ },
+ "uncounted": {
+  "context_search": 20,
+  "conversation_delete": 20
+ },
+ "after_stop": {
+  "recorded_at": "2026-12-24T18:19:01.972Z",
+  "stopped_by": "Claude Code stopped the runner's process during the 1-hour wait of arm 2 because the laptop was critically low on memory (not an error in the run). Its last save was at 17:44:08 UTC, just before it counted those calls.",
+  "not_done": [
+   "arm 2: after 1 hour",
+   "arm 3: Unsay's move, the Checker for each fact, the delete of unsay-comparison-old, the ask in the new datapack"
+  ],
+  "cannot_be_resumed": "the codes lived only in the process and were never kept",
+  "uncounted_above_is_stale": "the production tally, read after the stop, shows these calls counted: since this run's floor check, searches left went from 4541 to 4501 (-40) and turns left from 9833 to 9809 (-24)",
+  "datapacks_left": {
+   "unsay-comparison-old": "kept, not deleted (its move never ran); conversation search on; 0 memories listed after arm 1; its 20 conversations deleted",
+   "unsay-comparison-new": "kept, empty"
+  }
+ }
+}
