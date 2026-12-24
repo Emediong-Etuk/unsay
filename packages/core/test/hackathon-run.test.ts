@@ -2,7 +2,7 @@
 // the agreed retries, using a datapack made by hand, the delete guard and the judges' floor.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createWithRetries, useHandMade, deleteRefusal, floorRefusal, ProductionCounter, CREATE_WAITS_MS } from "../../../scripts/lib/hackathon-run.ts";
+import { createWithRetries, useHandMade, deleteRefusal, floorRefusal, ProductionCounter, CREATE_WAITS_MS, PROTECTED } from "../../../scripts/lib/hackathon-run.ts";
 import { UsageMeter } from "../src/meko/usage.ts";
 import { world, datapack, plant, val, WRITER } from "./helpers.ts";
 
@@ -63,6 +63,10 @@ test("the delete guard allows only the named datapacks, by the ID listed with th
   assert.match((await deleteRefusal(w0.r, "unsay-move-1-old", log, allowed, quiet))!, /is not/);
   assert.match((await deleteRefusal(w0.r, "unsay-log", log, [...allowed, "unsay-log"], quiet))!, /protected/);
   assert.match((await deleteRefusal(w0.r, "unsay-comparison-old", a, allowed, quiet))!, /is not/);
+  for (const name of ["unsay-log", "unsay-phase0-delete-check", "meko_default_datapack", "unsay-phase0b-b1"]) {
+    assert.ok(PROTECTED.includes(name) || /^unsay-phase0b/.test(name));
+    assert.match((await deleteRefusal(w0.r, name, a, [...allowed, name], quiet))!, /protected/);
+  }
 });
 
 test("the judges' floor: a run starts only if the reading, minus its whole stop limits, leaves 400 searches and 300 turns", () => {

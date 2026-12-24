@@ -126,7 +126,7 @@ export async function useHandMade(r: MekoReader, name: string, searchOn: boolean
  * the ID must be the one datapack listed with that name. Prints the name and ID. Returns the reason
  * to refuse, or null.
  */
-export const PROTECTED = ["unsay-log", "unsay-phase0b-b1", "meko_default_datapack"];
+export const PROTECTED = ["unsay-log", "unsay-phase0b-b1", "unsay-phase0-delete-check", "meko_default_datapack"];
 export async function deleteRefusal(r: MekoReader, name: string, id: string, allowed: string[], log: (m: string) => void): Promise<string | null> {
   log(`About to delete: ${name} (${id})`);
   if (!allowed.includes(name)) return `${name} is not one of the datapacks this go covers (${allowed.join(", ")})`;

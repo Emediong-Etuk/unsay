@@ -37,8 +37,8 @@ touched.
 5. **Check** the new datapack (full Checker plan, with controls). It must pass.
 6. **Delete the old datapack.** First the guard: print its name and ID, and check that the name is one
    of `unsay-move-1-old`, `unsay-move-2-old` or `unsay-move-3-old` and that the ID is the one listed
-   under that name. It never touches `unsay-log`, `unsay-phase0b-*`, the demo's datapacks or the
-   default datapack. Then `finishMove` deletes it (typed name) and confirms the old ID answers
+   under that name. It never touches `unsay-log`, `unsay-phase0b-*`, `unsay-phase0-delete-check`, the
+   demo's datapacks or `meko_default_datapack`. Then `finishMove` deletes it (typed name) and confirms the old ID answers
    `datapack_access_denied`.
 7. **Record:** copies found against copies planted, memories kept and matched, time, searches,
    turns, result. Any wrong **Gone** or lost memory stops the run.

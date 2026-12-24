@@ -9,7 +9,8 @@
 // 20 new made-up facts (a label and a new code each), saved as 20 conversations in
 // unsay-comparison-old, conversation search on. Then, on the same 20 facts:
 //   arm 1: delete every memory in the datapack (all were made from the facts), ask once;
-//   arm 2: delete the 20 conversations, ask straight after, after 1 hour and after 24 hours;
+//   arm 2: delete the 20 conversations, ask straight after and after 1 hour (no 24-hour check:
+//          decided 24 Dec, so the run ends in one process; findings 7, 13 and 14 cover longer);
 //   arm 3: Unsay's move into unsay-comparison-new (prepareMove, hand-made route), the Checker (full
 //          plan, with controls) for each fact there, a list-only re-read for each fact, then, after
 //          the delete guard (the name is unsay-comparison-old and the ID is the one listed with it),
@@ -19,8 +20,8 @@
 // Checker's agent. A fact counts as still retrievable if an answer holds its code.
 //
 // The codes live only in this process: the words guard refuses any search holding one, and none is
-// written to a file or printed. So the run is one process for its whole 24 hours and more: if it
-// stops after the facts are planted, the remaining checks cannot be done afterwards, and the record
+// written to a file or printed. So the run is one process, about 1.5 hours: if it stops after the
+// facts are planted, the remaining checks cannot be done afterwards, and the record
 // says so. --resume carries on only from a stop before anything was planted (a failed create), and
 // with --hand-made uses the datapacks made by hand in the portal, with the emptiness checks.
 //
@@ -239,14 +240,14 @@ async function run() {
   checks.push(await ask(old, facts, "arm 1: memories deleted"));
   save(); await counted();
 
-  // 3. Arm 2: delete the 20 conversations, then ask at 0, 1 h and 24 h.
+  // 3. Arm 2: delete the 20 conversations, then ask straight after and after 1 hour.
   let convDeleted = 0;
   for (const c of convs) { const d = await w.conversationDelete(old, c, AGENT); if (d.ok) convDeleted++; }
   const t0 = clock.now();
   rec["arm2"] = { conversations_deleted: convDeleted, deleted_at: new Date(t0).toISOString() };
   checks.push(await ask(old, facts, "arm 2: conversations deleted, straight after"));
   save(); await counted();
-  for (const [h, name] of [[1, "arm 2: after 1 hour"], [24, "arm 2: after 24 hours"]] as const) {
+  for (const [h, name] of [[1, "arm 2: after 1 hour"]] as const) {
     const wait = t0 + h * HOUR - clock.now();
     log(`waiting until ${new Date(clock.now() + Math.max(0, wait)).toISOString()} for "${name}"`);
     if (wait > 0) await clock.sleep(wait);

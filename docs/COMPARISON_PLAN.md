@@ -46,8 +46,9 @@ answer holds its value. The words guard refuses any search holding a value.
 2. **Arm 1, memory only.** Delete every memory made from the 20 facts, then check once. (For
    comparison: on 18 Dec, Phase 0 T1 did this on 20 other facts, and 20 of 20 were still returned.)
 3. **Arm 2, also the conversation.** Delete the 20 conversations with `conversation_delete`, then
-   check straight after, after 1 hour and after 24 hours. With search on, a deleted conversation
-   was still returned by search hours later (findings 7 and 14).
+   check straight after and after 1 hour. There is no 24-hour check (decided 24 Dec): the codes
+   live only in the runner's memory, so the whole run must finish in one process. Findings 7, 13
+   and 14 already cover search returning deleted conversations for almost 4 hours.
 4. **Arm 3, Unsay.** With search on, Unsay's route is the move: into `unsay-comparison-new` (no
    memories left to copy), then the Checker (full plan, with controls) for each of the 20 facts in
    the new datapack, then step 9 deletes `unsay-comparison-old` (typed name) and confirms its ID is
@@ -61,11 +62,11 @@ From `node scripts/plan/comparison-cost-fake.ts`:
 |---|---|---|---|---|
 | Plant 20 facts | 0 | 20 | 0 | |
 | Arm 1: delete the memories, check once | 20 | 0 | 0 | |
-| Arm 2: delete the conversations, check 3 times | 60 | 0 | 0 | |
+| Arm 2: delete the conversations, check 2 times | 40 | 0 | 0 | |
 | Arm 3: move, 20 Checker runs, check once | 163 | 21 | 20 | 1 deleted (the old one) |
-| **All** | **243** | **41** | **20** | 2 made by you |
+| **All** | **223** | **41** | **20** | 2 |
 
-**Stop limits** (the estimate plus about a quarter): **305 searches, 52 turns, 25 `memory_add`**,
+**Stop limits** (the earlier estimate of 243 plus about a quarter, kept as agreed): **305 searches, 52 turns, 25 `memory_add`**,
 whatever happens. The move starts only if arm 3's cost plus a quarter (204 searches, 27 turns, 25
 `memory_add`) still fits.
 
@@ -79,8 +80,8 @@ searches), and Meko may make more or fewer than 20 memories from the 20 facts (e
 - A wrong Gone (the Checker says Gone, but a list-only re-read still finds the value), a lost memory
   or a stop limit: stop, and `unsay-comparison-old` is not deleted.
 - Each check is recorded as it is, including a fact that comes back.
-- **The 24-hour check of arm 2 means the run spans two days.** The codes are never written down, so
-  the whole run is one process, and it saves after each step.
+- **The codes are never written down, so the whole run is one process** (about an hour and a half,
+  most of it the 1-hour wait in arm 2). It saves after each step.
   - If it stops after the facts are planted, the checks left cannot be done afterwards, and the
     record says so.
   - `--resume` carries on only from a stop before anything was planted (a create that kept
