@@ -117,6 +117,10 @@ claim("learning", `First 10 jobs: ${lf6.first_10.avg_remover_seconds} s in the R
   const wrong = pf.filter((f: any) => f.result === "gone" && f.still_listed_after > 0).length;
   if (wrong !== cp.arm3.wrong_gone) throw new Error("comparison-2: wrong Gone count differs");
   const n = cp.labels.length;
+  // Findings are numbered 1, 2, 3 ... in docs/MEKO_FINDINGS.md, with no gap.
+  const nums = (readFileSync("docs/MEKO_FINDINGS.md", "utf8").match(/^\d+\. \*\*/gm) ?? []).map((x) => parseInt(x, 10));
+  if (nums.some((x, i) => x !== i + 1)) throw new Error("MEKO_FINDINGS: findings are not numbered 1 to N in order");
+  const findings = nums.length;
   const [a1, a2, a2h, a3] = ["arm 1: memories deleted", "arm 2: conversations deleted, straight after", "arm 2: after 1 hour", "arm 3: after Unsay's move, in the new datapack"].map(at);
   const d = new Date(cp.started);
   const month = d.toLocaleString("en-GB", { month: "long", timeZone: "UTC" });
@@ -129,7 +133,7 @@ claim("learning", `First 10 jobs: ${lf6.first_10.avg_remover_seconds} s in the R
   claim("comparison table, Unsay", `| After Unsay's move | ${a3} of ${n} |`);
   // The same four numbers, one after another, in the pitch, the video scripts and slide 2.
   const seq = `Memories deleted: ${a1} of ${n}. Conversations also deleted: ${a2} of ${n}. 1 hour later: ${a2h} of ${n}. After Unsay: ${a3} of ${n}.`;
-  for (const [f, texts] of [["docs/PITCH.md", [seq, `Measured ${short}`]], ["BUILD_PROMPT.md", [seq, `measured ${short}`, `(${a1}, ${a2}, ${a2h}, ${a3})`]], ["docs/SLIDES.md", [seq, `measured ${short}`, `four bars of ${a1}, ${a2}, ${a2h} and ${a3}`]]] as [string, string[]][]) {
+  for (const [f, texts] of [["docs/PITCH.md", [seq, `Measured ${short}`]], ["BUILD_PROMPT.md", [seq, `measured ${short}`, `(${a1}, ${a2}, ${a2h}, ${a3})`]], ["docs/SLIDES.md", [seq, `measured ${short}`, `four bars of ${a1}, ${a2}, ${a2h} and ${a3}`, `The same on 18 Dec 2026 with ${t1.rows.length} other facts: memories deleted, ${t1.still_returned_by_context_search} of ${t1.memories_extracted} still read back (\`evidence/phase0/t1_run.json\`)`, `${findings} findings written up for Meko`, `(findings 1 to ${findings};`]]] as [string, string[]][]) {
     const doc = readFileSync(f, "utf8").replace(/\s+/g, " ");
     for (const t of texts) { const ok = doc.includes(t); if (!ok) docBad++; console.log(`${ok ? "ok  " : "FAIL"} ${f}: "${t}"`); }
   }

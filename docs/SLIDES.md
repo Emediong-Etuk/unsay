@@ -1,4 +1,4 @@
-# Slides (9)
+# Slides (8)
 
 Each slide has a title, 2 to 4 short lines, the one number it shows with its evidence file, and
 its picture. Every number comes from a file in `evidence/` or `docs/`. No .pptx: these are the
@@ -25,6 +25,8 @@ words and pictures to lay out.
 - Each route in turn on the same facts, asking for every fact after each step.
 - Deleting the memories and then the conversations left all 20 retrievable, an hour later too.
   After Unsay's move, none.
+- The same on 18 Dec 2026 with 20 other facts: memories deleted, 20 of 20 still read back
+  (`evidence/phase0/t1_run.json`).
 
 **Number:** Memories deleted: 20 of 20. Conversations also deleted: 20 of 20. 1 hour later: 20 of 20. After Unsay: 0 of 20. (Still retrievable, measured 24 Dec 2026.)
 **Evidence:** `evidence/comparison/comparison-2.json` (TEST_REPORT run 20; the plan is
@@ -36,21 +38,7 @@ and, at 0, shows as a baseline mark with its "0" label. Each bar carries its val
 
 ---
 
-## 3. Deleting the memory is not enough
-
-- We saved 20 made-up facts through one agent.
-- We deleted every memory of them.
-- Another agent still read them back, from the original conversation.
-
-**Number:** 20 of 20 still read back.
-**Evidence:** `evidence/phase0/t1_run.json` (T1 in `evidence/phase0/PHASE0_REPORT.md`).
-**Picture:** diagram. On the left, one conversation feeds three boxes: Memory, Knowledge and
-Conversation search. The Memory box is crossed out. An arrow from Conversation search still
-reaches the second agent.
-
----
-
-## 4. Why it can only be done on Meko
+## 3. Why it can only be done on Meko
 
 - Meko lets a datapack switch conversation search off, and Unsay reads that setting.
 - With search off, a delete sticks, so Unsay cleans in place.
@@ -64,7 +52,7 @@ place". The "on" branch goes to "move to a fresh datapack, then delete the old o
 
 ---
 
-## 5. Unsay: say what to take back
+## 4. Unsay: say what to take back
 
 - You give what it is about and, in a hidden box, the exact words.
 - It finds every copy, in every store.
@@ -77,7 +65,7 @@ another visitor's run were refused (fake Meko server, 2.8 seconds).
 
 ---
 
-## 6. How it works
+## 5. How it works
 
 - Finder: lists every memory, conversation and knowledge copy, and compares the words locally.
   The words are never sent to Meko.
@@ -91,7 +79,7 @@ line: "the words stay on this computer".
 
 ---
 
-## 7. Gone has to be earned
+## 6. Gone has to be earned
 
 - A separate Checker agent asks again, from fresh sessions.
 - It also saves a control fact in each store. An empty answer counts only if the control came
@@ -106,7 +94,7 @@ their `-receipt.json` files (signing key `affeae69d896a2a9`).
 
 ---
 
-## 8. Results
+## 7. Results
 
 - Every test runs against a fake Meko server, so anyone can repeat it.
 - The leak test scans every stored file and the server log for the words.
@@ -119,14 +107,15 @@ tests in each of Chrome, Firefox and WebKit).
 
 ---
 
-## 9. Limits and next steps
+## 8. Limits and next steps
 
-- Meko refused to create Unsay's own log datapack (3 of 3 tries), so learning, artifacts and the Why
-  page's trace are built and tested on the fake server, ready for when it exists. AMP answers 404.
+- Unsay's own log datapack, `unsay-log`, was adopted on 24 Dec 2026, after `datapack_create` had
+  failed (finding 19). The learning, receipts and the Why page can now run live once `UNSAY_LOG` is
+  switched on; until then they are tested on the fake server. AMP answers 404.
 - Not hosted yet: Render's free plan and GitHub Actions re-checks are prepared.
 - Done: 50 live quick-route jobs, 48 Gone on the first try and 49 after one follow-up, 0 memories lost (`evidence/jobs/live-jobs.json`).
 - Done since: 3 live moves, 3 of 3 Gone (`evidence/moves/live-moves-hackathon.json`), and the comparison (slide 2).
 
-**Number:** 21 findings written up for Meko.
-**Evidence:** `docs/MEKO_FINDINGS.md` (findings 1 to 21; 19 is the log datapack, 20 is AMP, 21 the raised limits).
+**Number:** 22 findings written up for Meko.
+**Evidence:** `docs/MEKO_FINDINGS.md` (findings 1 to 22; 19 is the log datapack, 20 is AMP, 21 the raised limits, 22 the portal's usage counters).
 **Picture:** a list of the findings, with 13 (slide 1), 19 and 20 marked.

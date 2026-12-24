@@ -451,7 +451,7 @@ Script first, then record the real live site. Real screen, real calls. If a wait
 
 HackerEarth has **one** video field, with a limit of under 5 minutes. Also export a joined cut, pitch then walkthrough, of about 4:15, for that field. Both separate videos go on the site, in the README and in the slides.
 
-**Slides are required by HackerEarth.** Make 9: problem, the comparison, proof, why only on Meko, product, how it works, how "Gone" is earned, results, limits and next steps.
+**Slides are required by HackerEarth.** Make 8: problem, the comparison (with the earlier proof folded in), why only on Meko, product, how it works, how "Gone" is earned, results, limits and next steps.
 
 ---
 
