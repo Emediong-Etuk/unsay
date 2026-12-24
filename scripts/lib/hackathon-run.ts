@@ -138,3 +138,13 @@ export async function deleteRefusal(r: MekoReader, name: string, id: string, all
   if (l.rows.some((d) => d.id === id && (PROTECTED.includes(d.name) || /^unsay-(demo|phase0b)/.test(d.name)))) return "that ID belongs to a protected datapack";
   return null;
 }
+
+/** Retries a read of the production database (Neon's DNS fails now and then): waits 0, 2, 5, 15, 30 s. */
+export async function retried<T>(fn: () => Promise<T>, fast = false): Promise<T> {
+  let last: unknown;
+  for (const wait of [0, 2_000, 5_000, 15_000, 30_000]) {
+    if (wait && !fast) await new Promise((res) => setTimeout(res, wait));
+    try { return await fn(); } catch (e) { last = e; }
+  }
+  throw new Error(`the production database could not be read after 5 tries (${(last as { code?: string })?.code ?? "error"})`);
+}

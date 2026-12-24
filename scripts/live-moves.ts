@@ -30,7 +30,7 @@
 import { randomBytes, createPrivateKey } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
-import { ProductionCounter, floorRefusal, createWithRetries, useHandMade, deleteRefusal, listDatapacks } from "./lib/hackathon-run.ts";
+import { ProductionCounter, floorRefusal, createWithRetries, useHandMade, deleteRefusal, listDatapacks, retried } from "./lib/hackathon-run.ts";
 import type { Standing } from "./lib/hackathon-run.ts";
 import {
   McpTransport, MekoReader, MekoWriter, WordsGuard, UsageMeter, BudgetExceeded, Matcher, find, check,
@@ -287,7 +287,7 @@ async function oneMove(k: number, rec: Rec) {
 const done = (m: Rec) => m["result"] !== undefined && m["result"] !== "stopped" && m["result"] !== "in_progress";
 try {
   // The judges' floor first: the stored reading, minus these whole stop limits.
-  const st = await standing();
+  const st = await retried(standing, !LIVE);
   const why = floorRefusal(st, LIMITS);
   floor = { at: new Date().toISOString(), reading_at: st?.readAt ?? null, left_before: st?.left ?? null, stop_limits: LIMITS, refused: why };
   if (why) stop = `not started: ${why}`;
@@ -326,6 +326,8 @@ try {
       console.log(`move ${k}: ${rec["result"]}${rec["error"] ? ` (${rec["error"]})` : ""}; so far ${u2.searches} searches, ${u2.turns} turns, ${u2.memoryAdds} memory_add`);
     }
   }
+} catch (e) {
+  stop = `stopped: ${mask(String((e as Error).message))}`;
 } finally {
   await counter.flush().catch(() => false);
   save();
