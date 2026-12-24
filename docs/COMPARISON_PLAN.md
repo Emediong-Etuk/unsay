@@ -1,7 +1,8 @@
-# Plan: the comparison (BUILD_PROMPT section 9), not run
+# Plan: the comparison (BUILD_PROMPT section 9)
 
-Written 24 December 2026, rewritten the same day for 20 new facts. Nothing here has been run. It
-waits for your go, and for two datapacks you make by hand in the Meko portal.
+Written 24 December 2026, rewritten the same day for 20 new facts, then moved to the hackathon
+account on your decision of that day. Your go was given then, with the stop limits below. The runner
+is `scripts/comparison.ts`, rehearsed on the fake server first.
 
 20 new made-up facts, saved in a datapack with conversation search **on** (Meko's default). Then,
 on the same 20 facts, one after another: delete their memories and check; delete their
@@ -10,26 +11,29 @@ the 20 are still retrievable.
 
 ## Which account
 
-**The second account** (`MEKO_VIEWER_API_KEY`, Free tier). Its allowance covers the run with room
-to spare (below), and the hackathon account is not touched: its tally, the judges' reserve and the
-1 January reading stay as they are. The other choice is the hackathon account (Standard tier,
-5,000 searches; its counters reset on 1 January): same plan, same numbers, if you prefer it.
+**The hackathon account** (`MEKO_API_KEY`, Standard tier: 5,000 searches a month, resetting on
+1 January, so what is spent in December doesn't touch what the judges get in January). Every call
+goes into the production tally (source `script`). The run starts only if the stored portal
+reading, minus the whole stop limits, still leaves the judges' 400 searches and 300 turns.
 
-## Which datapacks: 2, both made by you in the portal
+## Which datapacks: 2
 
-`datapack_create` fails some of the time, through the API and in the portal (finding 19), so Unsay
-creates none. You make two empty ones on the second account, for example:
+1. **`unsay-comparison-old`**, conversation search left **on**. The 20 facts are saved here.
+2. **`unsay-comparison-new`**: the move's new datapack, used through the `handMade` option of
+   `prepareMove`. It must be empty; then search is switched off and read back, a full-sentence test
+   message must be marked skipped, and a search must not return it, before anything is copied.
 
-1. **`unsay-comparison-old`**: leave conversation search **on**. The 20 facts are saved here. The
-   runner refuses it unless it is empty, and reads the setting back as on before saving anything.
-2. **`unsay-comparison-new`**: the move's new datapack, through the `handMade` option of
-   `prepareMove`: refused unless it is the only one with that name and holds no conversations,
-   memories or files; then search off and read back, a full-sentence test message marked skipped,
-   and a search that does not return it, before anything is copied.
+**How they are made:** the runner creates both at the start, with the rules of
+`docs/LIVE_MOVES_PLAN.md`:
+- it lists the datapacks before each `datapack_create` and after each failure;
+- it retries a failed create at most 3 times, after waits of 1, 5 and 15 minutes;
+- if it still fails, it stops and names the datapacks to make by hand;
+- `--resume --hand-made` then uses those. Each must be the only one with its name, owned and
+  empty, and the old one must read search on.
 
-**Datapack count:** the second account used 2 of 10 on 24 Dec; **4 of 10** after you make these.
-Step 9 deletes `unsay-comparison-old`, but deleted datapacks seem to keep counting (finding 16), so
-it stays at 4 of 10. Nothing else is created or deleted.
+**Datapack count:** 2 more on the hackathon account, which has room for 42. Step 9 deletes
+`unsay-comparison-old` after the guard: its name and ID are printed, and the name must be
+`unsay-comparison-old`, with the ID the one listed under it. Nothing else is deleted.
 
 ## The steps
 
@@ -61,10 +65,9 @@ From `node scripts/plan/comparison-cost-fake.ts`:
 | Arm 3: move, 20 Checker runs, check once | 163 | 21 | 20 | 1 deleted (the old one) |
 | **All** | **243** | **41** | **20** | 2 made by you |
 
-**Stop limits** (the estimate plus about a quarter): **305 searches, 52 turns, 25 `memory_add`** on
-the second account, whatever happens. Its portal showed 0 of 1,000 searches, 20 of 1,000 turns and
-0 of 10,000 memory adds on 24 Dec (finding 22, which also says the portal may leave out or delay
-calls). Our tally for that account: at least 22 searches (Phase 0 T1 and B5) and 0 since.
+**Stop limits** (the estimate plus about a quarter): **305 searches, 52 turns, 25 `memory_add`**,
+whatever happens. The move starts only if arm 3's cost plus a quarter (204 searches, 27 turns, 25
+`memory_add`) still fits.
 
 Live Meko may cost more: a failed save is retried, the extraction waits add list calls (not
 searches), and Meko may make more or fewer than 20 memories from the 20 facts (each is recorded).
@@ -76,11 +79,14 @@ searches), and Meko may make more or fewer than 20 memories from the 20 facts (e
 - A wrong Gone (the Checker says Gone, but a list-only re-read still finds the value), a lost memory
   or a stop limit: stop, and `unsay-comparison-old` is not deleted.
 - Each check is recorded as it is, including a fact that comes back.
-- The 24-hour check of arm 2 means the run spans two days: the runner saves after each step and
-  carries on with `--resume`.
+- **The 24-hour check of arm 2 means the run spans two days.** The codes are never written down, so
+  the whole run is one process, and it saves after each step.
+  - If it stops after the facts are planted, the checks left cannot be done afterwards, and the
+    record says so.
+  - `--resume` carries on only from a stop before anything was planted (a create that kept
+    failing).
+- **Before the move**, a memory in `unsay-comparison-old` that holds a code again stops the run.
 
-## What it needs before running
+## Running it
 
-1. Your go for the run, with these stop limits, and for step 9 deleting `unsay-comparison-old`.
-2. The two datapacks made by hand on the second account, and their names.
-3. A runner, `scripts/comparison.ts`, written and rehearsed on the fake server first. Not written yet.
+`node scripts/comparison.ts --live`, which writes `evidence/comparison/comparison.json`.
