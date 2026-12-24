@@ -12,6 +12,7 @@ import { AGENTS } from "./meko/types.ts";
 import type { MekoTransport, Memory } from "./meko/types.ts";
 import type { UsageMeter } from "./meko/usage.ts";
 import { deleteOldDatapack } from "./move-delete.ts";
+import { notEmptyReason } from "./empty.ts";
 
 export const MOVE_WARNINGS = [
   "A move creates one new datapack, which uses one of the datapacks your Meko plan allows.",
@@ -28,6 +29,14 @@ export type MoveInput = {
   /** Datapacks the user owns that are not deleted, including this one. */
   ownedDatapacks: number;
   isDefault: boolean;
+  /**
+   * The new datapack was made by hand in the Meko portal, because datapack_create fails on the
+   * account (finding 19): `newName` names it, and Unsay never creates one. It is used only if it is
+   * the one datapack with that name, is not the old one, and holds no conversations, memories or
+   * files. Then the same gate as a created one: search off and read back, a full-sentence test
+   * message marked skipped, and a search that does not return it, before anything is copied.
+   */
+  handMade?: boolean;
 };
 
 /** `error` is Meko's code; `errorDetail` its detail, capped. Moved memories never hold the words. */
@@ -61,8 +70,12 @@ export async function prepareMove(w: MekoWriter, run: JobRunner, input: MoveInpu
   if (input.isDefault || input.oldName === "meko_default_datapack") return { status: "refused", reason: "Meko does not allow deleting the default datapack.", firstAid };
   if (input.ownedDatapacks <= 1) return { status: "refused", reason: "Meko does not allow deleting your last datapack.", firstAid };
 
-  // 2. Create the new datapack. If Meko refuses, stop and change nothing.
-  const created = await run.step("create_datapack", async () => {
+  // 2. Create the new datapack (or take the empty one made by hand). If either fails, stop and change nothing.
+  if (input.handMade) {
+    const picked = await run.step("hand_made_datapack", () => pickHandMade(w, old, input.newName));
+    if (!picked.id) return { status: "stopped", reason: `Unsay will not use "${input.newName}": ${picked.error}. Nothing was changed.` };
+  }
+  const created = input.handMade ? run.result<{ id: string | null; error: string | null }>("hand_made_datapack")! : await run.step("create_datapack", async () => {
     const r = await w.datapackCreate(input.newName, `Moved from ${input.oldName} by Unsay. Conversation search is switched off.`);
     if (r.ok) return { id: r.value.datapack_id, error: null };
     // A crash after Meko created it but before we recorded it: find it by name.
@@ -151,6 +164,24 @@ export async function prepareMove(w: MekoWriter, run: JobRunner, input: MoveInpu
       conversations: input.inv.conversations.length,
     },
   };
+}
+
+export type HandMadeStep = { step: string; ok: boolean; detail: Record<string, unknown> };
+
+/** Finds the datapack made by hand by its name and checks it is empty. Lists and describes only. */
+async function pickHandMade(w: MekoWriter, old: string, name: string): Promise<{ id: string | null; error: string | null; steps: HandMadeStep[] }> {
+  const steps: HandMadeStep[] = [];
+  const no = (error: string) => ({ id: null, error, steps });
+  if (name === "meko_default_datapack") return no("it is the default datapack");
+  const list = await w.datapackList();
+  if (!list.ok) { steps.push({ step: "datapack_list", ok: false, detail: { error: list.error.code } }); return no("the datapacks could not be listed"); }
+  const found = list.value.filter((d) => d.datapack_name === name);
+  steps.push({ step: "datapack_list", ok: found.length === 1, detail: { found: found.length } });
+  if (found.length !== 1) return no(found.length === 0 ? "no datapack has that name (Unsay does not create it)" : "more than one datapack has that name");
+  const id = found[0]!.datapack_id;
+  if (id === old) return no("it is the datapack being moved");
+  const why = await notEmptyReason(w, id, (step, ok, detail = {}) => steps.push({ step, ok, detail }));
+  return why ? no(why) : { id, error: null, steps };
 }
 
 async function copyOne(w: MekoWriter, run: JobRunner, neu: string, r: Memory, stepKey: string): Promise<MoveCopy> {

@@ -177,3 +177,88 @@ test("crash recovery, move: crash after every step, resume, no duplicate datapac
   t.diagnostic(`crash points tried: ${crashes}`);
   assert.ok(crashes >= 10, `tried ${crashes} crash points`);
 });
+
+// ---------- a new datapack made by hand in the portal (finding 19: datapack_create fails there)
+
+const handInput = (s: Awaited<ReturnType<typeof setup>>, newName = "made-by-hand") => ({ ...input(s), newName, handMade: true });
+const creates = (s: Awaited<ReturnType<typeof setup>>) => s.meter.counts["datapack_create"] ?? 0;
+
+test("move, hand-made datapack: an empty one is checked, gated and used; Unsay creates no datapack; step 9 still runs", async () => {
+  const s = await setup();
+  const made = await datapack(s.w, "made-by-hand", false); // the user, in the portal: search left on
+  const before = creates(s);
+  const run = open(s);
+  const res = await prepareMove(s.w, run, handInput(s), s.m);
+  assert.equal(res.status, "ready_to_check");
+  if (res.status !== "ready_to_check") return;
+  assert.equal(res.newDatapackId, made);
+  assert.equal(creates(s), before, "datapack_create never called");
+  assert.deepEqual(res.gate, { describeOptOut: true, testSkipped: true, searchReturnedTest: false, testMemoriesDeleted: res.gate.testMemoriesDeleted });
+  assert.equal(val(await s.r.datapackDescribe(made)).conversation_search_opt_out, true, "search switched off and read back");
+  const steps = run.result<{ steps: { step: string; ok: boolean }[] }>("hand_made_datapack")!.steps;
+  assert.deepEqual(steps.map((x) => x.step), ["datapack_list", "conversation_list", "memory_get_all", "promoted memories", "datapack_describe"]);
+  assert.ok(steps.every((x) => x.ok));
+  assert.ok(!JSON.stringify(steps).includes("postgres"), "no connection string kept");
+  assert.equal(res.keptAllMatched, true);
+  assert.deepEqual(val(await s.r.memoryPage(made, 1)).rows.map((r) => r.data).sort(), [...KEEP].sort());
+  const { check } = await import("../src/checker.ts");
+  const { checkerHelpers } = await import("../src/checker-helpers.ts");
+  const rep = await run.step("check_new", async () => check(s.r, { datapackId: made, label: LABEL, matcher: s.m, myUserId: s.owner.userId, helpers: checkerHelpers(s.w, s.clock), now: () => s.fake.now }));
+  assert.equal(rep.passed, true);
+  const done = await finishMove(run, s.owner.transport, s.guard, s.meter, s.r, "old-pack");
+  assert.equal(done.deleted, "deleted");
+  assert.equal(done.oldIdRefused, true);
+  assert.equal(done.newDatapackId, made);
+});
+
+test("move, hand-made datapack: refused if it holds a conversation, a memory or a shared memory; nothing is saved or switched", async () => {
+  for (const fill of ["conversation", "memory", "promoted"] as const) {
+    const s = await setup();
+    const made = await datapack(s.w, "made-by-hand", false);
+    if (fill === "conversation") val(await s.w.conversationCreate(made, WRITER, "already here"));
+    else {
+      const id = val(await s.w.memoryAdd(made, WRITER, "Something the user already keeps here"))[0]!.id;
+      if (fill === "promoted") val(await s.w.memoryPromote(made, [id], WRITER));
+    }
+    const mems = () => s.r.memoryPage(made, 1, 100, { promoted: false }).then((r) => val(r).rows.length);
+    const memsBefore = await mems();
+    const turnsBefore = s.meter.counts["conversation_add_message"] ?? 0;
+    const res = await prepareMove(s.w, open(s), handInput(s), s.m);
+    assert.equal(res.status, "stopped", fill);
+    if (res.status !== "stopped") continue;
+    assert.match(res.reason, /already holds/);
+    assert.equal(res.newDatapackId, undefined);
+    assert.equal(val(await s.r.datapackDescribe(made)).conversation_search_opt_out ?? false, false, `${fill}: setting not touched`);
+    assert.equal(s.meter.counts["conversation_add_message"] ?? 0, turnsBefore, `${fill}: no test message`);
+    assert.equal(await mems(), memsBefore, `${fill}: nothing copied`);
+  }
+});
+
+test("move, hand-made datapack: missing, named twice, or the old one itself is refused, and none is created", async () => {
+  const s = await setup();
+  const before = creates(s);
+  const missing = await prepareMove(s.w, open(s), handInput(s, "not-made-yet"), s.m);
+  assert.equal(missing.status, "stopped");
+  assert.match((missing as { reason: string }).reason, /no datapack has that name/);
+  const self = await prepareMove(s.w, open(s, new MemoryJobStore()), handInput(s, "old-pack"), s.m);
+  assert.match((self as { reason: string }).reason, /being moved/);
+  assert.equal(creates(s), before, "Unsay created no datapack");
+  await datapack(s.w, "twice", false);
+  await datapack(s.w, "twice", false).catch(() => null);
+  const n = val(await s.r.datapackList()).filter((d) => d.datapack_name === "twice").length;
+  if (n === 2) {
+    const twice = await prepareMove(s.w, open(s, new MemoryJobStore()), handInput(s, "twice"), s.m);
+    assert.match((twice as { reason: string }).reason, /more than one/);
+  }
+});
+
+test("move, hand-made datapack: stops before copying if the test message is not marked skipped", async () => {
+  const s = await setup();
+  const made = await datapack(s.w, "made-by-hand", false);
+  const orig = s.w.addMessage.bind(s.w);
+  s.w.addMessage = (async (...a: Parameters<typeof orig>) => { const r = await orig(...a); if (r.ok) delete (r.value as { conversation_search_skipped?: string }).conversation_search_skipped; return r; }) as typeof orig;
+  const res = await prepareMove(s.w, open(s), handInput(s), s.m);
+  assert.equal(res.status, "stopped");
+  assert.match((res as { reason: string }).reason, /could not prove/);
+  assert.equal(val(await s.r.memoryPage(made, 1)).rows.filter((r) => KEEP.includes(r.data)).length, 0, "nothing copied");
+});

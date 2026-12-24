@@ -6,6 +6,7 @@
 import { randomBytes } from "node:crypto";
 import type { MekoReader, MekoWriter } from "./meko/client.ts";
 import type { Matcher } from "./matcher.ts";
+import { notEmptyReason } from "./empty.ts";
 import { DEFAULT_EXTRACTION_WAIT_MS } from "./remover.ts";
 
 export const LOG_NAME = "unsay-log";
@@ -241,24 +242,8 @@ export async function adoptLog(r: MekoReader, w: MekoWriter, now: () => number =
   const id = found[0]!.datapack_id;
 
   // 2. Empty?
-  const convs = await r.conversationList(id, { limit: 200, agentId: AGENTS_FOR_LISTING });
-  if (!convs.ok) { note("conversation_list", false, { error: convs.error.code }); return stop("its conversations could not be listed", id); }
-  const nConv = convs.value.conversations.length + (convs.value.has_more ? 1 : 0);
-  note("conversation_list", nConv === 0, { conversations: convs.value.conversations.length, has_more: convs.value.has_more });
-  if (nConv > 0) return stop("it already holds conversations", id);
-  for (const promoted of [false, true]) {
-    const mem = await r.memoryPage(id, 1, 100, { promoted, agentId: AGENTS_FOR_LISTING });
-    if (!mem.ok) { note(promoted ? "promoted memories" : "memory_get_all", false, { error: mem.error.code }); return stop("its memories could not be listed", id); }
-    const n = Math.max(mem.value.total ?? 0, mem.value.rows.length);
-    note(promoted ? "promoted memories" : "memory_get_all", n === 0, { memories: n });
-    if (n > 0) return stop(promoted ? "it already holds shared memories" : "it already holds memories", id);
-  }
-  const d0 = await r.datapackDescribe(id);
-  if (!d0.ok) { note("datapack_describe", false, { error: d0.error.code }); return stop("it could not be described", id); }
-  const files = Number((d0.value as Record<string, unknown>)["knowledge_base_file_count"] ?? 0);
-  const memCount = Number(d0.value.memory_count ?? 0);
-  note("datapack_describe", files === 0 && memCount === 0, { memory_count: memCount, knowledge_base_file_count: files, conversation_search_opt_out: d0.value.conversation_search_opt_out ?? null });
-  if (files > 0 || memCount > 0) return stop("it already holds memories or files", id);
+  const why = await notEmptyReason(r, id, note);
+  if (why) return stop(why, id);
 
   // 3. Search off, read back.
   const up = await w.setConversationSearchOptOut(id, true);
@@ -279,5 +264,3 @@ export async function adoptLog(r: MekoReader, w: MekoWriter, now: () => number =
   if (!skipped) return stop("the probe was not marked skipped: nothing else will be saved", id);
   return { ok: true, datapackId: id, refused: null, steps };
 }
-/** Listing does not filter by agent (the Finder lists everything with its own id). */
-const AGENTS_FOR_LISTING = "unsay_finder";
