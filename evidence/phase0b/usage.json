@@ -22,7 +22,9 @@
     "REST GET /billing/summary": 1,
     "memory_get_by_id": 32,
     "memory_update": 2,
-    "datapack_share": 1
+    "datapack_share": 1,
+    "REST GET /datapacks/{id}/amp/core-budget": 1,
+    "REST GET /datapacks/{id}/amp/clusters": 1
   },
   "log": [
     {
@@ -2469,6 +2471,16 @@
       "at": "2026-12-23T14:02:18.144Z",
       "tool": "datapack_create",
       "label": "log create"
+    },
+    {
+      "at": "2026-12-24T06:56:41.122Z",
+      "tool": "REST GET /datapacks/{id}/amp/core-budget",
+      "label": "amp re-check 24 Dec"
+    },
+    {
+      "at": "2026-12-24T06:56:41.483Z",
+      "tool": "REST GET /datapacks/{id}/amp/clusters",
+      "label": "amp re-check 24 Dec"
     }
   ]
 }
