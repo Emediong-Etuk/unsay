@@ -1,7 +1,14 @@
-# Plan: 3 live moves on the second account (not run, waiting for your go)
+# Plan: 3 live moves on the second account
 
-Written 22 December 2026, rewritten the same day from 5 moves down to 3 (6 datapacks). Nothing
-here has been run. If the second account's datapack limit allows more, say so and the plan goes
+**Status, 24 Dec 2026:** run with your go (`node scripts/live-moves.ts --live 3`), and **stopped at
+the first step**: `datapack_create` for `unsay-move-1-old` answered `INTERNAL_ERROR` at 07:00:22 UTC
+(finding 19). 0 searches, 0 turns, 0 `memory_add`; nothing was created or deleted. Results:
+`evidence/moves/live-moves.json`. Not retried: that waits for your word. A move can now use an
+empty datapack made by hand for the new one (`handMade` in `prepareMove`), but the runner still
+creates both of each move's datapacks itself.
+
+Written 22 December 2026, rewritten the same day from 5 moves down to 3 (6 datapacks).
+If the second account's datapack limit allows more, say so and the plan goes
 back up; the per-move numbers below do not change.
 
 ## Where

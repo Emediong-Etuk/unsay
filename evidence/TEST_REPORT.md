@@ -31,7 +31,7 @@ Times are UTC. Commits are on `master` at https://github.com/Emediong-Etuk/unsay
 | unsay-log retry (live) | **`INTERNAL_ERROR` again**, 3 of 3 tries over two days (finding 19) | 23 Dec 2026, 14:02 UTC | `node scripts/create-log.ts` | `evidence/log/unsay-log.json` |
 | Learning from each job, section 6.6 (fake Meko) | **20 of 20 Gone.** First 10 jobs: 39.9 s in the Remover, 2 memory listings on average; next 10, with the wait from unsay-log: 27 s, 2 listings. Every receipt read back from `artifact_get` intact | 23 Dec 2026, run 13 | `npm run learning-fake` | `evidence/learning/learning-fake.json` |
 | Pre-publish history scan | 81 commits, 488 files across history: **1 finding**, a personal email address in `scripts/phase0b-viewer.ts` in 73 commits (removed from the current file; the old commits still hold it). No key, database address or signing key in any commit | 23 Dec 2026, run 14 | `npm run prepublish-check` | its output |
-| **All tests** | **203 passed, 0 failed, 0 skipped** (155 Node, 48 browser: 16 each in Chrome, Firefox and WebKit); the load runs are not counted again | 23 Dec 2026, run 15 | | |
+| **All tests** | **207 passed, 0 failed, 0 skipped** (159 Node, 48 browser: 16 each in Chrome, Firefox and WebKit); the load runs are not counted again | 24 Dec 2026, run 17 (one WebKit failure on the first try, listed there) | | |
 | *Earlier total* | *197 passed, 0 failed, 0 skipped (149 Node, 48 browser)* | *23 Dec 2026, run 14* | | |
 | *Earlier total* | *196 passed, 0 failed, 0 skipped (148 Node, 48 browser)* | *23 Dec 2026, run 13* | | |
 | *Earlier total* | *190 passed, 0 failed, 0 skipped (142 Node, 48 browser)* | *23 Dec 2026, run 12* | | |
@@ -569,3 +569,39 @@ No Meko calls. Everything below is read from `evidence/jobs/live-jobs.json`.
   any job is neither Gone nor Can't tell after follow-ups, if a Can't tell receipt has any other
   cause than a control that did not come back with nothing found, or if no other job shares the
   label. The full reasoning stays here.
+
+## Run 17: portal readings, the hand-made datapack for a move, AMP, the live moves, the comparison plan
+
+24 Dec 2026. Commits `be829ec` to `165cb42` and the commit after it.
+
+- **Portal readings** (by the project owner, about 06:35 UTC): recorded as finding 22. Both
+  accounts show 0 memory searches, although our tally counts 408 memory searches, 51 knowledge
+  searches and 153 turns on the hackathon account since the 22 Dec reading, and Phase 0 T1 and B5
+  searched on the second. Not stored with set-allowance. `docs/DEPLOY.md`: read the portal again on
+  or after the 1 January reset, then run set-allowance, before the live demo goes on.
+- **A move into a datapack made by hand** (`handMade` in `prepareMove`, `packages/core/src/move.ts`):
+  found by name, never created, refused unless it is the only one with that name, is not the old
+  one and holds no conversations, memories or files (the check `adoptLog` uses, now shared in
+  `packages/core/src/empty.ts`); then the same gate as a created one. Four new fake-server tests:
+  an empty one is used and the move finishes, with no `datapack_create`; one holding a conversation,
+  a memory or a shared memory is refused without touching it; a missing name, a name used twice or
+  the old datapack itself is refused; a test message not marked skipped stops it before copying.
+  Not used live.
+- **AMP, re-checked once** on the Standard tier, 06:56 UTC: the same two read-only GETs as finding 20
+  (`scripts/amp-check.ts`), no searches. Both answered `404 Not Found`. One DNS error before the
+  first request reached Meko, then a retry. `evidence/phase0b/amp_recheck_2026-12-24.json`.
+- **Live moves**, with your go: `scripts/live-moves.ts`, rehearsed first on the fake server: 3 of 3
+  Gone, at 18 searches, 4 turns and 13 `memory_add` a move; `--fault create-fail`, `wrong-gone` and
+  `not-there` each stop the run before the old datapack is deleted. **Live, it stopped at the first
+  step:** `datapack_create` for `unsay-move-1-old` answered `INTERNAL_ERROR` at 07:00:22 UTC (finding
+  19). 0 searches, 0 turns, 0 `memory_add`; a list-only `datapack_list` afterwards showed no
+  `unsay-move-*` datapack. Not retried. `evidence/moves/live-moves.json`.
+- **The comparison plan**: `docs/COMPARISON_PLAN.md`, from `node scripts/plan/comparison-cost-fake.ts`:
+  223 searches, 21 turns and 20 `memory_add` on the second account, stop limits 280, 27 and 25, one
+  datapack made by hand. Not run.
+- **Tests:** `npm test` **159 passed, 0 failed**. Browsers, after a new build (the first build
+  attempt crashed with Windows code 0xC0000409 and passed on the retry): **Chrome 16 of 16, Firefox
+  16 of 16, WebKit 16 of 16 on the second try.** **Failure:** WebKit's first try had 1 failure, "the
+  picture plays once" (`apps/web/e2e/site.spec.ts:21`): "Still found" was not visible within its
+  4-second timeout. Nothing in the picture changed in this run; the rerun passed 16 of 16. Not
+  fixed: if it fails again, the timeout is the first thing to look at.

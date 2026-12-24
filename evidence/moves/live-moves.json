@@ -1,0 +1,60 @@
+{
+ "plan": "docs/LIVE_MOVES_PLAN.md",
+ "mode": "live",
+ "account": "second account (MEKO_VIEWER_API_KEY)",
+ "started": "2026-12-24T07:00:15.718Z",
+ "ended": "2026-12-24T07:00:23.241Z",
+ "moves_asked": 3,
+ "moves_run": 1,
+ "stopped": "move 1: datapack_create answered INTERNAL_ERROR",
+ "results": {
+  "stopped": 1
+ },
+ "limits": {
+  "searches": 75,
+  "turns": 21,
+  "memoryAdds": 50
+ },
+ "used": {
+  "searches": 0,
+  "turns": 0,
+  "memoryAdds": 0
+ },
+ "calls": {
+  "datapack_list": 2,
+  "datapack_create": 1
+ },
+ "note": "No target code is recorded anywhere: only counts, outcomes and receipts. The 3 new datapacks are kept.",
+ "moves": [
+  {
+   "move": 1,
+   "started": "2026-12-24T07:00:22.794Z",
+   "create_old": {
+    "at": "2026-12-24T07:00:22.795Z",
+    "error": {
+     "code": "INTERNAL_ERROR",
+     "detail": "Could not create the datapack. Please try again."
+    }
+   },
+   "result": "stopped",
+   "error": "datapack_create answered INTERNAL_ERROR",
+   "error_meko": {
+    "code": "INTERNAL_ERROR",
+    "detail": "Could not create the datapack. Please try again."
+   },
+   "seconds": 0.4,
+   "calls": {
+    "datapack_create": 1
+   }
+  }
+ ],
+ "after_stop": {
+  "at": "2026-12-24T07:01:26.672Z",
+  "datapacks_listed": 3,
+  "owned": 2,
+  "unsay_move_listed": 0,
+  "phase0_t1_datapack_listed": true,
+  "phase0_t4_datapack_listed": true,
+  "why": "list-only check that nothing was half-created (as in finding 19); no search"
+ }
+}

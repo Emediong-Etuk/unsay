@@ -1,0 +1,13 @@
+{
+ "account": "second account",
+ "by_tool": {
+  "datapack_list": 2,
+  "datapack_create": 1
+ },
+ "used": {
+  "searches": 0,
+  "turns": 0,
+  "memoryAdds": 0
+ },
+ "at": "2026-12-24T07:01:26.672Z"
+}
