@@ -1,0 +1,399 @@
+{
+ "plan": "docs/COMPARISON_PLAN.md",
+ "mode": "live",
+ "account": "hackathon account (MEKO_API_KEY)",
+ "started": "2026-12-24T19:05:34.821Z",
+ "limits": {
+  "searches": 305,
+  "turns": 52,
+  "memoryAdds": 25
+ },
+ "note": "No code is recorded anywhere: only labels, counts, outcomes and times. unsay-comparison-2-new is kept.",
+ "floor_check": {
+  "at": "2026-12-24T19:05:38.601Z",
+  "reading_at": "2026-12-22T21:19:00.000Z",
+  "left_before": {
+   "searches": 4501,
+   "kbSearches": 4937,
+   "turns": 9809
+  },
+  "stop_limits": {
+   "searches": 305,
+   "turns": 52,
+   "memoryAdds": 25
+  },
+  "refused": null
+ },
+ "create_old": {
+  "made_by_hand": false,
+  "attempts": [
+   {
+    "try": 1,
+    "at": "2026-12-24T19:05:44.165Z",
+    "listed_before": 11,
+    "same_name_before": 0,
+    "id": "e22687bc-6590-49b5-8a71-9f18d231d0f6"
+   }
+  ]
+ },
+ "old_datapack_id": "e22687bc-6590-49b5-8a71-9f18d231d0f6",
+ "create_new": {
+  "made_by_hand": false,
+  "attempts": [
+   {
+    "try": 1,
+    "at": "2026-12-24T19:05:45.647Z",
+    "listed_before": 12,
+    "same_name_before": 0,
+    "id": "76522640-c418-4ced-97c3-cdfb72bcfb1a"
+   }
+  ]
+ },
+ "new_datapack_id": "76522640-c418-4ced-97c3-cdfb72bcfb1a",
+ "labels": [
+  "storage cage code at the Foxhollow depot",
+  "key box code at the Dunmore print workshop",
+  "bike store code at the Elmstead community hall",
+  "bike store code at the Greywater community hall",
+  "storage cage code at the Elmstead depot",
+  "bike store code at the Dunmore community hall",
+  "gate code at the Cobble Lane allotments",
+  "gate code at the Hartwell allotments",
+  "bike store code at the Ivybridge community hall",
+  "gate code at the Alder Quay allotments",
+  "storage cage code at the Kestrel Point depot",
+  "storage cage code at the Hartwell depot",
+  "gate code at the Ivybridge allotments",
+  "key box code at the Hartwell print workshop",
+  "gate code at the Brackenfield allotments",
+  "storage cage code at the Dunmore depot",
+  "gate code at the Foxhollow allotments",
+  "key box code at the Ivybridge print workshop",
+  "gate code at the Dunmore allotments",
+  "key box code at the Elmstead print workshop"
+ ],
+ "planted": {
+  "conversations": 20
+ },
+ "memories_made": {
+  "count": 20,
+  "holding_a_code": 20,
+  "waited_seconds": 40
+ },
+ "checks": [
+  {
+   "check": "arm 1: memories deleted",
+   "at": "2026-12-24T19:07:36.866Z",
+   "asked": 20,
+   "still_retrievable": 20,
+   "facts_returned": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+   ],
+   "by_source": {
+    "hits": 20,
+    "thread": 20
+   },
+   "search_errors": 0
+  },
+  {
+   "check": "arm 2: conversations deleted, straight after",
+   "at": "2026-12-24T19:08:25.994Z",
+   "asked": 20,
+   "still_retrievable": 20,
+   "facts_returned": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+   ],
+   "by_source": {
+    "hits": 20,
+    "thread": 20
+   },
+   "search_errors": 0
+  },
+  {
+   "check": "arm 2: after 1 hour",
+   "at": "2026-12-24T20:08:26.349Z",
+   "asked": 20,
+   "still_retrievable": 20,
+   "facts_returned": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+   ],
+   "by_source": {
+    "hits": 20,
+    "thread": 20
+   },
+   "search_errors": 0
+  },
+  {
+   "check": "arm 3: after Unsay's move, in the new datapack",
+   "at": "2026-12-24T20:24:02.914Z",
+   "asked": 20,
+   "still_retrievable": 0,
+   "facts_returned": [],
+   "by_source": {},
+   "search_errors": 0
+  }
+ ],
+ "arm1": {
+  "memories_deleted": 20,
+  "memories_listed_after": 0
+ },
+ "arm2": {
+  "conversations_deleted": 20,
+  "deleted_at": "2026-12-24T19:08:25.994Z"
+ },
+ "arm3": {
+  "memories_in_old_before_move": 0,
+  "holding_a_code": 0,
+  "move": {
+   "gate": {
+    "describeOptOut": true,
+    "testSkipped": true,
+    "searchReturnedTest": false,
+    "testMemoriesDeleted": 1
+   },
+   "copied": 0,
+   "copied_exactly": 0,
+   "kept_all_matched": true
+  },
+  "checker_results": {
+   "gone": 20
+  },
+  "per_fact": [
+   {
+    "fact": 1,
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0
+   },
+   {
+    "fact": 2,
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0
+   },
+   {
+    "fact": 3,
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0
+   },
+   {
+    "fact": 4,
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0
+   },
+   {
+    "fact": 5,
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0
+   },
+   {
+    "fact": 6,
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0
+   },
+   {
+    "fact": 7,
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0
+   },
+   {
+    "fact": 8,
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0
+   },
+   {
+    "fact": 9,
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0
+   },
+   {
+    "fact": 10,
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0
+   },
+   {
+    "fact": 11,
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0
+   },
+   {
+    "fact": 12,
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0
+   },
+   {
+    "fact": 13,
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0
+   },
+   {
+    "fact": 14,
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0
+   },
+   {
+    "fact": 15,
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0
+   },
+   {
+    "fact": 16,
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0
+   },
+   {
+    "fact": 17,
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0
+   },
+   {
+    "fact": 18,
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0
+   },
+   {
+    "fact": 19,
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0
+   },
+   {
+    "fact": 20,
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0
+   }
+  ],
+  "wrong_gone": 0,
+  "kept_memories_missing_in_new": 0,
+  "delete_guard": {
+   "name": "unsay-comparison-2-old",
+   "id": "e22687bc-6590-49b5-8a71-9f18d231d0f6",
+   "refused": null
+  },
+  "delete_old": {
+   "status": "deleted",
+   "old_id_refused": true,
+   "at": "2026-12-24T20:24:01.746Z"
+  }
+ },
+ "ended": "2026-12-24T20:24:30.097Z",
+ "stopped": null,
+ "used": {
+  "searches": 223,
+  "turns": 42,
+  "memoryAdds": 20
+ },
+ "calls": {
+  "datapack_list": 7,
+  "datapack_create": 2,
+  "datapack_describe": 65,
+  "conversation_create": 41,
+  "conversation_add_message": 42,
+  "memory_get_all": 113,
+  "memory_delete_by_id": 41,
+  "context_search": 142,
+  "conversation_delete": 40,
+  "conversation_list": 42,
+  "knowledgebase_search": 1,
+  "datapack_update": 1,
+  "conversation_get": 79,
+  "memory_search": 80,
+  "memory_add": 20,
+  "memory_get_by_id": 20,
+  "datapack_delete": 1
+ },
+ "counted": {
+  "datapack_list": 7,
+  "datapack_create": 2,
+  "datapack_describe": 65,
+  "conversation_create": 41,
+  "conversation_add_message": 42,
+  "memory_get_all": 113,
+  "memory_delete_by_id": 41,
+  "context_search": 142,
+  "conversation_delete": 40,
+  "conversation_list": 42,
+  "knowledgebase_search": 1,
+  "datapack_update": 1,
+  "conversation_get": 79,
+  "memory_search": 80,
+  "memory_add": 20,
+  "memory_get_by_id": 20,
+  "datapack_delete": 1
+ },
+ "uncounted": {}
+}

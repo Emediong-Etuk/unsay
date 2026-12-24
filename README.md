@@ -93,9 +93,10 @@ Every run, with its command, date and commit: [`evidence/TEST_REPORT.md`](eviden
 | Learning from each job (fake server, 20 jobs) | First 10 jobs: 39.9 s in the Remover and 2 memory listings on average; next 10, with the wait set from unsay-log: 27 s and 2 listings; 20 of 20 Gone. The fake server's extraction time is fixed, so this shows the mechanism, not Meko's timings |
 | Tests on the fake server | 159 Node tests passed, including the Postgres store on a Neon test branch, and 16 of 16 browser tests in each of Chrome, Firefox and WebKit; 0 failed |
 | 25 visitors at once, with room for 3 runs | 3 started, 22 refused, and the judges' floor held, on files and on Postgres; a restarted server still refused |
+| The comparison, live, 24 Dec: 20 new facts, one route after another | Memories deleted: 20 of 20 still retrievable. Conversations also deleted: 20 of 20 straight after, 20 of 20 after 1 hour. After Unsay's move: 0 of 20, with 20 of 20 Gone and 0 wrong Gone |
 
-The comparison (deleting the memory only, also deleting the conversation, and Unsay, on the same
-20 facts) is planned in `docs/COMPARISON_PLAN.md`, not run.
+How the comparison ran is in `docs/COMPARISON_PLAN.md`. A first try stopped partway and is kept
+apart (TEST_REPORT, run 19).
 
 ## How to verify
 

@@ -700,3 +700,44 @@ to the hackathon account (Standard tier; its counters reset on 1 January).
     is out of date (noted in its `after_stop`).
   - **Left in place:** `unsay-comparison-old` (search on, 0 memories, conversations deleted; not
     deleted, since its move never ran) and `unsay-comparison-new` (empty).
+
+## Run 20: the comparison, second run, in full (live)
+
+24 Dec 2026, 19:05:34 to 20:24:30 UTC, on the hackathon account, started by the project owner in a
+separate command window (`node scripts\comparison.ts --live`). Results in
+`evidence/comparison/comparison-2.json`. Same plan and stop limits as the first run (305 searches,
+52 turns, 25 `memory_add`).
+
+- **Floor check:** the reading of 22 Dec 21:19 UTC left 4,501 searches, 4,937 knowledge searches
+  and 9,809 turns; minus the stop limits, above the judges' floor.
+- **Datapacks:** `unsay-comparison-2-old` and `unsay-comparison-2-new` were both created on the
+  first try (19:05:44 and 19:05:45 UTC); no `datapack_create` failures.
+- **Planted:** 20 facts in 20 conversations; Meko made 20 memories, each holding a code, within 40
+  seconds of waiting.
+- **Arm 1**, 20 memories deleted (0 listed after), 19:07:36 UTC: **20 of 20 still retrievable**,
+  all from the conversation bucket (`thread`).
+- **Arm 2**, 20 conversations deleted at 19:08:25 UTC:
+  - straight after: **20 of 20 still retrievable**, all from `thread`;
+  - after 1 hour (20:08:26 UTC): **20 of 20 still retrievable**, all from `thread`.
+- **Arm 3**, Unsay's move:
+  - before it, 0 memories in the old datapack, none holding a code (the "memory holds a code again"
+    stop did not trigger);
+  - the new datapack's gate passed (search off read back, test message skipped, not returned by
+    search); 0 kept memories to copy;
+  - the Checker: **20 of 20 Gone**, each passed, 0 still listed after, 0 wrong Gone, 0 kept memories
+    missing;
+  - the delete guard passed for `unsay-comparison-2-old` (e22687bc-6590-49b5-8a71-9f18d231d0f6);
+    it was deleted at 20:24:01 UTC and its ID was then refused;
+  - asked in the new datapack, 20:24:02 UTC: **0 of 20 still retrievable**, 0 search errors.
+- **Spent:** 223 searches, 42 turns and 20 `memory_add`; nothing uncounted. The production tally
+  read afterwards moved from 4,501 / 4,937 / 9,809 left to 4,279 / 4,936 / 9,767 (222 searches,
+  1 knowledge search, 42 turns), which matches.
+  - The fake-server rehearsal used 41 turns. The call counts show 41 `conversation_create` and 42
+    `conversation_add_message` against 40 `conversation_delete`. That points to one save being
+    retried after `not_found`, as the runner allows. The runner does not log retries, so this is
+    read from the counts, not recorded directly.
+- **Leak check** of the results file: 0 codes, 0 connection strings, 0 emails.
+- **README:** a new row states this run's numbers, and `npm run evidence` recalculates them from
+  the file ("All 19 README numbers match the evidence").
+- **Kept:** `unsay-comparison-2-new` (holds no copy of the 20 facts). `unsay-comparison-old`
+  and `unsay-comparison-new` wait for the 24-hour check (from 17:43:43 UTC on 25 Dec).

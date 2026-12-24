@@ -106,6 +106,19 @@ const fuLost = fus.reduce((a: number, f: any) => a + (f.memories_lost ?? 0), 0);
 const lf6 = j("evidence/learning/learning-fake.json");
 claim("learning", `First 10 jobs: ${lf6.first_10.avg_remover_seconds} s in the Remover and ${lf6.first_10.avg_memory_listings} memory listings on average; next 10, with the wait set from unsay-log: ${lf6.next_10.avg_remover_seconds} s and ${lf6.next_10.avg_memory_listings} listings; ${lf6.first_10.gone + lf6.next_10.gone} of 20 Gone`);
 
+// The comparison (second, full run).
+{
+  const cp = j("evidence/comparison/comparison-2.json");
+  if (cp.stopped !== null || cp.mode !== "live" || Object.keys(cp.uncounted ?? {}).length) throw new Error("comparison-2: not a finished, fully counted live run");
+  const at = (name: string) => { const c = cp.checks.find((x: any) => x.check === name); if (!c || c.asked !== cp.labels.length || c.search_errors !== 0) throw new Error(`comparison-2: check "${name}" missing or incomplete`); return c.still_retrievable; };
+  const pf = cp.arm3.per_fact;
+  const gone = pf.filter((f: any) => f.result === "gone" && f.passed).length;
+  const wrong = pf.filter((f: any) => f.result === "gone" && f.still_listed_after > 0).length;
+  if (wrong !== cp.arm3.wrong_gone) throw new Error("comparison-2: wrong Gone count differs");
+  const n = cp.labels.length;
+  claim("comparison", `Memories deleted: ${at("arm 1: memories deleted")} of ${n} still retrievable. Conversations also deleted: ${at("arm 2: conversations deleted, straight after")} of ${n} straight after, ${at("arm 2: after 1 hour")} of ${n} after 1 hour. After Unsay's move: ${at("arm 3: after Unsay's move, in the new datapack")} of ${n}, with ${gone} of ${pf.length} Gone and ${wrong} wrong Gone`);
+}
+
 let bad = 0;
 for (const c of claims) {
   const ok = readme.includes(c.text);

@@ -107,6 +107,16 @@ TEST_REPORT run 19:
 `unsay-comparison-2-old`, after its move has been checked. You start it yourself in a separate
 command window, so nothing stops it for memory.
 
+**The second run finished**, 24 Dec, 19:05 to 20:24 UTC (TEST_REPORT run 20). Still retrievable,
+of 20:
+- memories deleted: 20;
+- conversations also deleted, straight after: 20;
+- after 1 hour: 20;
+- after Unsay's move: 0. All 20 were Gone, with 0 wrong Gone.
+
+It spent 223 searches, 42 turns and 20 `memory_add`, all counted. Both creates worked on the first
+try. `unsay-comparison-2-old` was deleted after the move was checked.
+
 **The 24-hour check, on the first run's datapack** (`scripts/comparison-24h.ts`):
 - **When:** at or after 17:43:43 UTC on 25 Dec, 24 hours after its conversation deletes.
 - **Checks before any call:**
