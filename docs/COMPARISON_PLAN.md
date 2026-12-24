@@ -91,3 +91,33 @@ searches), and Meko may make more or fewer than 20 memories from the 20 facts (e
 ## Running it
 
 `node scripts/comparison.ts --live`, which writes `evidence/comparison/comparison.json`.
+
+## The first run, and the second (24 Dec 2026)
+
+**The first live run stopped partway.** Claude Code stopped the runner during arm 2's 1-hour wait
+because the laptop was low on memory. Recorded in `evidence/comparison/comparison.json` and
+TEST_REPORT run 19:
+- arm 1: 20 of 20 still retrievable;
+- arm 2, straight after: 20 of 20 still retrievable;
+- the rest can't be resumed.
+
+**The second run is the full plan again**, under new names: `unsay-comparison-2-old` and
+`unsay-comparison-2-new`, with the same steps and the same stop limits (305 searches, 52 turns,
+25 `memory_add`). Results go to `evidence/comparison/comparison-2.json`. Its delete guard allows only
+`unsay-comparison-2-old`, after its move has been checked. You start it yourself in a separate
+command window, so nothing stops it for memory.
+
+**The 24-hour check, on the first run's datapack** (`scripts/comparison-24h.ts`):
+- **When:** at or after 17:43:43 UTC on 25 Dec, 24 hours after its conversation deletes.
+- **Checks before any call:**
+  - the 20 recorded labels must be different, and none may be part of another;
+  - the floor must hold.
+- **The ask:** each fact's question, once. The codes are gone, so a fact counts as still
+  retrievable if a passage gives a code of the facts' shape right after that fact's label, in the
+  same sentence.
+- **Recorded:** yes or no per fact, never a code.
+- **Cost:** 20 searches; stop limit 25 searches, 0 turns, 0 `memory_add`.
+- **Also recorded:** whether `unsay-comparison-new` is still empty.
+- **Then, with your go:** delete `unsay-comparison-old`, and `unsay-comparison-new` if it is still
+  empty and unused. Both through `scripts/delete-datapack.ts`, which matches the ID and the exact
+  name, refuses protected names, and prints the name and ID first.

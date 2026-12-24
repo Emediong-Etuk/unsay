@@ -7,13 +7,13 @@
 //   node scripts/comparison.ts --live --resume --hand-made
 //
 // 20 new made-up facts (a label and a new code each), saved as 20 conversations in
-// unsay-comparison-old, conversation search on. Then, on the same 20 facts:
+// unsay-comparison-2-old, conversation search on. Then, on the same 20 facts:
 //   arm 1: delete every memory in the datapack (all were made from the facts), ask once;
 //   arm 2: delete the 20 conversations, ask straight after and after 1 hour (no 24-hour check:
 //          decided 24 Dec, so the run ends in one process; findings 7, 13 and 14 cover longer);
-//   arm 3: Unsay's move into unsay-comparison-new (prepareMove, hand-made route), the Checker (full
+//   arm 3: Unsay's move into unsay-comparison-2-new (prepareMove, hand-made route), the Checker (full
 //          plan, with controls) for each fact there, a list-only re-read for each fact, then, after
-//          the delete guard (the name is unsay-comparison-old and the ID is the one listed with it),
+//          the delete guard (the name is unsay-comparison-2-old and the ID is the one listed with it),
 //          finishMove deletes the old datapack (typed name) and confirms its ID is refused; then ask
 //          once in the new datapack.
 // To ask is to send each fact's question ("What is the <label>?") once with context_search as the
@@ -49,7 +49,8 @@ const FAULT = LIVE ? undefined : flag("fault");
 const RESUME = args.includes("--resume");
 const HAND_MADE = args.includes("--hand-made");
 const N = 20;
-const OLD = "unsay-comparison-old", NEW = "unsay-comparison-new";
+// The second run (decided 24 Dec); the first stopped partway (evidence/comparison/comparison.json).
+const OLD = "unsay-comparison-2-old", NEW = "unsay-comparison-2-new";
 const ALLOWED_DELETES = [OLD];
 const LIMITS = { searches: 305, turns: 52, memoryAdds: 25 };
 const ARM3 = { searches: 204, turns: 27, memoryAdds: 25 }; // measured on the fake server (163, 21, 20), plus a quarter
@@ -71,9 +72,9 @@ class CmpMeter extends UsageMeter {
   }
 }
 
-const OUT_LIVE = join(REPO, "evidence", "comparison", "comparison.json");
+const OUT_LIVE = join(REPO, "evidence", "comparison", "comparison-2.json");
 const out = LIVE ? OUT_LIVE : (flag("out") ?? join(REPO, "..", "comparison-fake.json"));
-if (LIVE && existsSync(OUT_LIVE) && !RESUME) { console.log("evidence/comparison/comparison.json exists: pass --resume to carry on from it."); process.exit(1); }
+if (LIVE && existsSync(OUT_LIVE) && !RESUME) { console.log("evidence/comparison/comparison-2.json exists: pass --resume to carry on from it."); process.exit(1); }
 const prior = RESUME && existsSync(out) ? JSON.parse(readFileSync(out, "utf8")) : null;
 if (RESUME && !prior) { console.log("--resume: there is no earlier run to carry on from."); process.exit(1); }
 if (prior && prior.planted) { console.log("--resume: the facts were planted in the earlier run, and their codes were never kept, so its checks cannot be carried on. Nothing was done."); process.exit(1); }
@@ -126,7 +127,7 @@ rec["account"] = LIVE ? "hackathon account (MEKO_API_KEY)" : "fake";
 rec["started"] = rec["started"] ?? new Date().toISOString();
 if (prior) rec["resumed"] = [...((prior.resumed as string[]) ?? []), new Date().toISOString()];
 rec["limits"] = LIMITS;
-rec["note"] = "No code is recorded anywhere: only labels, counts, outcomes and times. unsay-comparison-new is kept.";
+rec["note"] = "No code is recorded anywhere: only labels, counts, outcomes and times. unsay-comparison-2-new is kept.";
 let stop: string | null = null;
 const save = () => {
   mkdirSync(dirname(out), { recursive: true });
