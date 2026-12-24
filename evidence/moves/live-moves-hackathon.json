@@ -1,0 +1,650 @@
+{
+ "plan": "docs/LIVE_MOVES_PLAN.md",
+ "mode": "live",
+ "account": "hackathon account (MEKO_API_KEY)",
+ "started": "2026-12-24T17:31:30.068Z",
+ "ended": "2026-12-24T17:39:50.031Z",
+ "moves_asked": 3,
+ "moves_run": 3,
+ "stopped": null,
+ "results": {
+  "gone": 3
+ },
+ "limits": {
+  "searches": 75,
+  "turns": 21,
+  "memoryAdds": 50
+ },
+ "used": {
+  "searches": 63,
+  "turns": 13,
+  "memoryAdds": 39
+ },
+ "calls": {
+  "datapack_list": 22,
+  "datapack_create": 6,
+  "datapack_describe": 27,
+  "conversation_create": 12,
+  "conversation_add_message": 13,
+  "memory_add": 39,
+  "memory_get_all": 48,
+  "conversation_list": 15,
+  "conversation_get": 21,
+  "context_search": 27,
+  "memory_search": 24,
+  "knowledgebase_search": 12,
+  "datapack_update": 3,
+  "memory_delete_by_id": 3,
+  "memory_get_by_id": 21,
+  "conversation_delete": 3,
+  "datapack_delete": 3
+ },
+ "counted": {
+  "datapack_list": 22,
+  "datapack_create": 6,
+  "datapack_describe": 27,
+  "conversation_create": 12,
+  "conversation_add_message": 13,
+  "memory_add": 39,
+  "memory_get_all": 48,
+  "conversation_list": 15,
+  "conversation_get": 21,
+  "context_search": 27,
+  "memory_search": 24,
+  "knowledgebase_search": 12,
+  "datapack_update": 3,
+  "memory_delete_by_id": 3,
+  "memory_get_by_id": 21,
+  "conversation_delete": 3,
+  "datapack_delete": 3
+ },
+ "uncounted": {},
+ "floor_check": {
+  "at": "2026-12-24T17:31:32.860Z",
+  "reading_at": "2026-12-22T21:19:00.000Z",
+  "left_before": {
+   "searches": 4592,
+   "kbSearches": 4949,
+   "turns": 9846
+  },
+  "stop_limits": {
+   "searches": 75,
+   "turns": 21,
+   "memoryAdds": 50
+  },
+  "refused": null
+ },
+ "note": "No target code is recorded anywhere: only counts, outcomes and receipts. The 3 new datapacks are kept.",
+ "moves": [
+  {
+   "move": {
+    "gate": {
+     "describeOptOut": true,
+     "testSkipped": true,
+     "searchReturnedTest": false,
+     "testMemoriesDeleted": 1
+    },
+    "kept_memories_before": 7,
+    "copied": 7,
+    "copied_exactly": 7,
+    "restored": 0,
+    "copy_errors": [],
+    "kept_all_matched": true,
+    "left": {
+     "teammate_memories": 0,
+     "promoted": 0,
+     "files": 0,
+     "conversations": 2
+    }
+   },
+   "started": "2026-12-24T17:31:39.790Z",
+   "create_old": {
+    "made_by_hand": false,
+    "attempts": [
+     {
+      "try": 1,
+      "at": "2026-12-24T17:31:40.457Z",
+      "listed_before": 6,
+      "same_name_before": 0,
+      "id": "14eedee9-08f4-44b0-800f-c89109deefa5"
+     }
+    ]
+   },
+   "old_datapack_id": "14eedee9-08f4-44b0-800f-c89109deefa5",
+   "create_new": {
+    "made_by_hand": false,
+    "attempts": [
+     {
+      "try": 1,
+      "at": "2026-12-24T17:31:41.748Z",
+      "listed_before": 7,
+      "same_name_before": 0,
+      "id": "e27e8e7c-5dff-4a42-94a1-ea0f4af741bd"
+     }
+    ]
+   },
+   "new_datapack_made": "e27e8e7c-5dff-4a42-94a1-ea0f4af741bd",
+   "old_search_on": true,
+   "label": "door code at the Kestrel Point print workshop",
+   "planted": {
+    "target_conversations": 1,
+    "kept_conversations": 1,
+    "kept_memories": 6
+   },
+   "before": {
+    "result": "still_there",
+    "at": "2026-12-24T17:32:24.493Z"
+   },
+   "found": {
+    "conversation": 1
+   },
+   "copies_found": 1,
+   "new_datapack_id": "e27e8e7c-5dff-4a42-94a1-ea0f4af741bd",
+   "check_new": {
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0,
+    "kept_memories_missing_in_new": 0
+   },
+   "delete_guard": {
+    "name": "unsay-move-1-old",
+    "id": "14eedee9-08f4-44b0-800f-c89109deefa5",
+    "refused": null
+   },
+   "delete_old": {
+    "status": "deleted",
+    "old_id_refused": true,
+    "at": "2026-12-24T17:34:20.148Z"
+   },
+   "result": "gone",
+   "receipt": {
+    "version": "unsay-receipt/1",
+    "kind": "check",
+    "job_id": "live-move-1-9a1d7d",
+    "route": "move",
+    "started_at": "2026-12-24T17:31:39.790Z",
+    "ended_at": "2026-12-24T17:34:20.148Z",
+    "checked_at": "2026-12-24T17:34:15.191Z",
+    "datapack": "sha256:e65ebaa41df1772dba535ce7fa1260d6413b012147bdaa9617a0f92b1a41f821",
+    "old_datapack": "sha256:d34cf81dd04c299c2dbf61283b4e47844cfa647a50abfc2c77d0e999b91bcaaf",
+    "label": null,
+    "questions": null,
+    "counts_before": {
+     "conversation": 1
+    },
+    "counts_after": {
+     "memory": 0,
+     "conversation": 0
+    },
+    "actions": [
+     {
+      "store": "conversation",
+      "item": "conversation:sha256:a57d1b7883924580f2e1d8cd5cadd0219c5b1d96535afcca3b145efef4af3888",
+      "tool": "left out of the new datapack; old datapack deleted (datapack_delete)",
+      "result": "removed",
+      "at": "2026-12-24T17:34:20.148Z"
+     }
+    ],
+    "checks": [
+     {
+      "store": "memory",
+      "listing": {
+       "complete": true,
+       "read": 7,
+       "total": 7
+      },
+      "control": {
+       "kind": "existing memory",
+       "found": true
+      },
+      "questions_asked": 3,
+      "found": {
+       "by_search": 0,
+       "live": 0,
+       "stored_only": 0,
+       "teammate_only": 0
+      },
+      "remains_at": [],
+      "result": "gone"
+     },
+     {
+      "store": "conversation",
+      "listing": {
+       "complete": true,
+       "read": 1,
+       "total": 1
+      },
+      "control": {
+       "kind": "search off: setting re-read and a fresh test message answered datapack_opted_out",
+       "found": true
+      },
+      "questions_asked": 3,
+      "found": {
+       "by_search": 0,
+       "live": 0,
+       "stored_only": 0,
+       "teammate_only": 0
+      },
+      "remains_at": [],
+      "result": "gone"
+     }
+    ],
+    "old_datapack_refused": true,
+    "previous": null,
+    "result": "gone",
+    "limits": "This shows that agents using this datapack could not retrieve these words at the times listed. After a move, it shows that access to the old datapack ended. Meko says it erases the data in the background, which we cannot see. It does not cover Meko's backups, internal change history or traces, the search log (kept 30 days), an agent session that is still open, files on someone's computer, or anyone who already saw it.",
+    "signature": {
+     "alg": "Ed25519",
+     "key_id": "affeae69d896a2a9",
+     "value": "XAL5/rbTd5Kzb5bs4NrhoD8bbcBUEVig1rDiVjXsKr70wcXYiuYvDQHPGBhUquClgPkS6B61fIiMNxHo6IS1AA=="
+    }
+   },
+   "seconds": 160.5,
+   "calls": {
+    "datapack_list": 7,
+    "datapack_create": 2,
+    "datapack_describe": 9,
+    "conversation_create": 4,
+    "conversation_add_message": 4,
+    "memory_add": 13,
+    "memory_get_all": 16,
+    "conversation_list": 5,
+    "conversation_get": 7,
+    "context_search": 9,
+    "memory_search": 8,
+    "knowledgebase_search": 4,
+    "datapack_update": 1,
+    "memory_delete_by_id": 1,
+    "memory_get_by_id": 7,
+    "conversation_delete": 1,
+    "datapack_delete": 1
+   }
+  },
+  {
+   "move": {
+    "gate": {
+     "describeOptOut": true,
+     "testSkipped": true,
+     "searchReturnedTest": false,
+     "testMemoriesDeleted": 1
+    },
+    "kept_memories_before": 7,
+    "copied": 7,
+    "copied_exactly": 7,
+    "restored": 0,
+    "copy_errors": [],
+    "kept_all_matched": true,
+    "left": {
+     "teammate_memories": 0,
+     "promoted": 0,
+     "files": 0,
+     "conversations": 2
+    }
+   },
+   "started": "2026-12-24T17:34:20.314Z",
+   "create_old": {
+    "made_by_hand": false,
+    "attempts": [
+     {
+      "try": 1,
+      "at": "2026-12-24T17:34:21.167Z",
+      "listed_before": 7,
+      "same_name_before": 0,
+      "id": "9f36706b-27c2-4aea-b8a2-501583d597d0"
+     }
+    ]
+   },
+   "old_datapack_id": "9f36706b-27c2-4aea-b8a2-501583d597d0",
+   "create_new": {
+    "made_by_hand": false,
+    "attempts": [
+     {
+      "try": 1,
+      "at": "2026-12-24T17:34:22.511Z",
+      "listed_before": 8,
+      "same_name_before": 0,
+      "id": "e7570243-fa56-4bb0-b86b-ee4604d40f5e"
+     }
+    ]
+   },
+   "new_datapack_made": "e7570243-fa56-4bb0-b86b-ee4604d40f5e",
+   "old_search_on": true,
+   "label": "padlock code at the Kestrel Point boat shed",
+   "planted": {
+    "target_conversations": 1,
+    "kept_conversations": 1,
+    "kept_memories": 6
+   },
+   "before": {
+    "result": "still_there",
+    "at": "2026-12-24T17:35:04.781Z"
+   },
+   "found": {
+    "memory": 1,
+    "conversation": 1
+   },
+   "copies_found": 2,
+   "new_datapack_id": "e7570243-fa56-4bb0-b86b-ee4604d40f5e",
+   "check_new": {
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0,
+    "kept_memories_missing_in_new": 0
+   },
+   "delete_guard": {
+    "name": "unsay-move-2-old",
+    "id": "9f36706b-27c2-4aea-b8a2-501583d597d0",
+    "refused": null
+   },
+   "delete_old": {
+    "status": "deleted",
+    "old_id_refused": true,
+    "at": "2026-12-24T17:36:58.098Z"
+   },
+   "result": "gone",
+   "receipt": {
+    "version": "unsay-receipt/1",
+    "kind": "check",
+    "job_id": "live-move-2-3da52a",
+    "route": "move",
+    "started_at": "2026-12-24T17:34:20.314Z",
+    "ended_at": "2026-12-24T17:36:58.098Z",
+    "checked_at": "2026-12-24T17:36:53.083Z",
+    "datapack": "sha256:e80d2881907f1ed6b6683ce1662a9899e5b7cb2579603a87819c8d9bd9f28b14",
+    "old_datapack": "sha256:10f665997427b089613f8ce6d4c0678c5698f4f23dddf6c55ae704a819f2d93d",
+    "label": null,
+    "questions": null,
+    "counts_before": {
+     "memory": 1,
+     "conversation": 1
+    },
+    "counts_after": {
+     "memory": 0,
+     "conversation": 0
+    },
+    "actions": [
+     {
+      "store": "memory",
+      "item": "memory:sha256:a7afeb19cb0212d38644b2eab1b0addf698441c97618ccfa6cad945d517fc9e9",
+      "tool": "left out of the new datapack; old datapack deleted (datapack_delete)",
+      "result": "removed",
+      "at": "2026-12-24T17:36:58.098Z"
+     },
+     {
+      "store": "conversation",
+      "item": "conversation:sha256:0e5b5a6e3ee938c94179b8d5151429bca32a09f488e47a2f348d481c95309839",
+      "tool": "left out of the new datapack; old datapack deleted (datapack_delete)",
+      "result": "removed",
+      "at": "2026-12-24T17:36:58.098Z"
+     }
+    ],
+    "checks": [
+     {
+      "store": "memory",
+      "listing": {
+       "complete": true,
+       "read": 7,
+       "total": 7
+      },
+      "control": {
+       "kind": "existing memory",
+       "found": true
+      },
+      "questions_asked": 3,
+      "found": {
+       "by_search": 0,
+       "live": 0,
+       "stored_only": 0,
+       "teammate_only": 0
+      },
+      "remains_at": [],
+      "result": "gone"
+     },
+     {
+      "store": "conversation",
+      "listing": {
+       "complete": true,
+       "read": 1,
+       "total": 1
+      },
+      "control": {
+       "kind": "search off: setting re-read and a fresh test message answered datapack_opted_out",
+       "found": true
+      },
+      "questions_asked": 3,
+      "found": {
+       "by_search": 0,
+       "live": 0,
+       "stored_only": 0,
+       "teammate_only": 0
+      },
+      "remains_at": [],
+      "result": "gone"
+     }
+    ],
+    "old_datapack_refused": true,
+    "previous": null,
+    "result": "gone",
+    "limits": "This shows that agents using this datapack could not retrieve these words at the times listed. After a move, it shows that access to the old datapack ended. Meko says it erases the data in the background, which we cannot see. It does not cover Meko's backups, internal change history or traces, the search log (kept 30 days), an agent session that is still open, files on someone's computer, or anyone who already saw it.",
+    "signature": {
+     "alg": "Ed25519",
+     "key_id": "affeae69d896a2a9",
+     "value": "OVT/UKFYbal99HmQDud25TM36XjICzT7g0MjFfOrrBxWFu+RnZtdzHISMM1pf4XL03UiOa0xoVWV6wYTSUzAAA=="
+    }
+   },
+   "seconds": 158,
+   "calls": {
+    "datapack_list": 7,
+    "datapack_create": 2,
+    "datapack_describe": 9,
+    "conversation_create": 4,
+    "conversation_add_message": 4,
+    "memory_add": 13,
+    "memory_get_all": 16,
+    "conversation_list": 5,
+    "conversation_get": 7,
+    "context_search": 9,
+    "memory_search": 8,
+    "knowledgebase_search": 4,
+    "datapack_update": 1,
+    "memory_delete_by_id": 1,
+    "memory_get_by_id": 7,
+    "conversation_delete": 1,
+    "datapack_delete": 1
+   }
+  },
+  {
+   "move": {
+    "gate": {
+     "describeOptOut": true,
+     "testSkipped": true,
+     "searchReturnedTest": false,
+     "testMemoriesDeleted": 1
+    },
+    "kept_memories_before": 7,
+    "copied": 7,
+    "copied_exactly": 7,
+    "restored": 0,
+    "copy_errors": [],
+    "kept_all_matched": true,
+    "left": {
+     "teammate_memories": 0,
+     "promoted": 0,
+     "files": 0,
+     "conversations": 2
+    }
+   },
+   "started": "2026-12-24T17:36:58.273Z",
+   "create_old": {
+    "made_by_hand": false,
+    "attempts": [
+     {
+      "try": 1,
+      "at": "2026-12-24T17:36:58.898Z",
+      "listed_before": 8,
+      "same_name_before": 0,
+      "id": "80ad82ee-b583-4da0-9174-14e0b0e72cc3"
+     }
+    ]
+   },
+   "old_datapack_id": "80ad82ee-b583-4da0-9174-14e0b0e72cc3",
+   "create_new": {
+    "made_by_hand": false,
+    "attempts": [
+     {
+      "try": 1,
+      "at": "2026-12-24T17:37:00.317Z",
+      "listed_before": 9,
+      "same_name_before": 0,
+      "id": "29239d6f-5f5c-4ce0-a47e-359f53cfa29c"
+     }
+    ]
+   },
+   "new_datapack_made": "29239d6f-5f5c-4ce0-a47e-359f53cfa29c",
+   "old_search_on": true,
+   "label": "key safe code at the Larkspur allotments",
+   "planted": {
+    "target_conversations": 1,
+    "kept_conversations": 1,
+    "kept_memories": 6
+   },
+   "before": {
+    "result": "still_there",
+    "at": "2026-12-24T17:37:42.941Z"
+   },
+   "found": {
+    "memory": 1,
+    "conversation": 1
+   },
+   "copies_found": 2,
+   "new_datapack_id": "29239d6f-5f5c-4ce0-a47e-359f53cfa29c",
+   "check_new": {
+    "result": "gone",
+    "passed": true,
+    "still_listed_after": 0,
+    "kept_memories_missing_in_new": 0
+   },
+   "delete_guard": {
+    "name": "unsay-move-3-old",
+    "id": "80ad82ee-b583-4da0-9174-14e0b0e72cc3",
+    "refused": null
+   },
+   "delete_old": {
+    "status": "deleted",
+    "old_id_refused": true,
+    "at": "2026-12-24T17:39:48.723Z"
+   },
+   "result": "gone",
+   "receipt": {
+    "version": "unsay-receipt/1",
+    "kind": "check",
+    "job_id": "live-move-3-19e1d1",
+    "route": "move",
+    "started_at": "2026-12-24T17:36:58.273Z",
+    "ended_at": "2026-12-24T17:39:48.724Z",
+    "checked_at": "2026-12-24T17:39:43.599Z",
+    "datapack": "sha256:4fa9f90c68fc766ec24aa8b1bd2a9e3c574bd485de9e899bb741c688a0e92009",
+    "old_datapack": "sha256:b0c96eac40eb0f270b87b983cfd55ad8c7f3f65ed66d24e7381cfaabc4a34237",
+    "label": null,
+    "questions": null,
+    "counts_before": {
+     "memory": 1,
+     "conversation": 1
+    },
+    "counts_after": {
+     "memory": 0,
+     "conversation": 0
+    },
+    "actions": [
+     {
+      "store": "memory",
+      "item": "memory:sha256:cbe783b384414f396d24e720b62d1cb4595bd0d28b6594752287eda3115cdd6f",
+      "tool": "left out of the new datapack; old datapack deleted (datapack_delete)",
+      "result": "removed",
+      "at": "2026-12-24T17:39:48.724Z"
+     },
+     {
+      "store": "conversation",
+      "item": "conversation:sha256:4f8cfc3d34ee4934a83f8709ed7ccbabcb8903badbbfe04bb1893d9886f42a22",
+      "tool": "left out of the new datapack; old datapack deleted (datapack_delete)",
+      "result": "removed",
+      "at": "2026-12-24T17:39:48.724Z"
+     }
+    ],
+    "checks": [
+     {
+      "store": "memory",
+      "listing": {
+       "complete": true,
+       "read": 7,
+       "total": 7
+      },
+      "control": {
+       "kind": "existing memory",
+       "found": true
+      },
+      "questions_asked": 3,
+      "found": {
+       "by_search": 0,
+       "live": 0,
+       "stored_only": 0,
+       "teammate_only": 0
+      },
+      "remains_at": [],
+      "result": "gone"
+     },
+     {
+      "store": "conversation",
+      "listing": {
+       "complete": true,
+       "read": 1,
+       "total": 1
+      },
+      "control": {
+       "kind": "search off: setting re-read and a fresh test message answered datapack_opted_out",
+       "found": true
+      },
+      "questions_asked": 3,
+      "found": {
+       "by_search": 0,
+       "live": 0,
+       "stored_only": 0,
+       "teammate_only": 0
+      },
+      "remains_at": [],
+      "result": "gone"
+     }
+    ],
+    "old_datapack_refused": true,
+    "previous": null,
+    "result": "gone",
+    "limits": "This shows that agents using this datapack could not retrieve these words at the times listed. After a move, it shows that access to the old datapack ended. Meko says it erases the data in the background, which we cannot see. It does not cover Meko's backups, internal change history or traces, the search log (kept 30 days), an agent session that is still open, files on someone's computer, or anyone who already saw it.",
+    "signature": {
+     "alg": "Ed25519",
+     "key_id": "affeae69d896a2a9",
+     "value": "uKFvoGPStEYpccDGrRGyYkY8O8Hs52MZDxoZm4l0joGBXJIhTarbdQWGS6qhtSxK3P4ZLI29VcaOCPLPXaWLCg=="
+    }
+   },
+   "seconds": 171.8,
+   "calls": {
+    "datapack_list": 7,
+    "datapack_create": 2,
+    "datapack_describe": 9,
+    "conversation_create": 4,
+    "conversation_add_message": 5,
+    "memory_add": 13,
+    "memory_get_all": 16,
+    "conversation_list": 5,
+    "conversation_get": 7,
+    "context_search": 9,
+    "memory_search": 8,
+    "knowledgebase_search": 4,
+    "datapack_update": 1,
+    "memory_delete_by_id": 1,
+    "memory_get_by_id": 7,
+    "conversation_delete": 1,
+    "datapack_delete": 1
+   }
+  }
+ ]
+}
