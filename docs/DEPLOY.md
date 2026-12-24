@@ -174,15 +174,18 @@ workflow uses the reading stored with `npm run set-allowance`.
 
 Nothing goes live before `set-allowance`.
 
-1. **Live jobs** (`docs/LIVE_JOBS_PLAN.md`: 30 jobs on account 1, in `unsay-phase0b-b1`). They
-   spend searches and turns, and their calls go into the one tally (source `script`). **Waits for
-   your go.**
+1. **Live jobs** (`docs/LIVE_JOBS_PLAN.md`, on account 1, in `unsay-phase0b-b1`). **Done:** 50
+   jobs on 22 to 23 Dec, plus job 38's follow-up. Their calls are in the one tally (source `script`).
 2. **Live moves** (`docs/LIVE_MOVES_PLAN.md`: 3 moves on the second account, 6 datapacks, 3 old
-   ones deleted as part of the moves). **Waits for your go, and for the second account's
-   datapack limit.**
-3. **You read the Meko portal** for the hackathon account: memory searches, knowledge searches and
-   turns left, and the time you read them.
-4. **You run set-allowance**, from the repo folder:
+   ones deleted as part of the moves). Your go was given on 24 Dec, with the plan's stop limits.
+3. **On or after 1 January (UTC), you read the Meko portal again** for the hackathon account:
+   memory searches, knowledge searches and turns left, and the time you read them. The portal says
+   turns, searches and memory adds reset on 1 January (UTC). Don't use the 24 Dec reading for
+   set-allowance: it showed 0 used, although our tally counts 408 memory searches, 51 knowledge
+   searches and 153 turns since the 22 Dec reading (finding 22), so storing it would drop searches
+   already counted.
+4. **You run set-allowance** with that reading (after the 1 January reset), before the live demo
+   goes on, from the repo folder:
 
    ```
    npm run set-allowance -- --searches N --kb N --turns N --read-at <the time you read it, e.g. 2026-12-27T10:05:00Z>
