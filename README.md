@@ -13,7 +13,20 @@ got the made-up gate code back. That conversation was not in the Viewer's `conve
 1 of 1, in a test datapack with made-up facts. Evidence: [`evidence/phase0b/b5_result.json`](evidence/phase0b/b5_result.json),
 finding 13 in [`docs/MEKO_FINDINGS.md`](docs/MEKO_FINDINGS.md).
 
-Earlier the same day we saved 20 made-up facts through one Meko-connected agent and deleted every
+On 24 December 2026 we tried each route on 20 new made-up facts, one after another, and asked for
+every fact after each step:
+
+| Step | Still retrievable |
+|---|---|
+| Memories deleted | 20 of 20 |
+| Conversations also deleted, straight after | 20 of 20 |
+| Conversations also deleted, after 1 hour | 20 of 20 |
+| After Unsay's move | 0 of 20 |
+
+Live Meko Cloud, one test datapack with conversation search on. Evidence:
+[`evidence/comparison/comparison-2.json`](evidence/comparison/comparison-2.json) (TEST_REPORT, run 20).
+
+Earlier on 18 December we saved 20 made-up facts through one Meko-connected agent and deleted every
 memory of them, and another agent could still read back 20 of 20, because the original conversation
 stays searchable ([`evidence/phase0/PHASE0_REPORT.md`](evidence/phase0/PHASE0_REPORT.md), T1).
 

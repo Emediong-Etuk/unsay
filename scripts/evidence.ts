@@ -7,6 +7,7 @@ const j = (p: string) => JSON.parse(readFileSync(p, "utf8"));
 const readme = readFileSync("README.md", "utf8").replace(/\s+/g, " ");
 const claims: { what: string; text: string }[] = [];
 const claim = (what: string, text: string) => claims.push({ what, text });
+let docBad = 0; // numbers checked in the pitch, video scripts and slides
 
 // T1: memories deleted, still returned by search.
 const t1 = j("evidence/phase0/t1_run.json");
@@ -116,10 +117,26 @@ claim("learning", `First 10 jobs: ${lf6.first_10.avg_remover_seconds} s in the R
   const wrong = pf.filter((f: any) => f.result === "gone" && f.still_listed_after > 0).length;
   if (wrong !== cp.arm3.wrong_gone) throw new Error("comparison-2: wrong Gone count differs");
   const n = cp.labels.length;
+  const [a1, a2, a2h, a3] = ["arm 1: memories deleted", "arm 2: conversations deleted, straight after", "arm 2: after 1 hour", "arm 3: after Unsay's move, in the new datapack"].map(at);
+  const d = new Date(cp.started);
+  const month = d.toLocaleString("en-GB", { month: "long", timeZone: "UTC" });
+  const short = `${d.getUTCDate()} ${month.slice(0, 3)} ${d.getUTCFullYear()}`;
+  // "The problem": the table, row by row, and its date.
+  claim("comparison date", `On ${d.getUTCDate()} ${month} ${d.getUTCFullYear()} we tried each route on ${n} new made-up facts`);
+  claim("comparison table, memories", `| Memories deleted | ${a1} of ${n} |`);
+  claim("comparison table, conversations", `| Conversations also deleted, straight after | ${a2} of ${n} |`);
+  claim("comparison table, 1 hour", `| Conversations also deleted, after 1 hour | ${a2h} of ${n} |`);
+  claim("comparison table, Unsay", `| After Unsay's move | ${a3} of ${n} |`);
+  // The same four numbers, one after another, in the pitch, the video scripts and slide 2.
+  const seq = `Memories deleted: ${a1} of ${n}. Conversations also deleted: ${a2} of ${n}. 1 hour later: ${a2h} of ${n}. After Unsay: ${a3} of ${n}.`;
+  for (const [f, texts] of [["docs/PITCH.md", [seq, `Measured ${short}`]], ["BUILD_PROMPT.md", [seq, `measured ${short}`, `(${a1}, ${a2}, ${a2h}, ${a3})`]], ["docs/SLIDES.md", [seq, `measured ${short}`, `four bars of ${a1}, ${a2}, ${a2h} and ${a3}`]]] as [string, string[]][]) {
+    const doc = readFileSync(f, "utf8").replace(/\s+/g, " ");
+    for (const t of texts) { const ok = doc.includes(t); if (!ok) docBad++; console.log(`${ok ? "ok  " : "FAIL"} ${f}: "${t}"`); }
+  }
   claim("comparison", `Memories deleted: ${at("arm 1: memories deleted")} of ${n} still retrievable. Conversations also deleted: ${at("arm 2: conversations deleted, straight after")} of ${n} straight after, ${at("arm 2: after 1 hour")} of ${n} after 1 hour. After Unsay's move: ${at("arm 3: after Unsay's move, in the new datapack")} of ${n}, with ${gone} of ${pf.length} Gone and ${wrong} wrong Gone`);
 }
 
-let bad = 0;
+let bad = docBad;
 for (const c of claims) {
   const ok = readme.includes(c.text);
   if (!ok) bad++;

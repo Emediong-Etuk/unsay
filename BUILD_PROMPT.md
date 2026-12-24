@@ -435,23 +435,23 @@ Script first, then record the real live site. Real screen, real calls. If a wait
 **Video 1, pitch, 60 to 75 seconds. User and problem only.**
 - 0:00 A developer pastes a key into their agent by mistake. They delete the memory, then the conversation. Both times: "deleted". Relief.
 - 0:15 A teammate's agent reads the key back, word for word, though the conversation is not in the teammate's list. On screen: "Measured 18 Dec 2026: 3 h 49 min after it was deleted."
-- 0:30 Why: the text also lives in a search index that neither delete touches. The measured numbers: 20 of 20, and 2 of 2.
+- 0:30 Why: the text also lives in a search index that neither delete touches. The comparison, on screen one line after another (still retrievable, of the same 20 facts, measured 24 Dec 2026, `evidence/comparison/comparison-2.json`): "Memories deleted: 20 of 20. Conversations also deleted: 20 of 20. 1 hour later: 20 of 20. After Unsay: 0 of 20."
 - 0:45 Unsay: take it back, watch a second agent fail to find it.
 - 1:00 Tagline and link.
 
 **Video 2, technical walkthrough, 3:00 at most.**
-- 0:00 The problem in one sentence, with the numbers and the date.
+- 0:00 The problem in one sentence, then the comparison's four numbers on screen (20, 20, 20, 0), with the date.
 - 0:15 Live: ask about a conversation Meko says is deleted. It answers.
 - 0:40 Live: the quick route. Finder, Remover and Checker in one shared datapack.
 - 1:10 The move, with waits shortened and labelled: copy, check, then delete.
 - 1:40 The main idea: an empty search counts only when the control is found. Show one **Can't tell**.
 - 2:00 Open the trace in the Meko portal, then the "Why" page for the same decision.
-- 2:20 Tests: live jobs, the comparison table, crash recovery.
+- 2:20 Tests: the comparison (the same 20 facts through each route, every fact asked for after each step, then the Checker's 20 of 20 Gone with 0 wrong Gone), live jobs, crash recovery.
 - 2:40 Verify a receipt offline. Limits. Link.
 
 HackerEarth has **one** video field, with a limit of under 5 minutes. Also export a joined cut, pitch then walkthrough, of about 4:15, for that field. Both separate videos go on the site, in the README and in the slides.
 
-**Slides are required by HackerEarth.** Make 8: problem, proof, why only on Meko, product, how it works, how "Gone" is earned, results, limits and next steps.
+**Slides are required by HackerEarth.** Make 9: problem, the comparison, proof, why only on Meko, product, how it works, how "Gone" is earned, results, limits and next steps.
 
 ---
 
