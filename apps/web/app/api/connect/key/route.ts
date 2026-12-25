@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { clientsFor, whoAmI } from "@/lib/meko.ts";
 import { forbidden, sameOrigin } from "@/lib/origin.ts";
+import { OUR_SIDE, shown } from "@/lib/public-error.ts";
 import { setSession } from "@/lib/session.ts";
 
 const Body = z.object({ apiKey: z.string().trim().min(4).max(400) });
@@ -12,7 +13,7 @@ export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "That does not look like a Meko API key." }, { status: 400 });
   let c;
-  try { c = await clientsFor({ kind: "key", token: parsed.data.apiKey }); } catch (e) { return Response.json({ error: (e as Error).message }, { status: 400 }); }
+  try { c = await clientsFor({ kind: "key", token: parsed.data.apiKey }); } catch (e) { return Response.json({ error: shown(e, `${OUR_SIDE} Please try again.`, "connect key") }, { status: 400 }); }
   const { r, t } = c;
   try {
     const me = await whoAmI(r);

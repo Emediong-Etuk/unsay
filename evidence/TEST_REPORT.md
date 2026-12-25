@@ -805,3 +805,63 @@ separate command window (`node scripts\comparison.ts --live`). Results in
     deleted" (stage `queued`), then its ID refused.
   - These calls (`datapack_list`, `datapack_delete`, `conversation_list`; no searches or turns)
     went through the scripts' Meko client, which counts every call in the production tally.
+
+## Run 23: the hosted demo's failed start (no .env on Render), fixed
+
+25 Dec 2026. Found by the project owner on the hosted site, with the live demo on, at about 18:44
+UTC: clicking **Try it yourself** showed "ENOENT: no such file or directory, open
+'/opt/render/project/src/.env'" above step 1. The owner switched the live demo off again on Render.
+No Render setting was changed for this run, and no Meko call was made.
+
+- **Cause:** `apps/web/lib/demo.ts` called `process.loadEnvFile` on the repo's `.env` without
+  checking that it exists. On Render, `MEKO_API_KEY` comes from the environment, and there is no
+  `.env`. The fake-server tests never reach that branch.
+- **Fix:** the key now comes from `liveKey()`, which reads `.env` only when `MEKO_API_KEY` is not
+  already set and the file exists, the same rule as `scripts/lib/meko.ts`. `liveTransport()` builds
+  the client from it.
+- **Errors shown to visitors:** the demo had sent the raw server error, server path included, to
+  the page.
+  - A new `apps/web/lib/public-error.ts` sorts them. Messages written for visitors
+    (`PublicError`, and the core's `BudgetExceeded`, `DeleteRefused` and `GuardBlocked`) are
+    shown as they are. Anything else is shown as a plain line, and its detail goes to the server log
+    only. For a scan, the exact words are replaced in that log line.
+  - A failed start now shows "Something went wrong on our side. The recorded run is below." and the
+    page shows the recorded run. Without a recorded run, it says to try again later.
+  - The same was done for every other route that showed `e.message`: the demo steps, scan, job
+    approve, delete-old, connect with a key, and Meko sign-in (start and callback). The job page's
+    "Stopped:" line also uses the plain line now. The messages these routes already wrote for
+    visitors were marked `PublicError`, so they read as before.
+- **What the failed start left, read from the production database (read-only) at 18:54 UTC:**
+  - **Counted:** nothing. The usage log has no `demo` rows at all, and none from any source between
+    18:17:24 UTC (run 22's last delete) and the check. No receipt was made after 17:00 UTC.
+  - **Reserved:** 1 reservation, run `kS6EJPiGGRs1EahD`, 9 searches, 2 knowledge searches and 4
+    turns, due to expire at 19:13:49 UTC. Expired reservations are not counted
+    (`reserved()` reads only `expires_at > now()`), so it would have ended by itself.
+  - **Stuck:** one demo-pool fact marked `in_use` at 18:43:49 UTC (the pool: 7 facts, 6 `used`,
+    1 `in_use`). The run itself lived only in the server's memory.
+  - **Why:** `startRun` had reserved the cost and taken a ready fact. `step1` then failed in the
+    route, outside `startRun`'s own clean-up, so neither was given back.
+  - **Released** at about 18:55 UTC with the store's own `release(runId)`, the same call the demo
+    makes when a run ends. Reservations afterwards: 0, 0 and 0. The fact was left `in_use`: no code
+    puts a fact back to ready. It does not block the demo, which takes or makes another ready fact.
+- **Fix for the leftover:** the start route now calls a new `abandonRun()` when `step1` fails. It
+  releases the run's reservation and puts its fact back to ready; step 1 asks another datapack, so
+  the fact was not touched.
+- **Tests:**
+  - new `apps/web/test/demo-live-client.test.ts`, 5 tests. With no `.env` present, the client is
+    built from `MEKO_API_KEY` in the environment: the transport is stubbed, and `fetch` fails the
+    test if anything tries the network. A key already in the environment wins over `.env`. Locally,
+    `.env` is read when there is no key. No key and no `.env` gives a plain error, not ENOENT. And
+    `shown()` keeps a server path in the log, passes messages written for visitors through, and
+    replaces the words in the log;
+  - `npm test`: **170 passed, 0 failed** (165 before, plus these 5); `npm run typecheck` clean;
+  - after `npm run build -w @unsay/web`, each browser on its own fresh fake-mode server (file store,
+    its own data folder), one worker: **Chrome 16 of 16, Firefox 16 of 16, WebKit 16 of 16 on the
+    second try**;
+  - **Failure:** WebKit's first try had 1 failure, the same one as run 17: "the picture plays once"
+    (`apps/web/e2e/site.spec.ts:21`), "Still found" not visible within 4 seconds. Nothing in that
+    picture changed here; the rerun passed. It has now failed twice on a first WebKit try, so its
+    timeout should be looked at;
+  - `npm run evidence`: all 25 numbers match.
+- **Not deployed:** Render deploys only when a deploy is started, so the hosted site keeps the
+  old code until then. Not re-checked on the hosted site.

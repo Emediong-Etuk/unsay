@@ -2,13 +2,14 @@
 import { McpTransport, MekoReader, MekoWriter, WordsGuard, UsageMeter, realClock } from "@unsay/core";
 import type { Clock, MekoTransport } from "@unsay/core";
 import { FAKE, fakeWorld } from "./fake-world.ts";
+import { PublicError } from "./public-error.ts";
 import type { Session } from "./session.ts";
 
 type Closable = MekoTransport & { close(): Promise<void> };
 
 export async function transportFor(s: Pick<Session, "kind" | "token">): Promise<{ t: Closable; clock: Clock }> {
   if (FAKE()) {
-    if (s.token !== "fake") throw new Error("This server is in fake mode: use the key \"fake\".");
+    if (s.token !== "fake") throw new PublicError("This server is in fake mode: use the key \"fake\".");
     const w = await fakeWorld();
     return { t: Object.assign(w.owner.transport, { close: async () => {} }), clock: w.clock };
   }

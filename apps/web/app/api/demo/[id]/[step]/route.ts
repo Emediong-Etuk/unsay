@@ -1,5 +1,6 @@
 import { getRun, step2, step3, step4 } from "@/lib/demo.ts";
 import { forbidden, sameOrigin } from "@/lib/origin.ts";
+import { OUR_SIDE, shown } from "@/lib/public-error.ts";
 import { visitorId } from "@/lib/visitor.ts";
 
 type P = { params: Promise<{ id: string; step: string }> };
@@ -27,6 +28,6 @@ export async function POST(req: Request, p: P) {
     else return Response.json({ error: "That step is not available now." }, { status: 409 });
     return Response.json(run);
   } catch (e) {
-    return Response.json({ error: e instanceof Error ? e.message : "That step failed." }, { status: 503 });
+    return Response.json({ error: shown(e, `${OUR_SIDE} Please try that step again.`, `demo ${step}`) }, { status: 503 });
   }
 }

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { approve, getJob, view } from "@/lib/jobs.ts";
 import { forbidden, sameOrigin } from "@/lib/origin.ts";
+import { OUR_SIDE, shown } from "@/lib/public-error.ts";
 import { getSession } from "@/lib/session.ts";
 
 const Body = z.object({ keys: z.array(z.string().max(300)).min(1).max(25) });
@@ -16,6 +17,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     await approve(j, parsed.data.keys);
     return Response.json(view(j));
   } catch (e) {
-    return Response.json({ error: e instanceof Error ? e.message : "Could not start." }, { status: 400 });
+    return Response.json({ error: shown(e, `${OUR_SIDE} The job did not start. Please try again.`, "job approve") }, { status: 400 });
   }
 }

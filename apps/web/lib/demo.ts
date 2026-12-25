@@ -21,6 +21,7 @@ import {
 import type { Clock, MekoTransport } from "@unsay/core";
 import { FAKE, fakeWorld } from "./fake-world.ts";
 import { REPO_ROOT } from "./keys.ts";
+import { PublicError, shown } from "./public-error.ts";
 import { saveReceipt } from "./receipts.ts";
 import { store } from "./store/index.ts";
 import { costOf, leftOf } from "./store/types.ts";
@@ -94,6 +95,25 @@ export async function status(): Promise<DemoStatus> {
 
 // ---------- clients
 
+/**
+ * The live demo's Meko key. On the host (Render) it is in the environment and there is no .env;
+ * locally it may be in the repo's .env. The file is read only when the key is not already set and
+ * the file exists (the same rule as scripts/lib/meko.ts).
+ */
+export function liveKey(root = REPO_ROOT): string {
+  const env = join(root, ".env");
+  if (!process.env.MEKO_API_KEY && existsSync(env)) process.loadEnvFile(env);
+  const key = process.env.MEKO_API_KEY;
+  if (!key) throw new Error("The demo is not configured: MEKO_API_KEY is not set.");
+  return key;
+}
+
+type Closable = MekoTransport & { close?: () => Promise<void> };
+/** The live demo's client. `make` is for tests, which must not reach Meko. */
+export function liveTransport(root = REPO_ROOT, make: (apiKey: string) => Closable = (apiKey) => new McpTransport({ apiKey, retries: 3, backoffMs: 1000 })): Closable {
+  return make(liveKey(root));
+}
+
 async function owner(meter: UsageMeter, guard = new WordsGuard()) {
   let t: MekoTransport & { close?: () => Promise<void> };
   let clock: Clock = realClock;
@@ -106,10 +126,7 @@ async function owner(meter: UsageMeter, guard = new WordsGuard()) {
     const byName = (n: string) => (list.ok ? list.value.find((d) => d.datapack_name === n)?.datapack_id : undefined) ?? "";
     ids = { step1: byName(STEP1.name), step2: byName(STEP2.name) };
   } else {
-    process.loadEnvFile?.(join(REPO_ROOT, ".env"));
-    const key = process.env.MEKO_API_KEY;
-    if (!key) throw new Error("The demo is not configured.");
-    t = new McpTransport({ apiKey: key, retries: 3, backoffMs: 1000 });
+    t = liveTransport();
   }
   return { t, clock, ids, guard, meter, r: new MekoReader(t, guard, meter), w: new MekoWriter(t, guard, meter) };
 }
@@ -221,18 +238,30 @@ const answerOf = (reply: unknown, subject: string, value?: string) => {
 
 export async function startRun(visitor: string): Promise<DemoRun> {
   const st = await status();
-  if (!st.live) throw new Error(st.reason);
+  if (!st.live) throw new PublicError(st.reason);
   const id = randomBytes(12).toString("base64url");
   if (budgetOn()) {
     // One atomic reservation of the run's full cost (see lib/store): runs starting together,
     // on one server or several, cannot together go below the floor.
     const ok = await (await store()).reserve(id, runCost(), envAllowance(), FLOOR);
-    if (!ok) throw new Error("The live demo's allowance is used up.");
+    if (!ok) throw new PublicError("The live demo's allowance is used up.");
   }
   try { return await startReserved(id, visitor); } catch (e) { await release(id); throw e; }
 }
 
 const release = async (id: string) => { if (budgetOn()) await (await store()).release(id).catch(() => undefined); };
+
+/**
+ * A start that failed after its reservation (for example in step 1): the run's cost is given back
+ * and its fact goes back to ready. Step 1 asks another datapack, so the fact was not touched.
+ * (Found on 25 Dec 2026: a start that failed in step 1 kept its reservation and its fact in use.)
+ */
+export async function abandonRun(run: DemoRun): Promise<void> {
+  runs.delete(run.id);
+  await release(run.id);
+  const p = await getPool();
+  if (p.some((f) => f.id === run.factId && f.state === "in_use")) await putPool(p.map((f) => (f.id === run.factId ? { ...f, state: "ready" as const } : f)));
+}
 
 async function startReserved(id: string, visitor: string): Promise<DemoRun> {
   let p = await getPool();
@@ -362,7 +391,7 @@ export async function step3(run: DemoRun): Promise<void> {
       note(`Checker result: ${RESULT_WORDS[saved.receipt.result as keyof typeof RESULT_WORDS] ?? saved.receipt.result}.`);
     } catch (e) {
       s.state = "failed";
-      s.error = e instanceof BudgetExceeded ? "Today's live runs are used up." : "The run stopped. Nothing more was changed.";
+      s.error = e instanceof BudgetExceeded ? "Today's live runs are used up." : shown(e, "The run stopped. Nothing more was changed.", "demo step 3");
       note(s.error);
       await release(run.id);
     } finally {

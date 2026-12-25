@@ -2,6 +2,7 @@ import { z } from "zod";
 import { startScan } from "@/lib/jobs.ts";
 import { allow, ipOf, tooMany } from "@/lib/limit.ts";
 import { forbidden, sameOrigin } from "@/lib/origin.ts";
+import { OUR_SIDE, shown } from "@/lib/public-error.ts";
 import { getSession } from "@/lib/session.ts";
 
 const Body = z.object({
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
   try {
     return Response.json(await startScan(s, parsed.data.datapackId, parsed.data.label, parsed.data.words));
   } catch (e) {
-    // Never echo the request: it holds the words.
-    return Response.json({ error: e instanceof Error ? e.message : "The scan failed." }, { status: 400 });
+    // Never echo the request: it holds the words. The server log gets the detail with the words replaced.
+    return Response.json({ error: shown(e, `${OUR_SIDE} The scan did not finish. Please try again.`, "scan", [parsed.data.words]) }, { status: 400 });
   }
 }

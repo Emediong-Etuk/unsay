@@ -10,6 +10,7 @@ import {
 } from "@unsay/core";
 import type { Inventory, RouteDecision, CopyOutcome, CheckReport, MovePrepared, StoreName } from "@unsay/core";
 import { clientsFor, whoAmI } from "./meko.ts";
+import { PublicError, shown } from "./public-error.ts";
 import { saveReceipt } from "./receipts.ts";
 import { store } from "./store/index.ts";
 import { STEP2 } from "./demo.ts";
@@ -90,16 +91,16 @@ export async function getJob(id: string, session: Session): Promise<Job | null> 
 export async function startScan(session: Session, datapackId: string, label: string, words: string): Promise<JobView> {
   let matcher: Matcher;
   try { matcher = new Matcher(words); } catch (e) {
-    if (e instanceof WordsTooShort) throw new Error("The exact words must be at least 4 characters.");
+    if (e instanceof WordsTooShort) throw new PublicError("The exact words must be at least 4 characters.");
     throw e;
   }
-  if (matcher.test(label)) throw new Error("\"What is it about?\" contains the exact words. Describe it instead, for example \"side door code\".");
+  if (matcher.test(label)) throw new PublicError("\"What is it about?\" contains the exact words. Describe it instead, for example \"side door code\".");
   const clients = await clientsFor(session);
   clients.guard.arm(words);
   const me = await whoAmI(clients.r);
-  if ("error" in me) throw new Error(`Meko answered: ${me.error}`);
+  if ("error" in me) throw new PublicError(`Meko answered: ${me.error}`);
   const dp = me.datapacks.find((d) => d.id === datapackId);
-  if (!dp) throw new Error("That datapack is not in your list.");
+  if (!dp) throw new PublicError("That datapack is not in your list.");
 
   const inv = await find(clients.r, { datapackId, label, matcher, ...(me.userId ? { myUserId: me.userId } : {}) });
   const qs = probeQuestions(inv.conversations, matcher);
@@ -146,19 +147,19 @@ const alsoCheck = (inv: Inventory): StoreName[] => {
 
 /** Starts the approved job in the background. */
 export async function approve(j: Job, keys: string[]): Promise<void> {
-  if (j.state !== "scanned") throw new Error("This job has already started.");
-  if (!j.matcher || !j.clients || !j.inv) throw new Error("This job expired. Please scan again.");
+  if (j.state !== "scanned") throw new PublicError("This job has already started.");
+  if (!j.matcher || !j.clients || !j.inv) throw new PublicError("This job expired. Please scan again.");
   const known = new Set(j.copies.map((c) => c.key));
   const approved = keys.filter((k) => known.has(k));
-  if (approved.length !== keys.length) throw new Error("Only copies the Finder listed for this job can be approved.");
-  if (j.route.route === "move" && !MOVES_ALLOWED()) throw new Error("Moves are switched off on this server for now.");
+  if (approved.length !== keys.length) throw new PublicError("Only copies the Finder listed for this job can be approved.");
+  if (j.route.route === "move" && !MOVES_ALLOWED()) throw new PublicError("Moves are switched off on this server for now.");
   j.state = "running";
   j.startedAt = now();
   const st = await store();
   const runner = JobRunner.open(st.jobs, { id: j.id, kind: j.route.route === "move" ? "move" : "quick", datapackId: j.datapackId, approved }, j.clients!.clock);
   void (j.route.route === "move" ? runMove(j, runner) : runQuick(j, runner)).catch((e) => {
     j.state = "failed";
-    j.error = e instanceof Error ? e.message : "The job stopped unexpectedly.";
+    j.error = shown(e, "The job stopped on our side. Its steps so far are recorded; nothing more was changed.", `job ${j.id}`);
     note(j, `Stopped: ${j.error}`);
     forget(j);
   });
@@ -230,7 +231,7 @@ async function runMove(j: Job, runner: JobRunner) {
 
 export async function deleteOld(j: Job, typedName: string): Promise<void> {
   const x = j as Job & { runner?: JobRunner; pendingReport?: CheckReport };
-  if (j.state !== "awaiting_delete" || !x.runner || !x.pendingReport || !j.clients || j.move?.status !== "ready_to_check") throw new Error("Nothing is waiting to be deleted.");
+  if (j.state !== "awaiting_delete" || !x.runner || !x.pendingReport || !j.clients || j.move?.status !== "ready_to_check") throw new PublicError("Nothing is waiting to be deleted.");
   const { t, guard, meter, r } = j.clients;
   try {
     const done = await finishMove(x.runner, t, guard, meter, r, typedName);
@@ -239,7 +240,7 @@ export async function deleteOld(j: Job, typedName: string): Promise<void> {
     await x.runner.store.flush?.();
     await finish(j, x.pendingReport, { route: "move", datapackId: done.newDatapackId, oldDatapackId: j.datapackId, oldRefused: done.oldIdRefused });
   } catch (e) {
-    if (e instanceof DeleteRefused) throw new Error(e.message);
+    if (e instanceof DeleteRefused) throw new PublicError(e.message);
     throw e;
   }
 }

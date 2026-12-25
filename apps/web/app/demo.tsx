@@ -11,7 +11,7 @@ type Ans = { answered: boolean; passage: string | null; leak?: Leak };
 const post = async (url: string) => {
   const res = await fetch(url, { method: "POST" });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error ?? "That did not work.");
+  if (!res.ok) throw Object.assign(new Error(data.error ?? "That did not work."), { showRecorded: data.showRecorded === true });
   return data as DemoRun;
 };
 
@@ -119,6 +119,8 @@ export function Demo() {
   const [run, setRun] = useState<DemoRun | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // A live start that failed on our side: show the recorded run instead.
+  const [fallback, setFallback] = useState(false);
   const stRef = useRef<Status | null>(null);
   const runRef = useRef<DemoRun | null>(null);
   const busyRef = useRef(false);
@@ -133,7 +135,11 @@ export function Demo() {
 
   const act = useCallback(async (fn: () => Promise<DemoRun>) => {
     setBusy(true); setError(null);
-    try { setRun(await fn()); } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
+    try { setRun(await fn()); } catch (e) {
+      const err = e as Error & { showRecorded?: boolean };
+      if (err.showRecorded && stRef.current?.recorded) setFallback(true);
+      setError(err.showRecorded && !stRef.current?.recorded ? "Something went wrong on our side. Please try again later." : err.message);
+    } finally { setBusy(false); }
   }, []);
 
   // "Try it yourself" in the hero: go to step 1 and ask, if the live demo is on.
@@ -149,7 +155,7 @@ export function Demo() {
   if (!st) return <p className="mt-6 text-ink-soft" role="status">Loading…</p>;
 
   const live = st.live;
-  const shown = run ?? (!live ? st.recorded : null);
+  const shown = run ?? (!live || fallback ? st.recorded : null);
   const isRecorded = !!shown?.recorded;
   const done = [!!shown?.step1, !!shown?.step2, shown?.step3?.state === "done", !!shown?.step4].filter(Boolean).length;
   const stateOf = (i: number): StepState => (i < done ? "done" : i === done ? "current" : "todo");

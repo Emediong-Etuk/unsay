@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { exchangeCode, siteOrigin } from "@/lib/oauth.ts";
 import { setSession, unseal } from "@/lib/session.ts";
+import { OUR_SIDE, shown } from "@/lib/public-error.ts";
 
 const back = (q: string) => Response.redirect(`${siteOrigin()}/connect?${q}`, 302);
 
@@ -19,6 +20,6 @@ export async function GET(req: Request) {
     await setSession({ kind: "oauth", token: t.access_token, ...(t.refresh_token ? { refreshToken: t.refresh_token } : {}), ...(t.expires_in ? { tokenExpiresAt: Date.now() + t.expires_in * 1000 } : {}) });
     return back("connected=1");
   } catch (e) {
-    return back(`error=${encodeURIComponent((e as Error).message)}`);
+    return back(`error=${encodeURIComponent(shown(e, `${OUR_SIDE} Meko sign-in did not finish. Please try again.`, "auth callback"))}`);
   }
 }

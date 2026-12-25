@@ -2,6 +2,7 @@
 // (B7). The client is registered once per site address and kept in the store.
 import { createHash, randomBytes } from "node:crypto";
 import { readJson } from "./keys.ts";
+import { PublicError } from "./public-error.ts";
 import { store } from "./store/index.ts";
 import type { AppStore } from "./store/types.ts";
 
@@ -53,9 +54,9 @@ async function registerOnce(deps: Deps): Promise<Client> {
       response_types: ["code"], token_endpoint_auth_method: "client_secret_post", scope: SCOPE,
     }),
   });
-  if (!res.ok) throw new Error(`Meko would not register the sign-in (${res.status}).`);
+  if (!res.ok) throw new PublicError(`Meko would not register the sign-in (${res.status}).`);
   const body = (await res.json()) as { client_id: string; client_secret?: string };
-  if (!body.client_secret) throw new Error("Meko registered the sign-in without a client secret, which its token endpoint requires.");
+  if (!body.client_secret) throw new PublicError("Meko registered the sign-in without a client secret, which its token endpoint requires.");
   const client = { client_id: body.client_id, client_secret: body.client_secret, redirect_uri: redirectUri() };
   await st.putValue(CLIENT_KEY, client);
   return client;
@@ -85,7 +86,7 @@ async function token(params: Record<string, string>): Promise<Tokens> {
     headers: { "content-type": "application/x-www-form-urlencoded", ...UA },
     body: new URLSearchParams({ ...params, client_id: client.client_id, client_secret: client.client_secret, resource: RESOURCE }),
   });
-  if (!res.ok) throw new Error(`Meko sign-in failed at the token step (${res.status}).`);
+  if (!res.ok) throw new PublicError(`Meko sign-in failed at the token step (${res.status}).`);
   return (await res.json()) as Tokens;
 }
 

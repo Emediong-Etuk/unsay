@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { authorizeUrl, ensureClient, pkce } from "@/lib/oauth.ts";
 import { seal } from "@/lib/session.ts";
 import { cookieSecure } from "@/lib/cookie-secure.ts";
+import { OUR_SIDE, shown } from "@/lib/public-error.ts";
 
 export async function GET() {
   try {
@@ -14,6 +15,6 @@ export async function GET() {
     });
     return Response.redirect(authorizeUrl(client, p.challenge, p.state), 302);
   } catch (e) {
-    return Response.redirect(`${new URL("/connect", process.env.UNSAY_ORIGIN ?? "http://localhost:3000")}?error=${encodeURIComponent((e as Error).message)}`, 302);
+    return Response.redirect(`${new URL("/connect", process.env.UNSAY_ORIGIN ?? "http://localhost:3000")}?error=${encodeURIComponent(shown(e, `${OUR_SIDE} Meko sign-in did not start. Please try again.`, "auth start"))}`, 302);
   }
 }

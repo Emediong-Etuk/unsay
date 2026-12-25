@@ -1,6 +1,8 @@
-import { startRun, step1 } from "@/lib/demo.ts";
+import { abandonRun, startRun, step1 } from "@/lib/demo.ts";
+import type { DemoRun } from "@/lib/demo.ts";
 import { allow, ipOf, tooMany } from "@/lib/limit.ts";
 import { forbidden, sameOrigin } from "@/lib/origin.ts";
+import { OUR_SIDE, shown } from "@/lib/public-error.ts";
 import { visitorId } from "@/lib/visitor.ts";
 
 export async function POST(req: Request) {
@@ -12,11 +14,15 @@ export async function POST(req: Request) {
     return Response.json({ error: "The live demo is only available on localhost for now." }, { status: 403 });
   }
   const v = (await visitorId(true))!;
+  let run: DemoRun | null = null;
   try {
-    const run = await startRun(v);
+    run = await startRun(v);
     await step1(run);
     return Response.json(run);
   } catch (e) {
-    return Response.json({ error: e instanceof Error ? e.message : "The demo is not available right now." }, { status: 503 });
+    // Give back the run's reservation and its fact (startRun does this itself if it fails).
+    if (run) await abandonRun(run).catch(() => undefined);
+    // The page then shows the recorded run (showRecorded).
+    return Response.json({ error: shown(e, `${OUR_SIDE} The recorded run is below.`, "demo start"), showRecorded: true }, { status: 503 });
   }
 }
