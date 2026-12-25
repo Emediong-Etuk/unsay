@@ -761,3 +761,32 @@ separate command window (`node scripts\comparison.ts --live`). Results in
 - **Docs updated to the real address:** README (live link, proof of deployment, status),
   `docs/DEPLOY.md`, the header comment of `render.yaml`, and slide 8 of `docs/SLIDES.md`.
   `render.yaml`'s settings are unchanged, and no Render setting was changed.
+
+## Run 22: the 24-hour check on the first comparison run, and its two datapacks deleted (live)
+
+25 Dec 2026, on the hackathon account. Results in `evidence/comparison/comparison-24h.json`.
+
+- **Before any call:** the first run's 20 recorded labels are all different, and none is part of
+  another. The floor held (the reading of 22 Dec 21:19 UTC left 4,279 searches, 4,936 knowledge
+  searches and 9,767 turns; stop limits 25 searches, 0 turns, 0 `memory_add`).
+- **`unsay-comparison-old`**: listed under its recorded ID, owned, conversation search on. Its 20
+  conversations were deleted at 17:43:43 UTC on 24 Dec, and its 20 memories before that (TEST_REPORT
+  run 19).
+- **Asked at 18:16:00 UTC, 24.5 hours after the conversation deletes:** **20 of 20 still
+  retrievable**, 0 errors. Each answer gave a code of the facts' shape right after that fact's
+  label, from `hits` and `thread`. Only yes or no per fact is recorded, never a code.
+- **`unsay-comparison-new`** read as empty and unused: 0 conversations, 0 memories, 0 promoted
+  memories, 0 knowledge-base files (lists only). It was the first run's move target, and that move
+  never ran.
+- **Spent:** 20 searches, 0 turns, 0 `memory_add`, all counted. The production tally went from
+  4,279 to 4,259 searches left.
+- **Leak check** of the results file: 0 codes, 0 connection strings, 0 emails.
+- **Deleted, on the owner's go, with `scripts/delete-datapack.ts`** (ID and exact name matched,
+  owner checked, protected names refused, name and ID printed first; recorded in
+  `evidence/phase0b/deletions.json`):
+  - `unsay-comparison-old` (6e9a5aad-67e0-4b89-892d-75f7a2a0d597) at 18:17:02 UTC: "datapack
+    deleted" (stage `queued`), then its ID refused (`datapack_access_denied`);
+  - `unsay-comparison-new` (e41997d5-4ae9-49d2-9b6d-72080ab7d45f) at 18:17:24 UTC: "datapack
+    deleted" (stage `queued`), then its ID refused.
+  - These calls (`datapack_list`, `datapack_delete`, `conversation_list`; no searches or turns)
+    went through the scripts' Meko client, which counts every call in the production tally.

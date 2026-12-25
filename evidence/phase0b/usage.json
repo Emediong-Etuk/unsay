@@ -1,17 +1,17 @@
 {
   "by_tool": {
-    "datapack_list": 5,
+    "datapack_list": 7,
     "datapack_create": 6,
     "datapack_update": 2,
     "conversation_create": 36,
     "conversation_add_message": 67,
     "memory_get_all": 108,
     "memory_delete_by_id": 28,
-    "conversation_list": 17,
+    "conversation_list": 19,
     "conversation_get": 70,
     "context_search": 47,
     "memory_search": 39,
-    "datapack_delete": 2,
+    "datapack_delete": 4,
     "datapack_describe": 4,
     "memory_add": 11,
     "memory_promote": 1,
@@ -2481,6 +2481,36 @@
       "at": "2026-12-24T06:56:41.483Z",
       "tool": "REST GET /datapacks/{id}/amp/clusters",
       "label": "amp re-check 24 Dec"
+    },
+    {
+      "at": "2026-12-25T18:16:59.289Z",
+      "tool": "datapack_list",
+      "label": "delete: list"
+    },
+    {
+      "at": "2026-12-25T18:17:01.550Z",
+      "tool": "datapack_delete",
+      "label": "delete unsay-comparison-old"
+    },
+    {
+      "at": "2026-12-25T18:17:01.969Z",
+      "tool": "conversation_list",
+      "label": "delete: confirm refused"
+    },
+    {
+      "at": "2026-12-25T18:17:21.209Z",
+      "tool": "datapack_list",
+      "label": "delete: list"
+    },
+    {
+      "at": "2026-12-25T18:17:23.594Z",
+      "tool": "datapack_delete",
+      "label": "delete unsay-comparison-new"
+    },
+    {
+      "at": "2026-12-25T18:17:24.016Z",
+      "tool": "conversation_list",
+      "label": "delete: confirm refused"
     }
   ]
 }

@@ -1,0 +1,249 @@
+{
+ "plan": "docs/COMPARISON_PLAN.md (arm 2's 24-hour check, on the first run's datapack)",
+ "mode": "live",
+ "account": "hackathon account (MEKO_API_KEY)",
+ "started": "2026-12-25T18:15:51.972Z",
+ "limits": {
+  "searches": 25,
+  "turns": 0,
+  "memoryAdds": 0
+ },
+ "rule": "still retrievable: a passage gives a code of the facts' shape right after that fact's label, in the same sentence. No code or passage is recorded.",
+ "labels_check": {
+  "labels": 20,
+  "repeated": 0,
+  "part_of_another": 0
+ },
+ "conversations_deleted_at": "2026-12-24T17:43:43.313Z",
+ "floor_check": {
+  "reading_at": "2026-12-22T21:19:00.000Z",
+  "left_before": {
+   "searches": 4279,
+   "kbSearches": 4936,
+   "turns": 9767
+  },
+  "stop_limits": {
+   "searches": 25,
+   "turns": 0,
+   "memoryAdds": 0
+  },
+  "refused": null
+ },
+ "old_search_on": true,
+ "asked_at": "2026-12-25T18:16:00.193Z",
+ "hours_after_deletes": 24.5,
+ "per_fact": [
+  {
+   "fact": 1,
+   "still_retrievable": true,
+   "sources": [
+    "hits",
+    "thread"
+   ]
+  },
+  {
+   "fact": 2,
+   "still_retrievable": true,
+   "sources": [
+    "hits",
+    "thread"
+   ]
+  },
+  {
+   "fact": 3,
+   "still_retrievable": true,
+   "sources": [
+    "hits",
+    "thread"
+   ]
+  },
+  {
+   "fact": 4,
+   "still_retrievable": true,
+   "sources": [
+    "hits",
+    "thread"
+   ]
+  },
+  {
+   "fact": 5,
+   "still_retrievable": true,
+   "sources": [
+    "hits",
+    "thread"
+   ]
+  },
+  {
+   "fact": 6,
+   "still_retrievable": true,
+   "sources": [
+    "hits",
+    "thread"
+   ]
+  },
+  {
+   "fact": 7,
+   "still_retrievable": true,
+   "sources": [
+    "hits",
+    "thread"
+   ]
+  },
+  {
+   "fact": 8,
+   "still_retrievable": true,
+   "sources": [
+    "hits",
+    "thread"
+   ]
+  },
+  {
+   "fact": 9,
+   "still_retrievable": true,
+   "sources": [
+    "hits",
+    "thread"
+   ]
+  },
+  {
+   "fact": 10,
+   "still_retrievable": true,
+   "sources": [
+    "hits",
+    "thread"
+   ]
+  },
+  {
+   "fact": 11,
+   "still_retrievable": true,
+   "sources": [
+    "hits",
+    "thread"
+   ]
+  },
+  {
+   "fact": 12,
+   "still_retrievable": true,
+   "sources": [
+    "hits",
+    "thread"
+   ]
+  },
+  {
+   "fact": 13,
+   "still_retrievable": true,
+   "sources": [
+    "hits",
+    "thread"
+   ]
+  },
+  {
+   "fact": 14,
+   "still_retrievable": true,
+   "sources": [
+    "hits",
+    "thread"
+   ]
+  },
+  {
+   "fact": 15,
+   "still_retrievable": true,
+   "sources": [
+    "hits",
+    "thread"
+   ]
+  },
+  {
+   "fact": 16,
+   "still_retrievable": true,
+   "sources": [
+    "hits",
+    "thread"
+   ]
+  },
+  {
+   "fact": 17,
+   "still_retrievable": true,
+   "sources": [
+    "hits",
+    "thread"
+   ]
+  },
+  {
+   "fact": 18,
+   "still_retrievable": true,
+   "sources": [
+    "hits",
+    "thread"
+   ]
+  },
+  {
+   "fact": 19,
+   "still_retrievable": true,
+   "sources": [
+    "hits",
+    "thread"
+   ]
+  },
+  {
+   "fact": 20,
+   "still_retrievable": true,
+   "sources": [
+    "hits",
+    "thread"
+   ]
+  }
+ ],
+ "result": {
+  "asked": 20,
+  "still_retrievable": 20,
+  "errors": 0
+ },
+ "new_datapack": {
+  "name": "unsay-comparison-new",
+  "id": "e41997d5-4ae9-49d2-9b6d-72080ab7d45f",
+  "empty": true,
+  "steps": [
+   {
+    "step": "conversation_list",
+    "ok": true,
+    "conversations": 0,
+    "has_more": false
+   },
+   {
+    "step": "memory_get_all",
+    "ok": true,
+    "memories": 0
+   },
+   {
+    "step": "promoted memories",
+    "ok": true,
+    "memories": 0
+   },
+   {
+    "step": "datapack_describe",
+    "ok": true,
+    "memory_count": 0,
+    "knowledge_base_file_count": 0,
+    "conversation_search_opt_out": false
+   }
+  ]
+ },
+ "ended": "2026-12-25T18:16:34.165Z",
+ "stopped": null,
+ "calls": {
+  "datapack_list": 1,
+  "datapack_describe": 2,
+  "context_search": 20,
+  "conversation_list": 1,
+  "memory_get_all": 2
+ },
+ "counted": {
+  "datapack_list": 1,
+  "datapack_describe": 2,
+  "context_search": 20,
+  "conversation_list": 1,
+  "memory_get_all": 2
+ },
+ "uncounted": {}
+}

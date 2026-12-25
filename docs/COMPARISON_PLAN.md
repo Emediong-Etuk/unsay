@@ -128,6 +128,9 @@ try. `unsay-comparison-2-old` was deleted after the move was checked.
 - **Recorded:** yes or no per fact, never a code.
 - **Cost:** 20 searches; stop limit 25 searches, 0 turns, 0 `memory_add`.
 - **Also recorded:** whether `unsay-comparison-new` is still empty.
+- **Done, 25 Dec 2026** (TEST_REPORT run 22): asked at 18:16 UTC, 24.5 hours after the deletes:
+  **20 of 20 still retrievable**. It spent 20 searches, all counted. `unsay-comparison-new` read as
+  empty.
 - **Then, with your go:** delete `unsay-comparison-old`, and `unsay-comparison-new` if it is still
-  empty and unused. Both through `scripts/delete-datapack.ts`, which matches the ID and the exact
+  empty and unused. **Done:** both were deleted at 18:17 UTC, and both IDs are now refused. Both through `scripts/delete-datapack.ts`, which matches the ID and the exact
   name, refuses protected names, and prints the name and ID first.

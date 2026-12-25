@@ -18,5 +18,45 @@
       "detail": "account 6116723a-bc08-4bf6-a953-667fee8aff25 has no access to datapack a2a44f30-2005-4844-bda8-d75eacfeaf93"
     },
     "refused": true
+  },
+  {
+    "at": "2026-12-25T18:17:02.127Z",
+    "datapack_id": "6e9a5aad-67e0-4b89-892d-75f7a2a0d597",
+    "name": "unsay-comparison-old",
+    "reply": {
+      "message": "datapack deleted",
+      "deletion": {
+        "datapack_id": "6e9a5aad-67e0-4b89-892d-75f7a2a0d597",
+        "stage": "queued",
+        "attempts": 0,
+        "requested_at": "2026-12-25T18:17:02.952152Z",
+        "next_run_at": "2026-12-25T18:17:02.952152Z"
+      }
+    },
+    "after_conversation_list": {
+      "error": "datapack_access_denied",
+      "detail": "account 6116723a-bc08-4bf6-a953-667fee8aff25 has no access to datapack 6e9a5aad-67e0-4b89-892d-75f7a2a0d597"
+    },
+    "refused": true
+  },
+  {
+    "at": "2026-12-25T18:17:24.171Z",
+    "datapack_id": "e41997d5-4ae9-49d2-9b6d-72080ab7d45f",
+    "name": "unsay-comparison-new",
+    "reply": {
+      "message": "datapack deleted",
+      "deletion": {
+        "datapack_id": "e41997d5-4ae9-49d2-9b6d-72080ab7d45f",
+        "stage": "queued",
+        "attempts": 0,
+        "requested_at": "2026-12-25T18:17:25.042243Z",
+        "next_run_at": "2026-12-25T18:17:25.042243Z"
+      }
+    },
+    "after_conversation_list": {
+      "error": "datapack_access_denied",
+      "detail": "account 6116723a-bc08-4bf6-a953-667fee8aff25 has no access to datapack e41997d5-4ae9-49d2-9b6d-72080ab7d45f"
+    },
+    "refused": true
   }
 ]
