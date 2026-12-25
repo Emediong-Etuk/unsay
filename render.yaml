@@ -1,4 +1,6 @@
-# Render blueprint: the free route in docs/HOSTING.md. Not deployed: no Render account exists yet.
+# Render blueprint: the free route in docs/HOSTING.md. Deployed on 25 Dec 2026 at
+# https://unsay-w2no.onrender.com (Render added -w2no to the service name). A push deploys nothing:
+# auto-deploy and Blueprint auto-sync are off, so each deploy is started from Render (docs/DEPLOY.md).
 # Free web services sleep after 15 quiet minutes and take about a minute to wake, and their disk
 # is wiped on every restart, so the site's state goes in Postgres (DATABASE_URL).
 # Re-checks do not run here: they run on a GitHub Actions schedule (.github/workflows/recheck.yml).

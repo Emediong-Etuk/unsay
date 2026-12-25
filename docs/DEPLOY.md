@@ -1,6 +1,12 @@
 # Deploy: Render (free) and the GitHub re-checks
 
-Step by step, for the owner. No account has been made: you make the Render account.
+Step by step, for the owner.
+
+**Deployed on 25 Dec 2026.** You made the Render account and the Blueprint
+(`exs-dcn6olss728c73dd4i10`, auto-sync off). The service is `srv-dcn6os4ipgvc73bhdt7g`, at
+**https://unsay-w2no.onrender.com**. Render added `-w2no` to the service name, so the address is not
+`unsay.onrender.com`. The first deploy was at 13:57 UTC, from commit `8cfb864`. Part 1 is kept as
+the record of how it was made; the checks done afterwards are in 1.5 and in TEST_REPORT run 21.
 
 Two rules hold all the way through:
 
@@ -77,7 +83,7 @@ what a screen looks like, these steps say so.
 |---|---|---|
 | `DATABASE_URL` | `.env.live`, key `DATABASE_URL`: `npm run copy-secret -- .env.live DATABASE_URL` | the Neon `production` branch |
 | `UNSAY_SESSION_SECRET` | the file `.keys/session-secret`: `npm run copy-secret -- .keys/session-secret` | keeps visitors signed in across restarts. Without it, each restart makes a new secret and signs everyone out |
-| `UNSAY_ORIGIN` | the site's own address. Render gives it after the first deploy (1.4). Type `https://unsay.onrender.com` now, and correct it in 1.4 if Render gives another | used for Meko sign-in |
+| `UNSAY_ORIGIN` | the site's own address: `https://unsay-w2no.onrender.com` (Render added `-w2no` to the name, see 1.4) | used for Meko sign-in |
 | `MEKO_API_KEY` | **leave empty for now.** Later: `.env`, key `MEKO_API_KEY` | only the live demo uses it, and it is off |
 
 Settings this deploy must **not** have: `UNSAY_FAKE_MEKO`, `UNSAY_ENV_FILE`, `UNSAY_STORE`,
@@ -103,35 +109,45 @@ receipts verify against the one public key in `keys/unsay-public.json`.
 
 ### 1.4 First deploy and the address
 
-1. `render.yaml` sets `autoDeployTrigger: "off"`: Render deploys only when you start a deploy, not
-   on every push. The Blueprint's first creation deploys once by itself.
+1. **A push does not deploy.** `render.yaml` sets `autoDeployTrigger: "off"`, so a new commit
+   goes live only when you start a deploy from the `unsay` service's page in Render. The
+   Blueprint's auto-sync is off too, so a change to `render.yaml` itself is not applied until you
+   sync the Blueprint from its page. The Blueprint's first creation deployed once by itself.
 2. The build runs `npm ci` and builds the site, and takes a few minutes. Render's docs I read do not
    say where the service's address and logs appear on screen. They are on the `unsay` service's
    own page.
-3. The address ends in `.onrender.com`. If it is not `https://unsay.onrender.com`, go to
-   **Environment**, set `UNSAY_ORIGIN` to the real address, save, and redeploy.
+3. The address is **https://unsay-w2no.onrender.com**: Render added `-w2no` to the service name. `UNSAY_ORIGIN` on the
+   **Environment** page must be exactly that address, or Meko sign-in will not come back to the
+   site.
 
 ### 1.5 Check it worked, with the live demo off
 
 Open these in a browser. Nothing here makes a Meko call.
 
-1. `https://<your address>/`. The first load after a quiet spell can take about a minute: that is
+1. `https://unsay-w2no.onrender.com/`. The first load after a quiet spell can take about a minute: that is
    the free host waking up. The home page should load, with the line at the bottom: "This site runs
    on a free host. After a quiet spell it goes to sleep, so the first visit takes about a minute to
    load."
-2. `https://<your address>/api/demo/status`. It should contain `"live":false` and `"reason":"The
+2. `https://unsay-w2no.onrender.com/api/demo/status`. It should contain `"live":false` and `"reason":"The
    live demo is switched off."`, with a `"recorded"` run. That run comes from the production
    database, so this also shows `DATABASE_URL` works.
-3. `https://<your address>/receipt/dQCdxjqH9jvBL3uAXZetoUBW`. It should show the recorded run's
+3. `https://unsay-w2no.onrender.com/receipt/dQCdxjqH9jvBL3uAXZetoUBW`. It should show the recorded run's
    receipt, result **Gone**, key `affeae69d896a2a9`. It too comes from the database.
 4. On the home page, click **Try it yourself**. It should show the recorded run, not start a live
    one.
-5. `https://<your address>/verify`. Paste the JSON from step 3's link `/api/receipt/dQCdxjqH9jvBL3uAXZetoUBW`:
+5. `https://unsay-w2no.onrender.com/verify`. Paste the JSON from step 3's link `/api/receipt/dQCdxjqH9jvBL3uAXZetoUBW`:
    the signature should verify.
 6. To check a new receipt can be signed with the Secret File, sign in with your own Meko key on
    `/connect` and run a scan. A scan only reads, but it spends a few searches from that account.
    So **only with your OK**, and only after set-allowance, if that account is the hackathon
    account. Until then, steps 1 to 5 are enough.
+
+**Checked on 25 Dec 2026, about 14:03 UTC**, with the live demo off (by the project owner; TEST_REPORT
+run 21): step 2 (`"live":false`, "The live demo is switched off.", and the recorded run, so
+`DATABASE_URL` works); step 3 (result Gone, and the receipt page's **Verify** button said the
+signature is valid); step 1 (the home page shows the recorded run and the free-host line). **Not
+checked yet:** step 6, signing a new receipt with the Secret File. It needs a scan, so it waits for
+set-allowance and your OK.
 
 Known costs of the free plan (`docs/HOSTING.md`):
 - it sleeps after 15 quiet minutes;

@@ -741,3 +741,23 @@ separate command window (`node scripts\comparison.ts --live`). Results in
   the file ("All 19 README numbers match the evidence").
 - **Kept:** `unsay-comparison-2-new` (holds no copy of the 20 facts). `unsay-comparison-old`
   and `unsay-comparison-new` wait for the 24-hour check (from 17:43:43 UTC on 25 Dec).
+
+## Run 21: the site on Render, checked with the live demo off
+
+25 Dec 2026. Deployed and checked by the project owner. No Meko call; nothing spent.
+
+- **Deployed:** Render, free plan, Frankfurt, at https://unsay-w2no.onrender.com. Render added `-w2no` to the
+  service name. Blueprint `exs-dcn6olss728c73dd4i10` (auto-sync off), service
+  `srv-dcn6os4ipgvc73bhdt7g`. Deployed at 13:57 UTC from commit `8cfb864`.
+- **Checked at about 14:03 UTC, with the live demo off:**
+  - `/api/demo/status`: `"live":false`, "The live demo is switched off.", and the recorded run.
+    The recorded run comes from the production database, so `DATABASE_URL` works;
+  - `/receipt/dQCdxjqH9jvBL3uAXZetoUBW`: result Gone. Its **Verify** button said the signature is
+    valid;
+  - the home page: the recorded run, and the free-host line.
+- **Not checked yet:** signing a new receipt with the Secret File. That needs a scan, which spends
+  searches, so it waits for set-allowance and the owner's OK. Meko sign-in (which uses
+  `UNSAY_ORIGIN`) was not checked either.
+- **Docs updated to the real address:** README (live link, proof of deployment, status),
+  `docs/DEPLOY.md`, the header comment of `render.yaml`, and slide 8 of `docs/SLIDES.md`.
+  `render.yaml`'s settings are unchanged, and no Render setting was changed.

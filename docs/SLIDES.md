@@ -112,7 +112,8 @@ tests in each of Chrome, Firefox and WebKit).
 - Unsay's own log datapack, `unsay-log`, was adopted on 24 Dec 2026, after `datapack_create` had
   failed (finding 19). The learning, receipts and the Why page can now run live once `UNSAY_LOG` is
   switched on; until then they are tested on the fake server. AMP answers 404.
-- Not hosted yet: Render's free plan and GitHub Actions re-checks are prepared.
+- Hosted on Render's free plan at https://unsay-w2no.onrender.com since 25 Dec 2026, with the live demo off.
+  GitHub Actions re-checks stay off until the repo is public.
 - Done: 50 live quick-route jobs, 48 Gone on the first try and 49 after one follow-up, 0 memories lost (`evidence/jobs/live-jobs.json`).
 - Done since: 3 live moves, 3 of 3 Gone (`evidence/moves/live-moves-hackathon.json`), and the comparison (slide 2).
 

@@ -34,7 +34,11 @@ stays searchable ([`evidence/phase0/PHASE0_REPORT.md`](evidence/phase0/PHASE0_RE
 
 ![The four demo steps, finished: the agent answers, Unsay takes the fact back, the Checker finds nothing](evidence/design/demo-done-1440.png)
 
-*A still for now. The short animation, the live link, both videos and the slides come once the site is hosted.*
+**Live site:** [unsay-w2no.onrender.com](https://unsay-w2no.onrender.com). The live demo is switched off for now, so the
+site shows a recorded run and its receipt. It is on a free host: the first visit after a quiet spell
+takes about a minute.
+
+*A still for now. The short animation, both videos and the slides come later.*
 
 ## What Unsay does
 
@@ -121,6 +125,7 @@ apart (TEST_REPORT, run 19).
 
 ## Proof of deployment
 
+- Site: https://unsay-w2no.onrender.com (Render, free plan, Frankfurt), deployed on 25 Dec 2026 from commit `8cfb864`.
 - Demo datapacks on Meko Cloud: `7840ba73-267b-4dfc-9ce9-ffe66c725e4f` (the deleted conversation)
   and `779c2024-342e-49b4-aaae-6704b3390262` (the fact Unsay takes back).
 - Receipt signing key: `affeae69d896a2a9`.
@@ -157,13 +162,15 @@ What we found cannot be removed:
 
 ## Status
 
-Work in progress for ContextCon: Remember Everything. Not yet hosted; the live demo runs on
-localhost only.
+Work in progress for ContextCon: Remember Everything. Hosted since 25 Dec 2026 at
+https://unsay-w2no.onrender.com, with the live demo switched off: the site shows the recorded run. The live
+demo runs on localhost only for now.
 
-Hosting is prepared but not deployed: [`render.yaml`](render.yaml) for Render's free plan, and
-re-checks on a GitHub Actions schedule ([`.github/workflows/recheck.yml`](.github/workflows/recheck.yml)),
-which stays off until switched on. **Once it is hosted, the first visit after a quiet spell takes
-about a minute, because the host is free and goes to sleep.** Storage is files locally and Postgres
+Hosting: [`render.yaml`](render.yaml), on Render's free plan. A push does not deploy; each deploy
+is started from Render. Re-checks run on a GitHub Actions schedule
+([`.github/workflows/recheck.yml`](.github/workflows/recheck.yml)), which stays off until the repo
+is public. **The first visit after a quiet spell takes about a minute, because the host is free and
+goes to sleep.** Storage is files locally and Postgres
 when `DATABASE_URL` is set ([`docs/STORAGE.md`](docs/STORAGE.md)).
 
 ## License
