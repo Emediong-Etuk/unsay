@@ -40,7 +40,7 @@ stays searchable ([`evidence/phase0/PHASE0_REPORT.md`](evidence/phase0/PHASE0_RE
 each step is a real Meko call, on made-up facts. When its allowance runs low it shows the recorded run
 instead. It is on a free host: the first visit after a quiet spell takes about a minute.
 
-*A still for now. The short animation, both videos and the slides come later.*
+**Video (3:37):** https://youtu.be/48w3l4oC4jw · **Walkthrough only (2:23):** https://youtu.be/J0UFKXx8_4k · **Slides:** [docs/unsay-slides.pdf](docs/unsay-slides.pdf)
 
 ## What Unsay does
 
@@ -145,10 +145,8 @@ overwrites that message, which is how the quick route cleans it in place.
 
 ## Related work
 
-Other ContextCon entries mark facts as outdated, or remove secrets before they are saved. Deletion
-tools with signed receipts already exist for other databases. Our claim is narrower: finding every
-searchable copy inside Meko, removing it by a route we have shown works, and never taking "deleted"
-or an empty search as proof. *To be checked again before submitting.*
+Our claim is narrow: finding every searchable copy inside Meko, removing it by a route we have shown
+works, and never taking "deleted" or an empty search as proof.
 
 ## Limits
 
@@ -168,7 +166,7 @@ What we found cannot be removed:
 
 ## Status
 
-Work in progress for ContextCon: Remember Everything. Hosted since 25 Dec 2026 at
+Entry for ContextCon: Remember Everything (Challenge 7: Show Your Work). Hosted since 25 Dec 2026 at
 https://unsay-w2no.onrender.com, with the live demo on since 25 Dec. It counts against the portal
 reading stored on 22 Dec; after the 1 January reset, a fresh portal reading is taken and stored with
 set-allowance.
