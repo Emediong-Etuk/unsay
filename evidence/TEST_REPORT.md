@@ -808,10 +808,11 @@ separate command window (`node scripts\comparison.ts --live`). Results in
 
 ## Run 23: the hosted demo's failed start (no .env on Render), fixed
 
-25 Dec 2026. Found by the project owner on the hosted site, with the live demo on, at about 18:44
-UTC: clicking **Try it yourself** showed "ENOENT: no such file or directory, open
-'/opt/render/project/src/.env'" above step 1. The owner switched the live demo off again on Render.
-No Render setting was changed for this run, and no Meko call was made.
+25 Dec 2026. Found on the hosted site by Claude, in a chat, through Render's connector and a
+browser, with the live demo on, at about 18:44 UTC: clicking **Try it yourself** showed "ENOENT: no
+such file or directory, open '/opt/render/project/src/.env'" above step 1. That Claude then switched
+the live demo off again. The project owner changed no Render settings for this. The fix below
+changed nothing on Render and made no Meko call.
 
 - **Cause:** `apps/web/lib/demo.ts` called `process.loadEnvFile` on the repo's `.env` without
   checking that it exists. On Render, `MEKO_API_KEY` comes from the environment, and there is no
@@ -865,3 +866,74 @@ No Render setting was changed for this run, and no Meko call was made.
   - `npm run evidence`: all 25 numbers match.
 - **Not deployed:** Render deploys only when a deploy is started, so the hosted site keeps the
   old code until then. Not re-checked on the hosted site.
+
+## Run 24: the hosted demo's step 3 removed both copies, then could not sign (unreadable key), fixed
+
+25 Dec 2026. Found on the hosted site by Claude, in a chat, through Render's connector and a
+browser, with the live demo on, at about 19:33 UTC:
+- steps 1 and 2 worked live;
+- step 3 removed both copies, then stopped with "The run stopped. Nothing more was changed.";
+- the server log said "demo step 3: Error: error:1E08010C:DECODER routines::unsupported at
+  createPrivateKey" (`apps/web/lib/receipts.ts`, `signingKey`). The Secret File
+  `/etc/secrets/unsay-signing.pem` exists, but its text is not a readable key.
+
+That Claude switched the live demo off again. The project owner changed no Render settings for
+this, and is re-pasting the Secret File. The fix below changed nothing on Render and made no Meko
+call. No key was opened or printed: the tests make their own keys.
+
+- **Cause:** the key was only loaded when the receipt was signed, at the end of step 3, after the
+  copies were removed. And the loader took the pasted text as it was.
+- **Fix 1, the key is checked before anything is removed.** A new `signingKeyProblem()` loads the
+  key, checks it is Ed25519 and signs a test message. On failure it gives one plain line,
+  "Receipts can't be signed on this server right now, so nothing will be removed.", and puts the
+  detail, never the key, in the server log once per distinct error. It is used:
+  - in the demo's `status()`: live false, with "The live demo is off: receipts can't be signed on
+    this server right now, so nothing will be removed." So **Try it yourself** shows the recorded
+    run, and `startRun` reserves nothing;
+  - at the start of step 3, before the Finder: the step fails with that line, and the run's
+    reservation is released;
+  - in a scan's approve, before the job starts.
+- **Fix 2, pasted keys are rebuilt.** `normalizePem()` strips a BOM, turns `\r\n`, `\r` and literal
+  `\n` or `\r\n` into line breaks, takes the header and footer, removes all whitespace from the
+  body, and rebuilds it in 64-character lines. So a key whose line breaks became spaces or literal
+  `\n`, or that has `\r` or a BOM, or whose body is on one line, gives the same key. It is used
+  for the Secret File, `UNSAY_SIGNING_KEY_PEM` and the local key alike.
+- **What the 19:33 UTC run left, read from the production database (read-only, at about 19:52
+  UTC):**
+  - **Counted** (5 `demo` rows, 19:31:47 to 19:33:22 UTC): 6 searches (5 `context_search`, 1
+    `memory_search`), 2 knowledge searches and 4 turns. That covers 2 pool refills (1 turn each),
+    step 1 and step 2 (1 search each), and step 3 (4 searches, 2 knowledge searches, 2 turns for the
+    Checker's controls, 1 `memory_delete_by_id` and 1 `conversation_delete`). The production
+    tally went from 4,259 / 4,936 / 9,767 left to 4,253 / 4,934 / 9,763, which matches.
+  - **Reservation:** released. There are no reservations, and the reserved totals are 0, 0 and 0.
+    Step 3's failure path already calls `release(runId)`, and the background refill releases its
+    own. Nothing needed releasing by hand.
+  - **No receipt** was made after 18:56 UTC.
+  - **The run's fact** (`300ed4b02acfc5d6`, saved at 19:31:26 UTC) is `in_use`, with no receipt.
+    Its memory and conversation were deleted by step 3. No code moves a fact to `used` except step
+    4, and putting it back to `ready` would be wrong, because its copies are gone. So it was left
+    as it is; it is never offered again while `in_use`.
+  - **The fact refilled in the background** (`e8eb498ecbaada7c`, 19:31:48 UTC) is `ready`.
+  - **The fact from run 23's failed start** (`286f400df1ae27b5`) is still `in_use`, as recorded
+    there.
+  - **The run itself** lived only in the hosted server's memory, as `step3.state: "failed"`. It
+    was not read.
+- **Tests:**
+  - `apps/web/test/signing-key.test.ts`: `normalizePem` turns 10 forms of one key back into the
+    original PEM: as it is; line breaks as spaces; as literal `\n`; as literal `\r\n`; `\r\n`;
+    `\r`; a BOM; a BOM and `\r\n`; the body on one line; spaces and blank lines around. Each
+    signs, and the public key verifies. Text with no PEM header is left alone.
+  - new `apps/web/test/signing-key-bad.test.ts` (an unreadable key, in its own process):
+    - `signingKeyProblem` gives the plain line, and logs the detail once without the key text;
+    - `status()` is off with the plain reason;
+    - step 3 fails before the Finder, with no Meko client made and nothing found;
+    - approve refuses before the job starts.
+  - `npm test`: **176 passed, 0 failed** on the second run (170 before, plus 6). **Failure:** the
+    first run had 11 failures, and their output was not kept. Run 19 recorded 10 Postgres-test
+    failures that passed on a re-run with no change, and Neon's DNS failed for a read a few minutes
+    earlier (`ENOTFOUND`, then fine on retry). So these were probably the same, but that is not
+    confirmed. `npm run typecheck` is clean.
+  - after `npm run build -w @unsay/web`, each browser on its own fresh fake-mode server, one
+    worker: **Chrome 16 of 16, Firefox 16 of 16, WebKit 16 of 16**, all on the first try;
+  - `npm run evidence`: all 25 numbers match.
+- **Not deployed:** the hosted site keeps the old code until a deploy is started from Render.

@@ -22,7 +22,7 @@ import type { Clock, MekoTransport } from "@unsay/core";
 import { FAKE, fakeWorld } from "./fake-world.ts";
 import { REPO_ROOT } from "./keys.ts";
 import { PublicError, shown } from "./public-error.ts";
-import { saveReceipt } from "./receipts.ts";
+import { saveReceipt, signingKeyProblem } from "./receipts.ts";
 import { store } from "./store/index.ts";
 import { costOf, leftOf } from "./store/types.ts";
 
@@ -85,8 +85,11 @@ export async function left(): Promise<{ searches: number; kbSearches: number; tu
 export type DemoStatus = { live: boolean; reason: string; fake: boolean };
 
 export async function status(): Promise<DemoStatus> {
-  if (FAKE() && !budgetOn()) return { live: true, reason: "Local fake Meko server (no live calls).", fake: true };
   if (!FAKE() && process.env.UNSAY_DEMO_LIVE !== "1") return { live: false, reason: "The live demo is switched off.", fake: false };
+  // A run removes copies and then signs a receipt: with no readable key it must not start.
+  const keyProblem = signingKeyProblem();
+  if (keyProblem) return { live: false, reason: `The live demo is off: ${keyProblem[0]!.toLowerCase()}${keyProblem.slice(1)}`, fake: FAKE() };
+  if (FAKE() && !budgetOn()) return { live: true, reason: "Local fake Meko server (no live calls).", fake: true };
   const l = await left();
   if (!l) return { live: false, reason: "The account's remaining allowance is not set.", fake: FAKE() };
   if (!budgetAllows(l, 0)) return { live: false, reason: "The live demo's allowance is used up.", fake: FAKE() };
@@ -348,6 +351,15 @@ export async function step3(run: DemoRun): Promise<void> {
   const s: NonNullable<DemoRun["step3"]> = { state: "running", events: [], places: [] };
   run.step3 = s;
   const note = (text: string) => s.events.push({ at: new Date().toISOString(), text });
+  // The receipt key is checked before the Finder starts, so nothing is removed without a receipt.
+  const keyProblem = signingKeyProblem();
+  if (keyProblem) {
+    s.state = "failed";
+    s.error = keyProblem;
+    note(keyProblem);
+    await release(run.id);
+    return;
+  }
   void (async () => {
     const meter = new UsageMeter({ searches: STEP3_SEARCHES + (LOG_ON() ? LOG_COST.searches : 0), turns: 2 + (LOG_ON() ? LOG_COST.turns : 0) });
     const guard = new WordsGuard();

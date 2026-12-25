@@ -11,7 +11,7 @@ import {
 import type { Inventory, RouteDecision, CopyOutcome, CheckReport, MovePrepared, StoreName } from "@unsay/core";
 import { clientsFor, whoAmI } from "./meko.ts";
 import { PublicError, shown } from "./public-error.ts";
-import { saveReceipt } from "./receipts.ts";
+import { saveReceipt, signingKeyProblem } from "./receipts.ts";
 import { store } from "./store/index.ts";
 import { STEP2 } from "./demo.ts";
 import type { Session } from "./session.ts";
@@ -153,6 +153,9 @@ export async function approve(j: Job, keys: string[]): Promise<void> {
   const approved = keys.filter((k) => known.has(k));
   if (approved.length !== keys.length) throw new PublicError("Only copies the Finder listed for this job can be approved.");
   if (j.route.route === "move" && !MOVES_ALLOWED()) throw new PublicError("Moves are switched off on this server for now.");
+  // Nothing is removed unless its receipt can be signed.
+  const keyProblem = signingKeyProblem();
+  if (keyProblem) throw new PublicError(keyProblem);
   j.state = "running";
   j.startedAt = now();
   const st = await store();

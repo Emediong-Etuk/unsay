@@ -31,3 +31,36 @@ test("pasted PEM text whose line breaks became \\n still makes a key", () => {
   const back = escaped.replace(/\\n/g, "\n");
   assert.equal(back, pem, "the same replacement receipts.ts makes");
 });
+
+// Pasted keys, as a host's form may mangle them (found on Render, 25 Dec 2026). Each must give the
+// same key, and sign so that the public key verifies.
+test("normalizePem: a key whose line breaks became spaces, literal \\n, \\r\\n, or with a BOM, gives the same key", async () => {
+  const { normalizePem } = await import("../lib/receipts.ts");
+  const { createPrivateKey, sign } = await import("node:crypto");
+  const lines = pem.trim().split("\n");
+  const body = lines.slice(1, -1).join("");
+  const variants: Record<string, string> = {
+    "as it is": pem,
+    "line breaks became spaces": lines.join(" "),
+    "line breaks became literal \\n": lines.join("\\n"),
+    "literal \\r\\n": lines.join("\\r\\n"),
+    "Windows line breaks (\\r\\n)": lines.join("\r\n") + "\r\n",
+    "old Mac line breaks (\\r)": lines.join("\r"),
+    "a BOM in front": "\uFEFF" + pem,
+    "a BOM and \\r\\n": "\uFEFF" + lines.join("\r\n"),
+    "the body on one line": `${lines[0]}\n${body}\n${lines.at(-1)}\n`,
+    "spaces and blank lines around": `\n\n  ${lines.join("\n  ")}  \n\n`,
+  };
+  for (const [what, text] of Object.entries(variants)) {
+    const fixed = normalizePem(text);
+    assert.equal(fixed, pem, `${what}: rebuilt to the original PEM`);
+    const key = createPrivateKey(fixed);
+    const msg = Buffer.from("receipt");
+    assert.ok(verify(null, msg, publicKey, sign(null, msg, key)), `${what}: signs, and the public key verifies`);
+  }
+});
+
+test("normalizePem leaves text with no PEM header alone (createPrivateKey then rejects it)", async () => {
+  const { normalizePem } = await import("../lib/receipts.ts");
+  assert.equal(normalizePem("not a key"), "not a key");
+});
