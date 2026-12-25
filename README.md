@@ -26,6 +26,8 @@ every fact after each step:
 Live Meko Cloud, one test datapack with conversation search on. Evidence:
 [`evidence/comparison/comparison-2.json`](evidence/comparison/comparison-2.json) (TEST_REPORT, run 20).
 
+A day later it still held: on the first run's 20 facts, 24.5 hours after the conversations were deleted, 20 of 20 were still retrievable ([`comparison-24h.json`](evidence/comparison/comparison-24h.json), run 22).
+
 Earlier on 18 December we saved 20 made-up facts through one Meko-connected agent and deleted every
 memory of them, and another agent could still read back 20 of 20, because the original conversation
 stays searchable ([`evidence/phase0/PHASE0_REPORT.md`](evidence/phase0/PHASE0_REPORT.md), T1).
@@ -111,6 +113,8 @@ Every run, with its command, date and commit: [`evidence/TEST_REPORT.md`](eviden
 | Tests on the fake server | 159 Node tests passed, including the Postgres store on a Neon test branch, and 16 of 16 browser tests in each of Chrome, Firefox and WebKit; 0 failed |
 | 25 visitors at once, with room for 3 runs | 3 started, 22 refused, and the judges' floor held, on files and on Postgres; a restarted server still refused |
 | The comparison, live, 24 Dec: 20 new facts, one route after another | Memories deleted: 20 of 20 still retrievable. Conversations also deleted: 20 of 20 straight after, 20 of 20 after 1 hour. After Unsay's move: 0 of 20, with 20 of 20 Gone and 0 wrong Gone |
+
+A day later it still held: on the first run's 20 facts, 24.5 hours after the conversations were deleted, 20 of 20 were still retrievable ([`comparison-24h.json`](evidence/comparison/comparison-24h.json), run 22).
 
 How the comparison ran is in `docs/COMPARISON_PLAN.md`. A first try stopped partway and is kept
 apart (TEST_REPORT, run 19).

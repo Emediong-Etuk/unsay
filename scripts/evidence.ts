@@ -140,6 +140,23 @@ claim("learning", `First 10 jobs: ${lf6.first_10.avg_remover_seconds} s in the R
   claim("comparison", `Memories deleted: ${at("arm 1: memories deleted")} of ${n} still retrievable. Conversations also deleted: ${at("arm 2: conversations deleted, straight after")} of ${n} straight after, ${at("arm 2: after 1 hour")} of ${n} after 1 hour. After Unsay's move: ${at("arm 3: after Unsay's move, in the new datapack")} of ${n}, with ${gone} of ${pf.length} Gone and ${wrong} wrong Gone`);
 }
 
+// The 24-hour check (run 22): the first run's 20 facts, by the shape rule. Its own line, everywhere.
+{
+  const d24 = j("evidence/comparison/comparison-24h.json");
+  const n24 = d24.labels_check.labels;
+  if (d24.stopped !== null || d24.mode !== "live" || Object.keys(d24.uncounted ?? {}).length || d24.result.errors !== 0 || d24.result.asked !== n24 || d24.labels_check.repeated || d24.labels_check.part_of_another) throw new Error("comparison-24h: not a finished, clean, fully counted live check");
+  const yes = d24.per_fact.filter((f: any) => f.still_retrievable === true).length;
+  if (yes !== d24.result.still_retrievable || d24.per_fact.length !== n24) throw new Error("comparison-24h: per-fact answers differ from the total");
+  const line = `A day later it still held: on the first run's ${n24} facts, ${d24.hours_after_deletes} hours after the conversations were deleted, ${yes} of ${n24} were still retrievable`;
+  claim("comparison, 24 hours", line);
+  if (readme.split(line).length - 1 !== 2) { docBad++; console.log(`FAIL README.md: the 24-hour line should be in "The problem" and in Results`); }
+  for (const f of ["docs/PITCH.md", "BUILD_PROMPT.md", "docs/SLIDES.md"]) {
+    const ok = readFileSync(f, "utf8").replace(/\s+/g, " ").includes(line);
+    if (!ok) docBad++;
+    console.log(`${ok ? "ok  " : "FAIL"} ${f}: the 24-hour line`);
+  }
+}
+
 let bad = docBad;
 for (const c of claims) {
   const ok = readme.includes(c.text);

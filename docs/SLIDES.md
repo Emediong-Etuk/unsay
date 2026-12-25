@@ -31,6 +31,7 @@ words and pictures to lay out.
 **Number:** Memories deleted: 20 of 20. Conversations also deleted: 20 of 20. 1 hour later: 20 of 20. After Unsay: 0 of 20. (Still retrievable, measured 24 Dec 2026.)
 **Evidence:** `evidence/comparison/comparison-2.json` (TEST_REPORT run 20; the plan is
 `docs/COMPARISON_PLAN.md`).
+**Its own line, under the chart (not a fifth bar):** A day later it still held: on the first run's 20 facts, 24.5 hours after the conversations were deleted, 20 of 20 were still retrievable (`evidence/comparison/comparison-24h.json`, run 22).
 **Picture:** a bar chart with four bars of 20, 20, 20 and 0, in that order, labelled "Memories
 deleted", "Conversations also deleted", "1 hour later" and "After Unsay". The axis is facts still
 retrievable, 0 to 20. The first three bars are one muted color; the Unsay bar is the accent color

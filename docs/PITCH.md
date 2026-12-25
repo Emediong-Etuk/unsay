@@ -15,6 +15,7 @@ route on the same 20 made-up facts. On screen, one line after another, each one 
 out of 20:
 *"Memories deleted: 20 of 20. Conversations also deleted: 20 of 20. 1 hour later: 20 of 20. After Unsay: 0 of 20."*
 (Measured 24 Dec 2026, `evidence/comparison/comparison-2.json`)
+Then, on its own line: *"A day later it still held: on the first run's 20 facts, 24.5 hours after the conversations were deleted, 20 of 20 were still retrievable."* (`evidence/comparison/comparison-24h.json`, run 22)
 
 **0:45** Unsay: say what to take back. It finds every copy, removes it by a route that works, then a
 separate agent tries to get it back. You get a signed receipt.

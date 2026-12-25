@@ -2,10 +2,17 @@
 
 Step by step, for the owner.
 
-**Deployed on 25 Dec 2026.** You made the Render account and the Blueprint
-(`exs-dcn6olss728c73dd4i10`, auto-sync off). The service is `srv-dcn6os4ipgvc73bhdt7g`, at
+**Deployed on 25 Dec 2026.** Who did what:
+- you made the Render account;
+- Claude, in a chat, created and approved the Blueprint (`exs-dcn6olss728c73dd4i10`, auto-sync
+  off) through Render's connector, with `UNSAY_ORIGIN` set to the `-w2no` address at approval;
+- you set the two secrets (`DATABASE_URL`, `UNSAY_SESSION_SECRET`) and the Secret File, and
+  started the 13:57 UTC deploy;
+- Claude, in that chat, ran the page checks through Render's connector.
+
+ The service is `srv-dcn6os4ipgvc73bhdt7g`, at
 **https://unsay-w2no.onrender.com**. Render added `-w2no` to the service name, so the address is not
-`unsay.onrender.com`. The first deploy was at 13:57 UTC, from commit `8cfb864`. Part 1 is kept as
+`unsay.onrender.com`. The deploy was from commit `8cfb864`. Part 1 is kept as
 the record of how it was made; the checks done afterwards are in 1.5 and in TEST_REPORT run 21.
 
 Two rules hold all the way through:
@@ -118,7 +125,8 @@ receipts verify against the one public key in `keys/unsay-public.json`.
    own page.
 3. The address is **https://unsay-w2no.onrender.com**: Render added `-w2no` to the service name. `UNSAY_ORIGIN` on the
    **Environment** page must be exactly that address, or Meko sign-in will not come back to the
-   site.
+   site. It was set to that address when the Blueprint was approved, and Meko sign-in on `/connect`
+   worked on the afternoon of 25 Dec 2026.
 
 ### 1.5 Check it worked, with the live demo off
 
@@ -139,15 +147,15 @@ Open these in a browser. Nothing here makes a Meko call.
    the signature should verify.
 6. To check a new receipt can be signed with the Secret File, sign in with your own Meko key on
    `/connect` and run a scan. A scan only reads, but it spends a few searches from that account.
-   So **only with your OK**, and only after set-allowance, if that account is the hackathon
-   account. Until then, steps 1 to 5 are enough.
+   So **only with your OK**. On the hackathon account it counts against the stored reading (see
+   "Order for going live"). Until then, steps 1 to 5 are enough.
 
-**Checked on 25 Dec 2026, about 14:03 UTC**, with the live demo off (by the project owner; TEST_REPORT
-run 21): step 2 (`"live":false`, "The live demo is switched off.", and the recorded run, so
+**Checked on 25 Dec 2026, about 14:03 UTC**, with the live demo off (by Claude, in a chat, through Render's
+connector; TEST_REPORT run 21): step 2 (`"live":false`, "The live demo is switched off.", and the recorded run, so
 `DATABASE_URL` works); step 3 (result Gone, and the receipt page's **Verify** button said the
-signature is valid); step 1 (the home page shows the recorded run and the free-host line). **Not
-checked yet:** step 6, signing a new receipt with the Secret File. It needs a scan, so it waits for
-set-allowance and your OK.
+signature is valid); step 1 (the home page shows the recorded run and the free-host line). **Meko sign-in** on `/connect` worked that afternoon (by you), which
+confirms `UNSAY_ORIGIN`. **Not checked yet:** step 6, signing a new receipt with the Secret File. It
+needs a scan, so it waits for your OK.
 
 Known costs of the free plan (`docs/HOSTING.md`):
 - it sleeps after 15 quiet minutes;
@@ -188,33 +196,35 @@ workflow uses the reading stored with `npm run set-allowance`.
 
 ## Order for going live: each step waits for your OK
 
-Nothing goes live before `set-allowance`.
+Nothing goes live before a portal reading is stored. One is: the reading of 22 Dec 2026, 21:19 UTC
+(finding 21). After run 22 the tally leaves 4,259 searches, 4,936 knowledge searches and 9,767
+turns against it.
 
 1. **Live jobs** (`docs/LIVE_JOBS_PLAN.md`, on account 1, in `unsay-phase0b-b1`). **Done:** 50
    jobs on 22 to 23 Dec, plus job 38's follow-up. Their calls are in the one tally (source `script`).
-2. **Live moves** (`docs/LIVE_MOVES_PLAN.md`: 3 moves on the second account, 6 datapacks, 3 old
-   ones deleted as part of the moves). Your go was given on 24 Dec, with the plan's stop limits.
-3. **On or after 1 January (UTC), you read the Meko portal again** for the hackathon account:
-   memory searches, knowledge searches and turns left, and the time you read them. The portal says
-   turns, searches and memory adds reset on 1 January (UTC). Don't use the 24 Dec reading for
-   set-allowance: it showed 0 used, although our tally counts 408 memory searches, 51 knowledge
-   searches and 153 turns since the 22 Dec reading (finding 22), so storing it would drop searches
-   already counted.
-4. **You run set-allowance** with that reading (after the 1 January reset), before the live demo
-   goes on, from the repo folder:
-
-   ```
-   npm run set-allowance -- --searches N --kb N --turns N --read-at <the time you read it, e.g. 2026-12-27T10:05:00Z>
-   ```
-
-   It prints what was used since that time and how far above the judges' floor that leaves.
-5. **Then the live demo goes on**, only after step 4, and only with your OK:
-   - locally: `npm run live -- --demo-on`. It refuses to start until a reading is stored;
+2. **Live moves** (`docs/LIVE_MOVES_PLAN.md`: 3 moves on the hackathon account, 6 datapacks, 3 old
+   ones deleted as part of the moves). **Done** on 24 Dec, 3 of 3 Gone (TEST_REPORT run 19).
+3. **The live demo goes on today, 25 Dec 2026, on your OK, with the reading already stored** (22
+   Dec, 21:19 UTC). No new reading is stored before 1 January: the 24 Dec portal reading showed 0
+   used, although our tally counts 408 memory searches, 51 knowledge searches and 153 turns since
+   the 22 Dec reading (finding 22), so storing it would drop searches already counted.
+   - locally: `npm run live -- --demo-on`. It refuses to start unless a reading is stored, and one
+     is;
    - on Render: **Environment**, set `MEKO_API_KEY` (from `.env`), `UNSAY_DEMO_LIVE` to `1` and
-     `UNSAY_DEMO_LOCAL_ONLY` to `0`, then save and redeploy;
+     `UNSAY_DEMO_LOCAL_ONLY` to `0`, then save and start a deploy;
+   - **stays as it is:** `UNSAY_LOG` stays off, and `UNSAY_ALLOW_MOVES` stays unset on Render;
    - re-checks: on GitHub, **Variables**, **New repository variable**, `UNSAY_RECHECKS` = `on`.
      **Only after the repo is public** (and `npm run prepublish-check` passed before it was made
      public). While it is private, leave this unset.
 
-   Each run reserves its full cost against the stored reading, and stops at the judges' floor of
-   30 searches and 10 turns.
+   Each demo run reserves its full cost against the stored reading, and the demo stops at the
+   judges' floor of 30 searches and 10 turns.
+4. **On or after 1 January (UTC), after the reset, you read the Meko portal again** for the
+   hackathon account (memory searches, knowledge searches and turns left, and the time you read
+   them), **and run set-allowance again** with that reading, from the repo folder:
+
+   ```
+   npm run set-allowance -- --searches N --kb N --turns N --read-at <the time you read it, e.g. 2027-01-01T10:05:00Z>
+   ```
+
+   It prints what was used since that time and how far above the judges' floor that leaves.

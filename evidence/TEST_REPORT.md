@@ -744,7 +744,13 @@ separate command window (`node scripts\comparison.ts --live`). Results in
 
 ## Run 21: the site on Render, checked with the live demo off
 
-25 Dec 2026. Deployed and checked by the project owner. No Meko call; nothing spent.
+25 Dec 2026. No Meko search or turn; nothing spent. Who did what:
+- the project owner made the Render account;
+- Claude, in a chat, created and approved the Blueprint through Render's connector, with
+  `UNSAY_ORIGIN` set to the `-w2no` address at approval;
+- the owner set the two secrets (`DATABASE_URL`, `UNSAY_SESSION_SECRET`) and the Secret File, and
+  started the 13:57 UTC deploy;
+- Claude, in that chat, ran the page checks below through Render's connector.
 
 - **Deployed:** Render, free plan, Frankfurt, at https://unsay-w2no.onrender.com. Render added `-w2no` to the
   service name. Blueprint `exs-dcn6olss728c73dd4i10` (auto-sync off), service
@@ -755,9 +761,18 @@ separate command window (`node scripts\comparison.ts --live`). Results in
   - `/receipt/dQCdxjqH9jvBL3uAXZetoUBW`: result Gone. Its **Verify** button said the signature is
     valid;
   - the home page: the recorded run, and the free-host line.
+- **Meko sign-in** on https://unsay-w2no.onrender.com/connect worked on the afternoon of 25 Dec (the
+  owner), so `UNSAY_ORIGIN` is confirmed.
 - **Not checked yet:** signing a new receipt with the Secret File. That needs a scan, which spends
-  searches, so it waits for set-allowance and the owner's OK. Meko sign-in (which uses
-  `UNSAY_ORIGIN`) was not checked either.
+  searches, so it waits for the owner's OK.
+- **Correction:** `docs/DEPLOY.md`'s order for going live said the 3 live moves were on the second
+  account. They ran on the hackathon account (run 19); it now says so.
+- **Decision, 25 Dec (the owner):** the live demo goes on today, on the owner's OK, with the
+  allowance reading already stored (22 Dec 2026, 21:19 UTC; 4,259 searches, 4,936 knowledge
+  searches and 9,767 turns left after run 22), not a new one. After the 1 January reset the owner
+  reads the portal again and runs set-allowance again. `UNSAY_LOG` stays off, and
+  `UNSAY_ALLOW_MOVES` stays unset on Render. Written into `docs/DEPLOY.md`'s "Order for going
+  live". Nothing was switched on by this entry.
 - **Docs updated to the real address:** README (live link, proof of deployment, status),
   `docs/DEPLOY.md`, the header comment of `render.yaml`, and slide 8 of `docs/SLIDES.md`.
   `render.yaml`'s settings are unchanged, and no Render setting was changed.
