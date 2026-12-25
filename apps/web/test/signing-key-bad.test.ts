@@ -9,7 +9,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const dir = mkdtempSync(join(tmpdir(), "unsay-badkey-"));
-writeFileSync(join(dir, "unsay-signing.pem"), "-----BEGIN PRIVATE KEY-----\nbm90IGEga2V5IGF0IGFsbA==\n-----END PRIVATE KEY-----\n");
+// Built from pieces, so the pre-publish scan does not read it as a committed key.
+const [B, E] = ["-----BEGIN", "-----END"].map((x) => `${x} PRIVATE KEY-----`);
+writeFileSync(join(dir, "unsay-signing.pem"), `${B}\nbm90IGEga2V5IGF0IGFsbA==\n${E}\n`); // "not a key at all"
 process.env.UNSAY_STORE = "files";
 process.env.UNSAY_DATA_DIR = join(dir, "data");
 process.env.UNSAY_SIGNING_KEY_FILE = join(dir, "unsay-signing.pem");

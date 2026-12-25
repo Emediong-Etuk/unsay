@@ -195,9 +195,25 @@ if (!PG) {
   test("Postgres store", { skip: "DATABASE_URL_TEST is not set" }, () => {});
 } else {
   const schemas: string[] = [];
-  const admin = new pg.Client({ connectionString: PG });
-  const ready = admin.connect();
+  // Every Postgres test below waits on this one connection, so a single DNS failure at the start
+  // failed all 11 at once (Neon's DNS fails now and then: TEST_REPORT runs 19 and 24). It is retried
+  // on network errors only, after 2, 5 and 15 s; any other error, and every assertion, fails as before.
+  const NETWORK = new Set(["ENOTFOUND", "EAI_AGAIN", "ECONNRESET", "ETIMEDOUT", "ECONNREFUSED"]);
+  let admin!: pg.Client;
+  const ready = (async () => {
+    for (const wait of [0, 2000, 5000, 15000]) {
+      if (wait) await new Promise((r) => setTimeout(r, wait));
+      const c = new pg.Client({ connectionString: PG });
+      try { await c.connect(); admin = c; return; } catch (e) {
+        await c.end().catch(() => undefined);
+        const code = (e as { code?: string }).code ?? "";
+        if (!NETWORK.has(code) || wait === 15000) throw e;
+        console.error(`Postgres tests: ${code} connecting to the test database, trying again`);
+      }
+    }
+  })();
   after(async () => {
+    if (!admin) return;
     for (const s of schemas) await admin.query(`DROP SCHEMA IF EXISTS ${s} CASCADE`);
     await admin.end();
   });

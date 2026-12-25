@@ -18,7 +18,10 @@ test.describe("home page", () => {
   test("the picture plays once: search stays lit after Delete, then Unsay clears it; Replay restarts", async ({ page }) => {
     await page.goto("/");
     const fig = page.locator("figure");
-    await expect(fig.getByText("Still found")).toBeVisible({ timeout: 4000 });
+    // The picture's timeline starts when the page hydrates: "Still found" shows from 1.3 to 4.8 s
+    // after that. A slow first hydration in WebKit pushed it past a 4 s wait from page load twice
+    // (TEST_REPORT runs 17 and 23), so the first wait allows for hydration. It must still be seen.
+    await expect(fig.getByText("Still found")).toBeVisible({ timeout: 10_000 });
     await expect(fig.getByText("Taken back by Unsay")).toBeVisible({ timeout: 6000 });
     await fig.getByRole("button", { name: "Replay" }).click();
     await expect(fig.getByText("Taken back by Unsay")).toHaveCount(0);

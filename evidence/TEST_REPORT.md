@@ -937,3 +937,68 @@ call. No key was opened or printed: the tests make their own keys.
     worker: **Chrome 16 of 16, Firefox 16 of 16, WebKit 16 of 16**, all on the first try;
   - `npm run evidence`: all 25 numbers match.
 - **Not deployed:** the hosted site keeps the old code until a deploy is started from Render.
+
+## Run 25: the live demo on the hosted site, end to end (live)
+
+25 Dec 2026. Run by Claude, in a chat, through a browser, on https://unsay-w2no.onrender.com, after
+the `4d55739` deploy with `UNSAY_DEMO_LIVE=1`. This session changed nothing on Render.
+
+- **The four steps:**
+  - **step 1**, checked on Meko at 20:28 UTC: the deleted conversation's gate code still answered;
+  - **step 2**: this run's fact (the Foxhollow pottery studio) answered;
+  - **step 3**: found 2 copies (1 memory, 1 conversation) and cleaned them in place. The Checker
+    said Gone;
+  - **step 4**: "The agent has nothing to say".
+- **The receipt:** `ycnjrNHe4iFMs3oCRth1wK-x` (job `Vn4h25LlBMlc39as`, 20:29:06 to 20:30:16 UTC).
+  The site's **Verify** button said the signature is valid against `/.well-known/unsay-key.json`
+  (key `affeae69d896a2a9`).
+  - Downloaded from `/api/receipt/ycnjrNHe4iFMs3oCRth1wK-x` (HTTP 200, 3,174 bytes) into
+    `evidence/demo/hosted-run-1-receipt.json`.
+  - `node scripts/verify.mjs evidence/demo/hosted-run-1-receipt.json`: **OK**, "signature: valid,
+    results follow from checks: yes", result Gone. The 3 stores checked (memory, conversation,
+    promoted) were each Gone. The actions: the conversation cleaned and read back, and the memory
+    removed.
+  - **Leak check:** 0 codes of the facts' shape, 0 emails, 0 connection strings, and not the fact's
+    label.
+  - This closes run 21's open item, signing a new receipt with the Secret File on the host.
+- **Counted, from the production tally (read-only, about 20:45 UTC):** 5 `demo` rows, 20:28:58 to
+  20:30:23 UTC:
+  - step 1, 1 search; step 2, 1 search; step 4, 1 search;
+  - step 3: 4 searches (3 `context_search`, 1 `memory_search`), 2 knowledge searches and 2 turns
+    (the Checker's controls), plus 1 `memory_delete_by_id` and 1 `conversation_delete`;
+  - the background refill of the next fact: 1 turn. That fact is `ready`.
+  - In all, **7 searches, 2 knowledge searches and 3 turns.** The tally went from 4,253 / 4,934 /
+    9,763 left to 4,246 / 4,932 / 9,760, which matches.
+  - **Reservations:** none open (0, 0 and 0). 1 receipt was stored after 19:34 UTC, this one.
+  - **The recorded run** shown when the live demo is off is now this run: `demo-recorded` was updated
+    at 20:30:23 UTC.
+- **Docs:** README (the live link, proof of deployment, status), `docs/DEPLOY.md` (the going-live
+  order and 1.5 step 6) and slide 8 now say the live demo is on at the hosted site since 25 Dec. They
+  also say that after the 1 January reset the owner takes a fresh portal reading and runs
+  set-allowance again.
+- **Two tests that failed now and then, made to wait or retry (not to pass blindly):**
+  - **WebKit, "the picture plays once"** (`apps/web/e2e/site.spec.ts`). The picture's timeline
+    starts at hydration: "Still found" shows from 1.3 to 4.8 s after it. The test allowed 4 s from
+    page load, so a slow first hydration failed it (runs 17 and 23). The first wait is now 10 s; the
+    text must still be seen. WebKit after the change: **16 of 16**.
+  - **Postgres store tests** (`apps/web/test/store.test.ts`). All 11 Postgres tests wait on one
+    connection made at the start, so one DNS failure failed all 11 at once (the counts in runs 19 and
+    24). That connection is now retried on network errors only (`ENOTFOUND`, `EAI_AGAIN`,
+    `ECONNRESET`, `ETIMEDOUT`, `ECONNREFUSED`), after 2, 5 and 15 s. Any other error, and every
+    assertion, fails as before.
+    - Checked against a host that does not exist: it tried again 3 times, then the 11 Postgres tests
+      failed, as they should.
+    - Against the test database: 20 of 20.
+- **Pre-publish scan:** it reported 1 finding: "PEM private key" in
+  `apps/web/test/signing-key-bad.test.ts` line 12, from run 24's commit `4d55739`. That line is a
+  made-up key written for the test: a PEM header around the base64 of "not a key at all", 24
+  characters. It is not a secret, but it matched the key pattern, and it stays in history.
+  - **The scanner** (`scripts/prepublish-check.mjs`) now lists such a line as a placeholder only
+    when all of these hold: it is in a test folder, the header, body and footer are on one source
+    line, and the body is shorter than 40 characters (a real Ed25519 key's body is 64). A real-length
+    body, the same text outside a test folder, and the exact key from `.keys/` are still findings.
+  - A new test in `apps/web/test/prepublish-check.test.ts` checks all three cases.
+  - The test file now builds that fake key from pieces.
+  - The scan afterwards: no secrets found, 4 placeholders.
+- **Tests:** `npm test` **177 passed, 0 failed** (first run; 176 before, plus the scanner test);
+  `npm run typecheck` clean; `npm run evidence` all 25 numbers match.

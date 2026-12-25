@@ -36,9 +36,9 @@ stays searchable ([`evidence/phase0/PHASE0_REPORT.md`](evidence/phase0/PHASE0_RE
 
 ![The four demo steps, finished: the agent answers, Unsay takes the fact back, the Checker finds nothing](evidence/design/demo-done-1440.png)
 
-**Live site:** [unsay-w2no.onrender.com](https://unsay-w2no.onrender.com). The live demo is switched off for now, so the
-site shows a recorded run and its receipt. It is on a free host: the first visit after a quiet spell
-takes about a minute.
+**Live site:** [unsay-w2no.onrender.com](https://unsay-w2no.onrender.com). The live demo is on there since 25 Dec 2026:
+each step is a real Meko call, on made-up facts. When its allowance runs low it shows the recorded run
+instead. It is on a free host: the first visit after a quiet spell takes about a minute.
 
 *A still for now. The short animation, both videos and the slides come later.*
 
@@ -134,6 +134,8 @@ apart (TEST_REPORT, run 19).
   and `779c2024-342e-49b4-aaae-6704b3390262` (the fact Unsay takes back).
 - Receipt signing key: `affeae69d896a2a9`.
 - Sample receipt: job `rT6_BFAmYQI6oL9B`, result Gone, [`evidence/demo/live-run-1-receipt.json`](evidence/demo/live-run-1-receipt.json).
+- First live run on the hosted site, 25 Dec 2026: job `Vn4h25LlBMlc39as`, result Gone, receipt
+  [`evidence/demo/hosted-run-1-receipt.json`](evidence/demo/hosted-run-1-receipt.json) (TEST_REPORT, run 25).
 - Every live call, by date, datapack, conversation and item: [`evidence/TRANSACTIONS.md`](evidence/TRANSACTIONS.md).
 
 ## Messages saved with a known seed
@@ -167,8 +169,9 @@ What we found cannot be removed:
 ## Status
 
 Work in progress for ContextCon: Remember Everything. Hosted since 25 Dec 2026 at
-https://unsay-w2no.onrender.com, with the live demo switched off: the site shows the recorded run. The live
-demo runs on localhost only for now.
+https://unsay-w2no.onrender.com, with the live demo on since 25 Dec. It counts against the portal
+reading stored on 22 Dec; after the 1 January reset, a fresh portal reading is taken and stored with
+set-allowance.
 
 Hosting: [`render.yaml`](render.yaml), on Render's free plan. A push does not deploy; each deploy
 is started from Render. Re-checks run on a GitHub Actions schedule

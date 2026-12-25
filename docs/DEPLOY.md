@@ -154,8 +154,9 @@ Open these in a browser. Nothing here makes a Meko call.
 connector; TEST_REPORT run 21): step 2 (`"live":false`, "The live demo is switched off.", and the recorded run, so
 `DATABASE_URL` works); step 3 (result Gone, and the receipt page's **Verify** button said the
 signature is valid); step 1 (the home page shows the recorded run and the free-host line). **Meko sign-in** on `/connect` worked that afternoon (by you), which
-confirms `UNSAY_ORIGIN`. **Not checked yet:** step 6, signing a new receipt with the Secret File. It
-needs a scan, so it waits for your OK.
+confirms `UNSAY_ORIGIN`. **Step 6, a new receipt signed with the Secret File:** done on 25 Dec 2026
+at 20:30 UTC by the first hosted live demo run, whose receipt verifies offline against key
+`affeae69d896a2a9` (TEST_REPORT run 25).
 
 Known costs of the free plan (`docs/HOSTING.md`):
 - it sleeps after 15 quiet minutes;
@@ -197,15 +198,16 @@ workflow uses the reading stored with `npm run set-allowance`.
 ## Order for going live: each step waits for your OK
 
 Nothing goes live before a portal reading is stored. One is: the reading of 22 Dec 2026, 21:19 UTC
-(finding 21). After run 22 the tally leaves 4,259 searches, 4,936 knowledge searches and 9,767
+(finding 21). After run 25 the tally leaves 4,246 searches, 4,932 knowledge searches and 9,760
 turns against it.
 
 1. **Live jobs** (`docs/LIVE_JOBS_PLAN.md`, on account 1, in `unsay-phase0b-b1`). **Done:** 50
    jobs on 22 to 23 Dec, plus job 38's follow-up. Their calls are in the one tally (source `script`).
 2. **Live moves** (`docs/LIVE_MOVES_PLAN.md`: 3 moves on the hackathon account, 6 datapacks, 3 old
    ones deleted as part of the moves). **Done** on 24 Dec, 3 of 3 Gone (TEST_REPORT run 19).
-3. **The live demo goes on today, 25 Dec 2026, on your OK, with the reading already stored** (22
-   Dec, 21:19 UTC). No new reading is stored before 1 January: the 24 Dec portal reading showed 0
+3. **The live demo is on at the hosted site since 25 Dec 2026**, on your OK, with the reading
+   already stored (22 Dec, 21:19 UTC). **Done:** after the `4d55739` deploy, the first hosted run
+   passed end to end at 20:28 to 20:30 UTC, Gone (TEST_REPORT run 25). No new reading is stored before 1 January: the 24 Dec portal reading showed 0
    used, although our tally counts 408 memory searches, 51 knowledge searches and 153 turns since
    the 22 Dec reading (finding 22), so storing it would drop searches already counted.
    - locally: `npm run live -- --demo-on`. It refuses to start unless a reading is stored, and one

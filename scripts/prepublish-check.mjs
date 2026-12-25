@@ -110,6 +110,17 @@ for (let i = 0, k = 0; k < blobs.length; k++) {
 }
 
 const findings = [], placeholders = [];
+// A made-up key in a test: a PEM header, its body and its footer on one source line (written with
+// "\n"), in a test folder, with a body far too short for any real key (an Ed25519 key's body is 64
+// characters; RSA's are longer). Such a line is listed as a placeholder. A real-length body, a key
+// outside a test folder, and the exact key from .keys/ are still findings.
+const TEST_PATH = /(^|\/)(test|tests|e2e)\//;
+const fakeTestKey = (path, line, m) => {
+  if (!TEST_PATH.test(path)) return false;
+  const rest = line.slice(m.index + m[0].length);
+  const b = /^(?:\\n|\s)*([A-Za-z0-9+/=]*)(?:\\n|\s)*-----END /.exec(rest);
+  return !!b && b[1].length < 40;
+};
 const short = (c) => c.slice(0, 7);
 const where = (sha) => { const cs = blobCommits.get(sha) ?? []; return { commits: cs.length, newest: short(cs[0] ?? ""), oldest: short(cs.at(-1) ?? "") }; };
 const add = (list, kind, path, line, sha) => list.push({ kind, path, line, ...where(sha) });
@@ -134,7 +145,8 @@ for (const [sha, paths] of blobPaths) {
       if (kind === "personal email address" && /noreply|example/i.test(m[0])) return;
       // A value spliced into a template (`${...}` just before it) is built at run time, not stored.
       const ctx = l.slice(Math.max(0, m.index - 40), m.index + m[0].length);
-      add(PLACEHOLDER.test(m[0]) || /\$\{[^}]*\}[\w.-]*$/.test(l.slice(Math.max(0, m.index - 40), m.index + 1)) && ctx.includes("${") ? placeholders : findings, kind, path, i + 1, sha);
+      const fake = kind === "PEM private key" && ps.every((p) => fakeTestKey(p, l, m));
+      add(fake || PLACEHOLDER.test(m[0]) || /\$\{[^}]*\}[\w.-]*$/.test(l.slice(Math.max(0, m.index - 40), m.index + 1)) && ctx.includes("${") ? placeholders : findings, kind, path, i + 1, sha);
     });
   }
 }
